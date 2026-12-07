@@ -7,6 +7,7 @@ import { getCredentials, rememberTasting } from '../../lib/storage.ts';
 import { consumeHostFragment } from './hostAccess.ts';
 import { HostLobby } from './HostLobby.tsx';
 import { HostRound } from './HostRound.tsx';
+import { FinalResultsView } from '../results/FinalResultsView.tsx';
 
 /**
  * The host dashboard (DESIGN.md §11.3), shown on the shared screen. Kept
@@ -53,6 +54,9 @@ export function HostDashboardPage() {
             {snapshot.tasting.round?.status === 'REVEALED' && `, ${t('host.revealed')}`}
           </span>
         )}
+        {snapshot?.room.status === 'FINISHED' && (
+          <span className="font-mono text-sm text-muted">{t('host.finalSubtitle')}</span>
+        )}
         {snapshot && !connection.connected && (
           <span role="status" className="font-mono text-sm text-accent">
             {t('host.reconnecting')}
@@ -73,9 +77,15 @@ export function HostDashboardPage() {
         <HostLobby snapshot={snapshot} token={token} command={connection.command} />
       ) : snapshot.room.status === 'IN_PROGRESS' ? (
         <HostRound snapshot={snapshot} command={connection.command} />
-      ) : (
-        <p className="mt-10 text-lg">{t('host.finished')}</p>
-      )}
+      ) : snapshot.results ? (
+        <main className="pt-8">
+          <FinalResultsView
+            results={snapshot.results}
+            criteria={snapshot.criteria}
+            participants={snapshot.participants}
+          />
+        </main>
+      ) : null}
     </div>
   );
 }

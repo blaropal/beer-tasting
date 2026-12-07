@@ -164,7 +164,7 @@
     "skipped": "This beer was skipped.",
     "beerOf": "Beer {{position}} of {{total}}",
     "revealed": "revealed",
-    "finished": "The tasting has finished."
+    "finalSubtitle": "Final results"
   },
   "join": {
     "title": "Join tasting",
@@ -238,7 +238,9 @@
     "yourNote": "Your note",
     "bigScreen": "Everyone's scores are on the big screen. Waiting for the next beer.",
     "waitingNext": "Waiting for the next beer.",
-    "finished": "The tasting has finished."
+    "favourite": "Your favourite was {{name}}.",
+    "favouriteWon": "Your favourite, {{name}}, also won the group vote.",
+    "tapForNote": "Tap a beer to see your scores and note."
   },
   "edit": {
     "save": "Save changes",
@@ -252,5 +254,17 @@
     "abv": "ABV",
     "volume": "Volume",
     "country": "Origin"
+  },
+  "results": {
+    "title": "Final standings",
+    "podium": "Podium",
+    "place": "Place {{rank}}",
+    "fullRanking": "Full ranking",
+    "beer": "Beer",
+    "score": "Score",
+    "sheets": "Score sheets",
+    "none": "No beers were scored.",
+    "passwordIntro": "Enter the tasting's password to see the results.",
+    "show": "Show results"
   }
 }

@@ -2,16 +2,20 @@ import type { FastifyInstance, FastifyRequest } from 'fastify';
 import {
   createRoomInputSchema,
   joinInputSchema,
+  resultsInputSchema,
   roomCodeSchema,
   updateRoomInputSchema,
   type CreateRoomResponse,
   type HostSnapshot,
   type JoinResponse,
+  type ResultsSnapshot,
   type TasterSnapshot,
 } from '@beer/shared';
 import type { Db } from '../db/client.ts';
 import type { RoomRow } from '../db/schema.ts';
-import { findParticipantByToken, joinRoom } from '../domain/participants.ts';
+import { findParticipantByToken, joinRoom, listParticipants } from '../domain/participants.ts';
+import { loadCriteria } from '../domain/queries.ts';
+import { computeResults } from '../domain/results.ts';
 import { createRoom, findRoomByCode, updateRoom, type CreateRoomDeps } from '../domain/rooms.ts';
 import { loadHostSnapshot, loadTasterSnapshot } from '../domain/snapshots.ts';
 import type { FailureLimiter } from '../rateLimit.ts';
@@ -104,6 +108,57 @@ export function registerRoomRoutes(app: FastifyInstance, deps: RoomRoutesDeps): 
       room: { name: room.name, status: room.status },
     };
     return reply.code(201).send(response);
+  });
+
+  /**
+   * Read-only results of a finished room (DESIGN.md §3.4): with the room
+   * password, or a host or taster token of this room.
+   */
+  app.post<CodeParams>('/api/rooms/:code/results', async (request, reply) => {
+    const room = roomFromParams(db, request);
+    if (!room) return sendError(reply, 'ROOM_NOT_FOUND', 'Room not found');
+    const limiterKey = `${request.ip}:${room.code}`;
+
+    const token = bearerToken(request);
+    const hasToken =
+      token !== null && (isHost(request, room) || !!findParticipantByToken(db, room.id, token));
+    if (!hasToken) {
+      const retryAfter = deps.passwordLimiter.retryAfterMs(limiterKey);
+      if (retryAfter > 0) return sendRateLimited(reply, retryAfter);
+      const body = resultsInputSchema.safeParse(request.body ?? {});
+      if (!body.success) return sendValidationError(reply, body.error);
+      if (!(await verifyPassword(room.passwordHash, body.data.password))) {
+        deps.passwordLimiter.recordFailure(limiterKey);
+        return sendError(reply, 'BAD_PASSWORD', 'Wrong password');
+      }
+    }
+    if (room.status !== 'FINISHED') {
+      return sendError(reply, 'INVALID_STATE', 'The tasting has not finished yet');
+    }
+
+    const { ranking, sheets } = computeResults(db, room);
+    const snapshot: ResultsSnapshot = {
+      role: 'results',
+      room: {
+        code: room.code,
+        name: room.name,
+        status: room.status,
+        orderMode: room.orderMode,
+        createdAt: room.createdAt,
+      },
+      criteria: loadCriteria(db, room.id).map(({ id, name, weight, position }) => ({
+        id,
+        name,
+        weight,
+        position,
+      })),
+      participants: listParticipants(db, room.id).map((p) => ({
+        id: p.id,
+        displayName: p.displayName,
+      })),
+      results: { ranking, sheets },
+    };
+    return snapshot;
   });
 
   /** Role-filtered snapshot for whichever token is presented (DESIGN.md §10.1). */

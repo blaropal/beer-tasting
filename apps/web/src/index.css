@@ -39,3 +39,23 @@
     outline-offset: 2px;
   }
 }
+
+/* Podium reveal, 3rd → 2nd → 1st via animation-delay (DESIGN.md §3.4). */
+@keyframes podium-rise {
+  from {
+    opacity: 0;
+    transform: translateY(2rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.podium-rise {
+  animation: podium-rise 0.8s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .podium-rise {
+    animation: none;
+  }
+}

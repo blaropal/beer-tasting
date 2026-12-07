@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { BeerView, HostRound as HostRoundData, HostSnapshot } from '@beer/shared';
+import { ScoreSheetTable } from '../../components/ScoreSheetTable.tsx';
 import { useLocale } from '../../hooks/useLocale.ts';
 import { formatNumber, formatScore, pad2 } from '../../lib/format.ts';
 import type { RoomConnection } from '../../lib/socket.ts';
@@ -209,69 +210,14 @@ function RoundRevealed({ snapshot, round, beer, runner }: RoundProps & { beer?: 
 
         {result && (
           <section className="min-w-0 overflow-x-auto lg:flex-1 lg:border-l lg:border-rule lg:pl-12">
-            <table className="w-full border-collapse">
-              <thead>
-                <tr className="text-right align-bottom text-muted">
-                  <th scope="col" className="pb-2 text-left font-medium">
-                    {t('host.taster')}
-                  </th>
-                  {snapshot.criteria.map((c) => (
-                    <th key={c.id} scope="col" className="px-2 pb-2 font-medium">
-                      {c.name}
-                      <br />
-                      <span className="font-mono text-xs text-faint">{c.weight}%</span>
-                    </th>
-                  ))}
-                  <th scope="col" className="pb-2 pl-2 font-semibold text-text">
-                    {t('host.total')}
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="font-mono text-xl">
-                {result.sheets.map((s) => (
-                  <tr key={s.participantId} className="h-13 border-t border-rule text-right">
-                    <th scope="row" className="text-left font-sans font-medium">
-                      {nameOf(s.participantId)}
-                    </th>
-                    {snapshot.criteria.map((c) => (
-                      <td key={c.id} className="px-2">
-                        {s.scores[c.id] === undefined ? '–' : formatNumber(s.scores[c.id]!, locale)}
-                      </td>
-                    ))}
-                    <td className="pl-2 font-semibold">{formatScore(s.total, locale)}</td>
-                  </tr>
-                ))}
-                {missing.map((p) => (
-                  <tr key={p.id} className="h-13 border-t border-rule text-right text-faint">
-                    <th scope="row" className="text-left font-sans font-medium">
-                      {p.displayName}
-                    </th>
-                    {snapshot.criteria.map((c) => (
-                      <td key={c.id} className="px-2">
-                        –
-                      </td>
-                    ))}
-                    <td className="pl-2">–</td>
-                  </tr>
-                ))}
-                <tr className="h-15 border-t-2 border-text text-right">
-                  <th scope="row" className="text-left font-sans font-semibold">
-                    {t('host.average')}
-                  </th>
-                  {snapshot.criteria.map((c) => {
-                    const avg = result.criterionAverages[c.id];
-                    return (
-                      <td key={c.id} className="px-2">
-                        {avg === null || avg === undefined ? '–' : formatNumber(avg, locale)}
-                      </td>
-                    );
-                  })}
-                  <td className="pl-2 font-semibold text-accent">
-                    {result.score === null ? '–' : formatScore(result.score, locale)}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+            <ScoreSheetTable
+              criteria={snapshot.criteria}
+              sheets={result.sheets}
+              nameOf={nameOf}
+              missing={missing}
+              criterionAverages={result.criterionAverages}
+              score={result.score}
+            />
           </section>
         )}
       </main>

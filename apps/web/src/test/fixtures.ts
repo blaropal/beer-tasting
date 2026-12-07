@@ -59,6 +59,7 @@ export const hostSnapshot = (overrides: Partial<HostSnapshot> = {}): HostSnapsho
   beers: [beer(), beer({ id: 'b-ulfur', name: 'Úlfur IPA', configPosition: 1 })],
   participants: [],
   tasting: null,
+  results: null,
   ...overrides,
 });
 
@@ -69,6 +70,7 @@ export const tasterSnapshot = (overrides: Partial<TasterSnapshot> = {}): TasterS
   criteria,
   round: null,
   progress: null,
+  final: null,
   ...overrides,
 });
 

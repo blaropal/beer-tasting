@@ -493,18 +493,18 @@ Notes:
 
 ### 10.1 REST (`/api`)
 
-| Method & path               | Auth                        | Body / result                                                                                                                    |
-| --------------------------- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /creator`              | —                           | `{ passcodeRequired }` — the create page uses it to decide whether to ask for the passcode                                       |
-| `POST /creator/verify`      | — (rate-limited)            | `{ passcode }` → 204, or 401 `BAD_CREATOR_PASSCODE`. Lets the create page check the passcode before the wizard                   |
-| `POST /rooms`               | creator passcode (if gated) | `CreateRoomInput` → `{ code, hostToken }`                                                                                        |
-| `PATCH /rooms/:code`        | host                        | partial config (only in LOBBY) → `HostSnapshot`                                                                                  |
-| `GET /rooms/:code/snapshot` | host, remote or taster      | role-filtered snapshot(s)                                                                                                        |
-| `POST /rooms/:code/join`    | —                           | `{ password, displayName }` → `{ participantToken, participantId }`, or `ROOM_FINISHED`                                          |
-| `POST /rooms/:code/results` | —                           | `{ password }` → `ResultsSnapshot` (only when FINISHED)                                                                          |
-| `POST /pair`                | —                           | `{ code }` → `{ roomCode, kind: 'HOST_REMOTE', remoteToken }` or `{ roomCode, kind: 'RELINK', participantToken, participantId }` |
-| `GET /catalog/search?q=`    | — (rate-limited)            | `CatalogBeer[]` (max 20) + `{ syncedAt }`                                                                                        |
-| `GET /health`               | —                           | `{ ok: true, catalogSyncedAt }`                                                                                                  |
+| Method & path               | Auth                                                        | Body / result                                                                                                                    |
+| --------------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /creator`              | —                                                           | `{ passcodeRequired }` — the create page uses it to decide whether to ask for the passcode                                       |
+| `POST /creator/verify`      | — (rate-limited)                                            | `{ passcode }` → 204, or 401 `BAD_CREATOR_PASSCODE`. Lets the create page check the passcode before the wizard                   |
+| `POST /rooms`               | creator passcode (if gated)                                 | `CreateRoomInput` → `{ code, hostToken }`                                                                                        |
+| `PATCH /rooms/:code`        | host                                                        | partial config (only in LOBBY) → `HostSnapshot`                                                                                  |
+| `GET /rooms/:code/snapshot` | host, remote or taster                                      | role-filtered snapshot(s)                                                                                                        |
+| `POST /rooms/:code/join`    | —                                                           | `{ password, displayName }` → `{ participantToken, participantId }`, or `ROOM_FINISHED`                                          |
+| `POST /rooms/:code/results` | password, or a host/taster token of the room (rate-limited) | `{ password }` (body optional with a token) → `ResultsSnapshot` (only when FINISHED, else 409 `INVALID_STATE`)                   |
+| `POST /pair`                | —                                                           | `{ code }` → `{ roomCode, kind: 'HOST_REMOTE', remoteToken }` or `{ roomCode, kind: 'RELINK', participantToken, participantId }` |
+| `GET /catalog/search?q=`    | — (rate-limited)                                            | `CatalogBeer[]` (max 20) + `{ syncedAt }`                                                                                        |
+| `GET /health`               | —                                                           | `{ ok: true, catalogSyncedAt }`                                                                                                  |
 
 Errors use a uniform shape: `{ error: { code: 'ROOM_NOT_FOUND' | 'BAD_PASSWORD' | 'BAD_CREATOR_PASSCODE' | 'NAME_TAKEN' | 'ROOM_FINISHED' | 'PAIRING_EXPIRED' | 'INVALID_STATE' | 'VALIDATION' | 'RATE_LIMITED' | …, message } }`. The client translates codes; `message` is an English developer hint only.
 
@@ -535,6 +535,12 @@ Namespace `/`. Handshake auth: `{ code, tokens: { host?, remote?, participant? }
 
 - `round.reopened` is true while a reopened round is open again, so phones can show the "Round reopened" banner.
 - `progress` counts only beers actually tasted: `position` is the current beer among non-skipped rounds, and `total` is non-skipped rounds plus the remaining beers.
+
+**Results (from milestone 6):**
+
+- The host snapshot carries `results` (ranking + every sheet, no notes) once FINISHED.
+- The taster snapshot carries `final`: the ranking without per-criterion averages, plus that taster's own sheets and notes.
+- Ties keep tasting order within a shared rank.
 
 **Server → client:**
 

@@ -19,6 +19,7 @@ import {
 import type { BeerRow, CriterionRow, ParticipantRow, RoomRow, RoundRow } from '../db/schema.ts';
 import { loadMachineState } from './machine.ts';
 import { listParticipants } from './participants.ts';
+import { computeResults } from './results.ts';
 import {
   loadCriteria,
   loadLineup,
@@ -160,6 +161,31 @@ export function loadHostSnapshot(
       joinedAt: p.joinedAt,
     })),
     tasting: hostTasting(facts),
+    results: room.status === 'FINISHED' ? publicResults(db, room) : null,
+  };
+}
+
+/** Results without the raw sheets (which carry notes). */
+function publicResults(db: Reader, room: RoomRow) {
+  const { ranking, sheets } = computeResults(db, room);
+  return { ranking, sheets };
+}
+
+function tasterFinal(db: Reader, room: RoomRow, me: ParticipantRow, criteria: CriterionRow[]) {
+  const results = computeResults(db, room);
+  return {
+    // Group ranking with scores only; per-criterion averages stay on the big screen.
+    ranking: results.ranking.map(({ criterionAverages: _omit, ...entry }) => entry),
+    mine: results.rawSheets.flatMap(({ beerId, sheets }) =>
+      sheets
+        .filter((s) => s.participantId === me.id)
+        .map((s) => ({
+          beerId,
+          scores: s.scores,
+          total: toNumber(weightedTotal(s.scores, criteria)),
+          note: s.note,
+        })),
+    ),
   };
 }
 
@@ -199,5 +225,6 @@ export function loadTasterSnapshot(db: Reader, room: RoomRow, me: ParticipantRow
           }
         : null,
     progress: progressOf(facts.machine),
+    final: room.status === 'FINISHED' ? tasterFinal(db, room, me, criteria) : null,
   };
 }

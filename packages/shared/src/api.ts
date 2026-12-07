@@ -122,6 +122,26 @@ export const hostTastingSchema = z.object({
 });
 export type HostTasting = z.infer<typeof hostTastingSchema>;
 
+/** One beer in the final ranking (DESIGN.md §3.4, §5.2). Skipped beers are not listed. */
+export const rankingEntrySchema = z.object({
+  beerId: z.string(),
+  name: z.string(),
+  brewery: z.string().nullable(),
+  /** Standard competition rank (1, 2, 2, 4); null when nobody scored. */
+  rank: z.number().nullable(),
+  score: z.number().nullable(),
+  criterionAverages: averagesSchema,
+  sheetCount: z.number(),
+});
+export type RankingEntry = z.infer<typeof rankingEntrySchema>;
+
+/** Full results: ranking plus every taster's sheet per beer (no notes). */
+export const finalResultsSchema = z.object({
+  ranking: z.array(rankingEntrySchema),
+  sheets: z.array(z.object({ beerId: z.string(), sheets: z.array(sheetViewSchema) })),
+});
+export type FinalResults = z.infer<typeof finalResultsSchema>;
+
 /**
  * What the host sees (DESIGN.md §7.2): everything except tasting notes.
  * Individual scores of an open round are reduced to "submitted".
@@ -136,6 +156,8 @@ export const hostSnapshotSchema = z.object({
   participants: z.array(participantViewSchema),
   /** Null in LOBBY. */
   tasting: hostTastingSchema.nullable(),
+  /** Only once FINISHED. */
+  results: finalResultsSchema.nullable(),
 });
 export type HostSnapshot = z.infer<typeof hostSnapshotSchema>;
 
@@ -169,8 +191,34 @@ export const tasterSnapshotSchema = z.object({
   criteria: z.array(criterionViewSchema),
   round: tasterRoundSchema.nullable(),
   progress: progressSchema.nullable(),
+  /** Only once FINISHED: group ranking (scores only) and this taster's own sheets. */
+  final: z
+    .object({
+      ranking: z.array(rankingEntrySchema.omit({ criterionAverages: true })),
+      mine: z.array(
+        z.object({
+          beerId: z.string(),
+          scores: scoreMapSchema,
+          total: z.number(),
+          note: z.string().nullable(),
+        }),
+      ),
+    })
+    .nullable(),
 });
 export type TasterSnapshot = z.infer<typeof tasterSnapshotSchema>;
+
+/** Read-only results of a finished room (DESIGN.md §3.4): `POST /rooms/:code/results`. */
+export const resultsSnapshotSchema = z.object({
+  role: z.literal('results'),
+  room: roomInfoSchema,
+  criteria: z.array(criterionViewSchema),
+  participants: z.array(z.object({ id: z.string(), displayName: z.string() })),
+  results: finalResultsSchema,
+});
+export type ResultsSnapshot = z.infer<typeof resultsSnapshotSchema>;
+
+export const resultsInputSchema = z.object({ password: z.string().min(1).max(200) });
 
 /** The `snapshot` socket event payload (DESIGN.md §10.2). */
 export const snapshotEventSchema = z.discriminatedUnion('role', [

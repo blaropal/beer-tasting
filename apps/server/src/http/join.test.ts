@@ -119,6 +119,7 @@ describe('GET /api/rooms/:code/snapshot', () => {
     expect(snapshot.me).toMatchObject({ displayName: 'Sigga', removed: false });
     expect(Object.keys(snapshot).sort()).toEqual([
       'criteria',
+      'final',
       'me',
       'progress',
       'role',

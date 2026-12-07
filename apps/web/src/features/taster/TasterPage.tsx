@@ -6,6 +6,7 @@ import { LanguageToggle } from '../../components/LanguageToggle.tsx';
 import { useRoomConnection } from '../../lib/socket.ts';
 import { clearCredential, getCredentials, rememberTasting } from '../../lib/storage.ts';
 import { useWakeLock } from '../../lib/useWakeLock.ts';
+import { TasterFinal } from './TasterFinal.tsx';
 import { TasterRound } from './TasterRound.tsx';
 
 /** The taster's phone (DESIGN.md §11.4). */
@@ -69,7 +70,7 @@ export function TasterPage() {
         ) : snapshot.room.status === 'IN_PROGRESS' ? (
           <TasterRound snapshot={snapshot} command={connection.command} />
         ) : (
-          <Message text={t('taster.finished')} />
+          <TasterFinal snapshot={snapshot} />
         )}
       </main>
     </div>

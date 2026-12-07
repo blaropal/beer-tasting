@@ -33,10 +33,10 @@ export function JoinPage() {
       });
       void navigate(`/room/${roomCode}/taste`);
     },
-    onError: (err, { code: roomCode }) => {
+    onError: (err, { code: roomCode, password: typed }) => {
       // A finished tasting can't be joined, but its results can be viewed.
       if (err instanceof ApiRequestError && err.code === 'ROOM_FINISHED') {
-        void navigate(`/room/${roomCode}/results`);
+        void navigate(`/room/${roomCode}/results`, { state: { password: typed } });
       }
     },
   });

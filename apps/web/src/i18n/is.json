@@ -164,7 +164,7 @@
     "skipped": "Þessum bjór var sleppt.",
     "beerOf": "Bjór {{position}} af {{total}}",
     "revealed": "sýnt",
-    "finished": "Smökkuninni er lokið."
+    "finalSubtitle": "Lokaniðurstöður"
   },
   "join": {
     "title": "Taka þátt",
@@ -238,7 +238,9 @@
     "yourNote": "Þín athugasemd",
     "bigScreen": "Einkunnir allra eru á stóra skjánum. Bíður eftir næsta bjór.",
     "waitingNext": "Bíður eftir næsta bjór.",
-    "finished": "Smökkuninni er lokið."
+    "favourite": "Uppáhaldið þitt var {{name}}.",
+    "favouriteWon": "Uppáhaldið þitt, {{name}}, vann líka hjá hópnum.",
+    "tapForNote": "Ýttu á bjór til að sjá einkunnirnar þínar og athugasemd."
   },
   "edit": {
     "save": "Vista breytingar",
@@ -252,5 +254,17 @@
     "abv": "Áfengi",
     "volume": "Magn",
     "country": "Uppruni"
+  },
+  "results": {
+    "title": "Lokastaða",
+    "podium": "Verðlaunapallur",
+    "place": "{{rank}}. sæti",
+    "fullRanking": "Heildarröð",
+    "beer": "Bjór",
+    "score": "Einkunn",
+    "sheets": "Einkunnablöð",
+    "none": "Engir bjórar fengu einkunn.",
+    "passwordIntro": "Sláðu inn lykilorð smökkunarinnar til að sjá úrslitin.",
+    "show": "Sýna úrslit"
   }
 }
