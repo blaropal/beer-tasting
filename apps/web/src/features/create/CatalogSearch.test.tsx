@@ -92,6 +92,22 @@ describe('catalog search in the create wizard', () => {
 });
 
 describe('BeerImage', () => {
+  it('loads Vínbúðin photos through the cleaning endpoint, without a white panel', async () => {
+    await setLocale('en');
+    render(<BeerImage url={lava.imageUrl} alt="Lava" />);
+    const img = screen.getByRole('img', { name: 'Lava' });
+    expect(img).toHaveAttribute('src', '/api/images/vinbudin/62748');
+    expect(img.parentElement?.className).not.toContain('bg-[#ffffff]');
+  });
+
+  it('keeps a light panel behind other images', async () => {
+    await setLocale('en');
+    render(<BeerImage url="https://example.test/x.jpg" alt="Other" />);
+    const img = screen.getByRole('img', { name: 'Other' });
+    expect(img).toHaveAttribute('src', 'https://example.test/x.jpg');
+    expect(img.parentElement?.className).toContain('bg-[#ffffff]');
+  });
+
   it('falls back to a placeholder when the image is missing or broken', async () => {
     await setLocale('en');
     const { rerender } = render(<BeerImage url="https://example.test/x.jpg" alt="Lava" />);

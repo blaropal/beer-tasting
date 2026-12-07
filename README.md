@@ -52,6 +52,7 @@ Configuration comes from environment variables (see `apps/server/src/config.ts`)
 | `WEB_DIST_PATH`    | unset                    | e.g. `../web/dist` to serve the SPA |
 | `TRUST_PROXY`      | `false`                  | `true` behind a proxy (Fly.io)      |
 | `CATALOG_SYNC`     | `on`                     | `off` to skip the Vínbúðin download |
+| `IMAGE_CACHE_DIR`  | `./data/images`          | Background-free product photos      |
 | `CREATOR_PASSCODE` | unset                    | When set, required to create rooms  |
 | `LOG_LEVEL`        | `info`                   |                                     |
 

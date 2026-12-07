@@ -8,3 +8,4 @@ export * from './commands.ts';
 export * from './random.ts';
 export * from './stateMachine.ts';
 export * from './api.ts';
+export * from './images.ts';

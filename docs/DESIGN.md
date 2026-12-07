@@ -283,6 +283,19 @@ Manual entry is not a provider. It is always available in the UI and writes a `M
 - **Running the sync:** `CATALOG_SYNC=on|off` (default on, off in tests). It syncs at startup when the catalog is missing or older than 24 h, and re-checks hourly, so a failed sync retries within the hour. Search queries our `catalog_beers` table only, so it is not rate-limited.
 - **In the create wizard:** the Beers step has a search box (debounced, 2+ characters) above the manual form. Added catalog beers keep `source`, `externalId` and `imageUrl` through Edit setup, and a beer already in the list shows "Added".
 - **Images:** product images are shown on the dashboard's round view, the phone's beer header and the wizard lists. A missing or broken image falls back to a placeholder.
+- **Background-free photos (milestone 8b):** Vínbúðin shoots every product on white. Clients load those photos through `GET /api/images/vinbudin/:productId` instead of vinbudin.is.
+  - Stored data keeps the vinbudin.is URL; `displayImage()` in `packages/shared` maps it on display, so older rooms benefit too.
+  - On the first request the server downloads the _original_ photo once and makes the background transparent (`apps/server/src/catalog/images.ts`, using `sharp`):
+    - a flood fill from the image border through near-white pixels (all channels ≥ 238), so white parts inside the product, like labels or pale cans, are kept;
+    - outline pixels fade by how white they are, so there is no halo on the dark theme;
+    - the result is trimmed, capped at 800 px high and saved as WebP with alpha.
+  - Typical cost is 60–110 ms once per product, and the result is 20–50 KB instead of 135–650 KB of JPEG.
+  - Results are cached in `IMAGE_CACHE_DIR` (`/data/images` on Fly) and served with `cache-control: max-age=30 days, immutable`.
+  - Concurrent requests share one download. At most 4 downloads to vinbudin.is run at a time.
+  - Missing photos (Vínbúðin answers 200 with an empty body) are remembered for 10 minutes and return 404.
+  - If cleaning fails, the original JPEG is passed through uncached.
+  - Only numeric product IDs are accepted, so the endpoint can't be used to fetch arbitrary URLs.
+  - Manually entered image URLs are loaded directly and keep the light panel behind them.
 
 ---
 

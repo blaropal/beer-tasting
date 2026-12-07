@@ -31,6 +31,7 @@ ENV NODE_ENV=production \
     TRUST_PROXY=true \
     DATABASE_PATH=/data/beer-tasting.db \
     BACKUP_DIR=/data/backups \
+    IMAGE_CACHE_DIR=/data/images \
     MIGRATIONS_PATH=/app/apps/server/drizzle \
     WEB_DIST_PATH=/app/apps/web/dist
 WORKDIR /app

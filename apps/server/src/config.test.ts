@@ -18,6 +18,7 @@ describe('loadConfig', () => {
       trustProxy: false,
       catalogSync: true,
       backupDir: undefined,
+      imageCacheDir: path.resolve(cwd, 'data/images'),
       creatorPasscode: undefined,
     });
   });

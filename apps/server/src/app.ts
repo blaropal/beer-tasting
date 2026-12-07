@@ -10,9 +10,12 @@ import { apiError } from '@beer/shared';
 import type { Config } from './config.ts';
 import type { Db } from './db/client.ts';
 import type { CreateRoomDeps } from './domain/rooms.ts';
+import { ProductImages } from './catalog/productImages.ts';
+import type { FetchLike } from './catalog/vinbudin.ts';
 import { registerCatalogRoutes } from './http/catalog.ts';
 import { registerCreatorRoutes } from './http/creator.ts';
 import { registerHealthRoutes } from './http/health.ts';
+import { registerImageRoutes } from './http/images.ts';
 import { registerPairRoutes } from './http/pair.ts';
 import { registerRoomRoutes } from './http/rooms.ts';
 import { FailureLimiter } from './rateLimit.ts';
@@ -27,6 +30,8 @@ export type AppDeps = {
   now?: () => number;
   createRoomDeps?: CreateRoomDeps;
   handlers?: CommandHandlers;
+  /** Used to download product photos from vinbudin.is. */
+  imageFetch?: FetchLike;
 };
 
 function loggerOptions(config: Config): FastifyServerOptions['logger'] {
@@ -43,6 +48,7 @@ export async function buildApp({
   now,
   createRoomDeps,
   handlers = commandHandlers,
+  imageFetch,
 }: AppDeps): Promise<FastifyInstance> {
   const app = Fastify({ logger: loggerOptions(config), trustProxy: config.trustProxy });
 
@@ -67,6 +73,14 @@ export async function buildApp({
 
   registerHealthRoutes(app, db);
   registerCatalogRoutes(app, db);
+  registerImageRoutes(
+    app,
+    new ProductImages({
+      dir: config.imageCacheDir,
+      log: app.log,
+      ...(imageFetch && { fetch: imageFetch }),
+    }),
+  );
   registerCreatorRoutes(app, { creatorPasscode, passcodeLimiter });
   registerRoomRoutes(app, {
     db,

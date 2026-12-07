@@ -12,6 +12,7 @@ primary_region = 'arn'
 [env]
   BACKUP_DIR = '/data/backups'
   DATABASE_PATH = '/data/beer-tasting.db'
+  IMAGE_CACHE_DIR = '/data/images'
   LOG_LEVEL = 'info'
   NODE_ENV = 'production'
   PORT = '8080'

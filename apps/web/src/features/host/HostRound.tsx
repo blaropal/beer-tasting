@@ -109,7 +109,11 @@ function RoundOpen({
         )}
         <div className="flex min-w-0 flex-1 flex-col">
           <span className="font-mono text-sm text-muted">No. {pad2(position)}</span>
-          <h1 className="mt-2 font-display text-7xl leading-[0.88] font-extrabold uppercase lg:text-[8.25rem]">
+          <h1
+            className={`mt-2 pt-[0.14em] font-display leading-[0.92] font-extrabold uppercase ${
+              beer.name.length > 18 ? 'text-6xl lg:text-8xl' : 'text-7xl lg:text-[8.25rem]'
+            }`}
+          >
             {beer.name}
           </h1>
           {beer.brewery && <span className="mt-4 text-2xl text-text-2">{beer.brewery}</span>}
@@ -238,7 +242,11 @@ function RoundRevealed({ snapshot, round, beer, runner }: RoundProps & { beer?: 
       <main className="flex flex-1 flex-col gap-10 pt-8 lg:flex-row lg:gap-0">
         <section className="flex flex-col lg:w-[27.5rem] lg:shrink-0 lg:pr-12">
           <span className="font-mono text-sm text-muted">No. {pad2(position)}</span>
-          <h1 className="mt-1 font-display text-6xl leading-[0.92] font-extrabold uppercase lg:text-8xl">
+          <h1
+            className={`mt-1 pt-[0.14em] font-display leading-[0.92] font-extrabold uppercase ${
+              (beer?.name.length ?? 0) > 18 ? 'text-5xl lg:text-6xl' : 'text-6xl lg:text-8xl'
+            }`}
+          >
             {beer?.name}
           </h1>
           <span className="mt-3 text-lg text-muted">
