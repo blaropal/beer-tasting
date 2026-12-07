@@ -15,3 +15,14 @@ export function formatDate(iso: string, locale: Locale): string {
     year: 'numeric',
   }).format(new Date(iso));
 }
+
+/** A number with a fixed number of decimals in the viewer's locale ("7,5" / "7.5"). */
+export function formatNumber(value: number, locale: Locale, digits = 1): string {
+  return new Intl.NumberFormat(locale, {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }).format(value);
+}
+
+/** "03" — positions and indexes on the tap-list style screens. */
+export const pad2 = (n: number) => String(n).padStart(2, '0');

@@ -10,6 +10,12 @@ const TRANSLATED = [
   'ROOM_FULL',
   'ROOM_FINISHED',
   'INVALID_STATE',
+  'ROUND_NOT_OPEN',
+  'ROUND_MISMATCH',
+  'NO_SUBMISSIONS',
+  'NOT_ALL_SUBMITTED',
+  'NO_PARTICIPANTS',
+  'PARTICIPANT_REMOVED',
 ] as const;
 type TranslatedCode = (typeof TRANSLATED)[number];
 
@@ -17,11 +23,16 @@ function isTranslated(code: string | null): code is TranslatedCode {
   return code !== null && (TRANSLATED as readonly string[]).includes(code);
 }
 
-/** A user-facing message for any thrown error. */
+/** A user-facing message for any thrown error, or a failed command's error. */
 export function errorMessage(t: TFunction, err: unknown): string {
   if (err instanceof ApiRequestError) {
     if (err.status === 0) return t('errors.network');
     if (isTranslated(err.code)) return t(`errors.${err.code}`);
+    return t('errors.generic');
+  }
+  if (typeof err === 'object' && err !== null && 'code' in err) {
+    const code = (err as { code: unknown }).code;
+    if (typeof code === 'string' && isTranslated(code)) return t(`errors.${code}`);
   }
   return t('errors.generic');
 }

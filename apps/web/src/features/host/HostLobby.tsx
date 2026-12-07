@@ -5,6 +5,8 @@ import type { HostSnapshot, ParticipantView } from '@beer/shared';
 import { QrCode } from '../../components/QrCode.tsx';
 import type { RoomConnection } from '../../lib/socket.ts';
 import { getRoomPassword } from '../../lib/storage.ts';
+import { errorMessage } from '../../lib/errors.ts';
+import { useCommand } from '../../lib/useCommand.ts';
 import { buildHostLink } from './hostAccess.ts';
 
 type Props = {
@@ -22,6 +24,7 @@ export function HostLobby({ snapshot, token, command }: Props) {
   const [copied, setCopied] = useState(false);
   const joinUrl = `${window.location.origin}/join/${code}`;
   const tasters = snapshot.participants.filter((p) => !p.removed);
+  const runner = useCommand(command);
 
   async function copyHostLink() {
     const link = buildHostLink(window.location.origin, code, token, password);
@@ -104,7 +107,7 @@ export function HostLobby({ snapshot, token, command }: Props) {
                 key={p.id}
                 participant={p}
                 index={i}
-                onRemove={() => void command('host:removeParticipant', { participantId: p.id })}
+                onRemove={() => void runner.run('host:removeParticipant', { participantId: p.id })}
               />
             ))}
           </ol>
@@ -119,12 +122,18 @@ export function HostLobby({ snapshot, token, command }: Props) {
         </div>
         <button
           type="button"
-          disabled
-          className="flex h-18 items-center justify-between rounded-sm bg-accent px-6 text-xl font-semibold text-on-accent disabled:bg-surface disabled:text-muted"
+          disabled={tasters.length === 0 || runner.pending !== null}
+          onClick={() => void runner.run('host:start')}
+          className="flex h-18 items-center justify-between rounded-sm bg-accent px-6 text-xl font-semibold text-on-accent hover:bg-accent-hover disabled:bg-surface disabled:text-muted"
         >
           {t('host.start')}
           <span aria-hidden="true">→</span>
         </button>
+        {runner.error && (
+          <p role="alert" className="pt-2 text-accent">
+            {errorMessage(t, runner.error)}
+          </p>
+        )}
       </section>
     </main>
   );

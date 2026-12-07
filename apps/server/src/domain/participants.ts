@@ -9,7 +9,7 @@ export function nameKey(displayName: string): string {
   return displayName.toLocaleLowerCase('is');
 }
 
-export function listParticipants(db: Db, roomId: string): ParticipantRow[] {
+export function listParticipants(db: Pick<Db, 'select'>, roomId: string): ParticipantRow[] {
   return (
     db
       .select()

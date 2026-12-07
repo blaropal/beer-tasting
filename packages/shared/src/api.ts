@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { ErrorCode } from './errors.ts';
 import { roomStatusSchema } from './room.ts';
+import { ROUND_STATUSES } from './stateMachine.ts';
 import { beerSourceSchema, orderModeSchema } from './schemas.ts';
 
 /**
@@ -10,6 +11,8 @@ import { beerSourceSchema, orderModeSchema } from './schemas.ts';
 
 /** Header carrying the creator passcode on `POST /rooms` (DESIGN.md §9.1). */
 export const CREATOR_PASSCODE_HEADER = 'x-creator-passcode';
+
+export const roundStatusSchema = z.enum(ROUND_STATUSES);
 
 export const creatorInfoSchema = z.object({ passcodeRequired: z.boolean() });
 export type CreatorInfo = z.infer<typeof creatorInfoSchema>;
@@ -67,9 +70,61 @@ export const participantViewSchema = z.object({
 });
 export type ParticipantView = z.infer<typeof participantViewSchema>;
 
+/** criterionId → value. */
+const scoreMapSchema = z.record(z.string(), z.number());
+/** criterionId → average, null when nobody scored. */
+const averagesSchema = z.record(z.string(), z.number().nullable());
+
+/** Group result of a revealed round, as every viewer may see it. */
+export const roundResultSchema = z.object({
+  /** Mean of the weighted totals (unrounded); null if nobody scored. */
+  score: z.number().nullable(),
+  criterionAverages: averagesSchema,
+  sheetCount: z.number(),
+});
+export type RoundResult = z.infer<typeof roundResultSchema>;
+
+/** One taster's sheet as the host sees it after the reveal (no note). */
+export const sheetViewSchema = z.object({
+  participantId: z.string(),
+  scores: scoreMapSchema,
+  total: z.number(),
+});
+export type SheetView = z.infer<typeof sheetViewSchema>;
+
+export const progressSchema = z.object({
+  /** 1-based position of the current beer among the beers actually tasted. */
+  position: z.number(),
+  total: z.number(),
+});
+export type Progress = z.infer<typeof progressSchema>;
+
+export const hostRoundSchema = z.object({
+  index: z.number(),
+  status: roundStatusSchema,
+  beerId: z.string(),
+  /** Participants with a sheet in (removed ones included). Never values before the reveal. */
+  submittedBy: z.array(z.string()),
+  /** True when the host reopened this round and it is open again. */
+  reopened: z.boolean(),
+  result: roundResultSchema.extend({ sheets: z.array(sheetViewSchema) }).nullable(),
+});
+export type HostRound = z.infer<typeof hostRoundSchema>;
+
+export const hostTastingSchema = z.object({
+  round: hostRoundSchema.nullable(),
+  progress: progressSchema.nullable(),
+  /** "Next up" (DESIGN.md §3.3). */
+  nextUpBeerId: z.string().nullable(),
+  remainingCount: z.number(),
+  allSubmitted: z.boolean(),
+  canRevealFinal: z.boolean(),
+});
+export type HostTasting = z.infer<typeof hostTastingSchema>;
+
 /**
- * What the host sees (DESIGN.md §7.2). Room setup and participants;
- * rounds, scores and results are added as those features land.
+ * What the host sees (DESIGN.md §7.2): everything except tasting notes.
+ * Individual scores of an open round are reduced to "submitted".
  */
 export const hostSnapshotSchema = z.object({
   role: z.literal('host'),
@@ -79,8 +134,29 @@ export const hostSnapshotSchema = z.object({
   beers: z.array(beerViewSchema),
   /** In join order, removed ones included (flagged). */
   participants: z.array(participantViewSchema),
+  /** Null in LOBBY. */
+  tasting: hostTastingSchema.nullable(),
 });
 export type HostSnapshot = z.infer<typeof hostSnapshotSchema>;
+
+export const mySheetSchema = z.object({
+  scores: scoreMapSchema,
+  note: z.string().nullable(),
+  /** This taster's weighted total. */
+  total: z.number(),
+});
+export type MySheet = z.infer<typeof mySheetSchema>;
+
+export const tasterRoundSchema = z.object({
+  index: z.number(),
+  status: roundStatusSchema,
+  beer: beerViewSchema,
+  reopened: z.boolean(),
+  mySheet: mySheetSchema.nullable(),
+  /** Group aggregates only, once revealed. */
+  result: roundResultSchema.nullable(),
+});
+export type TasterRound = z.infer<typeof tasterRoundSchema>;
 
 /**
  * What a taster's phone sees (DESIGN.md §7.2). Never contains other
@@ -91,6 +167,8 @@ export const tasterSnapshotSchema = z.object({
   room: roomInfoSchema,
   me: z.object({ id: z.string(), displayName: z.string(), removed: z.boolean() }),
   criteria: z.array(criterionViewSchema),
+  round: tasterRoundSchema.nullable(),
+  progress: progressSchema.nullable(),
 });
 export type TasterSnapshot = z.infer<typeof tasterSnapshotSchema>;
 

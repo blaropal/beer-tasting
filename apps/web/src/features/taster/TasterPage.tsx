@@ -5,6 +5,8 @@ import type { TasterSnapshot } from '@beer/shared';
 import { LanguageToggle } from '../../components/LanguageToggle.tsx';
 import { useRoomConnection } from '../../lib/socket.ts';
 import { clearCredential, getCredentials, rememberTasting } from '../../lib/storage.ts';
+import { useWakeLock } from '../../lib/useWakeLock.ts';
+import { TasterRound } from './TasterRound.tsx';
 
 /** The taster's phone (DESIGN.md §11.4). */
 export function TasterPage() {
@@ -13,6 +15,7 @@ export function TasterPage() {
   const token = getCredentials(code).participant;
   const connection = useRoomConnection(code, { participant: token });
   const snapshot = connection.taster;
+  useWakeLock(snapshot !== null && snapshot.room.status !== 'FINISHED');
 
   useEffect(() => {
     if (snapshot) {
@@ -34,7 +37,14 @@ export function TasterPage() {
   return (
     <div className="mx-auto flex min-h-dvh max-w-lg flex-col px-5 pt-3 pb-8">
       <header className="flex min-h-11 items-center justify-between gap-4 font-mono text-sm text-muted">
-        <span className="truncate">{snapshot?.room.name}</span>
+        <span className="truncate">
+          {snapshot?.progress
+            ? t('taster.beerOf', {
+                position: String(snapshot.progress.position).padStart(2, '0'),
+                total: String(snapshot.progress.total).padStart(2, '0'),
+              })
+            : snapshot?.room.name}
+        </span>
         <span className="flex items-center gap-4">
           {snapshot && <span className="text-text">{snapshot.me.displayName}</span>}
           <LanguageToggle />
@@ -56,8 +66,10 @@ export function TasterPage() {
           <Message text={t('taster.removed')} />
         ) : snapshot.room.status === 'LOBBY' ? (
           <Waiting snapshot={snapshot} />
+        ) : snapshot.room.status === 'IN_PROGRESS' ? (
+          <TasterRound snapshot={snapshot} command={connection.command} />
         ) : (
-          <Message text={t('taster.inProgress')} />
+          <Message text={t('taster.finished')} />
         )}
       </main>
     </div>

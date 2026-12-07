@@ -139,8 +139,32 @@
     "cancel": "Hætta við",
     "editSetup": "Breyta uppsetningu",
     "reconnecting": "Tengist aftur…",
-    "inProgress": "Smökkunin er hafin.",
-    "qrLabel": "QR-kóði sem vísar á síðuna til að taka þátt"
+    "qrLabel": "QR-kóði sem vísar á síðuna til að taka þátt",
+    "scored": "Komið",
+    "submitted": "skilað",
+    "scoring": "gefur einkunn…",
+    "allIn": "Allir búnir — sýna!",
+    "revealNow": "Sýna núna",
+    "missing_one": "{{count}} vantar",
+    "missing_other": "{{count}} vantar",
+    "revealEarlyConfirm_one": "Sýna án {{count}} einkunnar?",
+    "revealEarlyConfirm_other": "Sýna án {{count}} einkunna?",
+    "revealYes": "Já, sýna",
+    "nobodyYet": "Enginn hefur gefið einkunn enn.",
+    "averageOf_one": "Meðaltal {{count}} einkunnar.",
+    "averageOf_other": "Meðaltal {{count}} einkunna.",
+    "didNotScore": "{{names}} gaf ekki einkunn.",
+    "taster": "Smakkari",
+    "total": "Samtals",
+    "average": "Meðaltal",
+    "nextUp": "Næst",
+    "reopen": "Opna aftur",
+    "nextBeer": "Næsti bjór",
+    "revealFinal": "Sýna lokaniðurstöður",
+    "skipped": "Þessum bjór var sleppt.",
+    "beerOf": "Bjór {{position}} af {{total}}",
+    "revealed": "sýnt",
+    "finished": "Smökkuninni er lokið."
   },
   "join": {
     "title": "Taka þátt",
@@ -162,7 +186,13 @@
     "NAME_TAKEN": "Þetta nafn er þegar í notkun í smökkuninni. Veldu annað.",
     "ROOM_FULL": "Smökkunin er full.",
     "ROOM_FINISHED": "Smökkuninni er lokið.",
-    "INVALID_STATE": "Það er ekki hægt núna."
+    "INVALID_STATE": "Það er ekki hægt núna.",
+    "ROUND_NOT_OPEN": "Þessari umferð er lokið.",
+    "ROUND_MISMATCH": "Skjárinn var ekki uppfærður. Reyndu aftur.",
+    "NO_SUBMISSIONS": "Enginn hefur gefið einkunn enn.",
+    "NOT_ALL_SUBMITTED": "Ekki allir hafa gefið einkunn.",
+    "NO_PARTICIPANTS": "Það þarf minnst einn smakkara til að hefja smökkunina.",
+    "PARTICIPANT_REMOVED": "Þú varst fjarlægð(ur) úr smökkuninni."
   },
   "validation": {
     "required": "Þarf að fylla út.",
@@ -187,8 +217,28 @@
     "removed": "Stjórnandinn fjarlægði þig úr smökkuninni.",
     "lostAccess": "Þetta tæki er ekki lengur með í smökkuninni.",
     "rejoin": "Taka þátt aftur",
-    "inProgress": "Smökkunin er hafin.",
-    "loading": "Tengist…"
+    "loading": "Tengist…",
+    "beerOf": "Bjór {{position}} / {{total}}",
+    "yourTotal": "Þín einkunn",
+    "submit": "Senda",
+    "scoredCount": "{{done}}/{{total}} komið",
+    "unscored": "Engin einkunn",
+    "note": "Athugasemd",
+    "noteHint": "aðeins þú sérð hana",
+    "notePlaceholder": "Hvað tókstu eftir?",
+    "reopened": "Stjórnandinn opnaði umferðina aftur. Þú getur breytt einkunnunum.",
+    "submitted": "Skilað",
+    "waitingReveal": "Bíður eftir að niðurstöður séu sýndar. Þú getur enn breytt.",
+    "edit": "Breyta",
+    "criterion": "Viðmið",
+    "you": "Þú",
+    "group": "Hópurinn",
+    "groupCount_one": "Hópurinn, {{count}} einkunn",
+    "groupCount_other": "Hópurinn, {{count}} einkunnir",
+    "yourNote": "Þín athugasemd",
+    "bigScreen": "Einkunnir allra eru á stóra skjánum. Bíður eftir næsta bjór.",
+    "waitingNext": "Bíður eftir næsta bjór.",
+    "finished": "Smökkuninni er lokið."
   },
   "edit": {
     "save": "Vista breytingar",
@@ -196,5 +246,11 @@
     "newPassword": "Nýtt lykilorð",
     "passwordHint": "Skildu eftir autt til að halda núverandi lykilorði.",
     "locked": "Smökkunin er hafin og ekki er lengur hægt að breyta uppsetningunni."
+  },
+  "beer": {
+    "style": "Tegund",
+    "abv": "Áfengi",
+    "volume": "Magn",
+    "country": "Uppruni"
   }
 }

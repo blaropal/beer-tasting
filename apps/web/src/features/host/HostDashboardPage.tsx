@@ -6,6 +6,7 @@ import { useRoomConnection } from '../../lib/socket.ts';
 import { getCredentials, rememberTasting } from '../../lib/storage.ts';
 import { consumeHostFragment } from './hostAccess.ts';
 import { HostLobby } from './HostLobby.tsx';
+import { HostRound } from './HostRound.tsx';
 
 /**
  * The host dashboard (DESIGN.md §11.3), shown on the shared screen. Kept
@@ -43,6 +44,15 @@ export function HostDashboardPage() {
         {snapshot?.room.status === 'LOBBY' && (
           <span className="font-mono text-sm text-muted">{t('host.waiting')}</span>
         )}
+        {snapshot?.tasting?.progress && (
+          <span className="font-mono text-sm text-muted">
+            {t('host.beerOf', {
+              position: String(snapshot.tasting.progress.position).padStart(2, '0'),
+              total: String(snapshot.tasting.progress.total).padStart(2, '0'),
+            })}
+            {snapshot.tasting.round?.status === 'REVEALED' && `, ${t('host.revealed')}`}
+          </span>
+        )}
         {snapshot && !connection.connected && (
           <span role="status" className="font-mono text-sm text-accent">
             {t('host.reconnecting')}
@@ -61,8 +71,10 @@ export function HostDashboardPage() {
         <p className="mt-10 text-muted">{t('host.loading')}</p>
       ) : snapshot.room.status === 'LOBBY' ? (
         <HostLobby snapshot={snapshot} token={token} command={connection.command} />
+      ) : snapshot.room.status === 'IN_PROGRESS' ? (
+        <HostRound snapshot={snapshot} command={connection.command} />
       ) : (
-        <p className="mt-10 text-lg">{t('host.inProgress')}</p>
+        <p className="mt-10 text-lg">{t('host.finished')}</p>
       )}
     </div>
   );

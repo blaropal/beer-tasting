@@ -117,7 +117,14 @@ describe('GET /api/rooms/:code/snapshot', () => {
     });
     const snapshot = tasterSnapshotSchema.parse(res.json());
     expect(snapshot.me).toMatchObject({ displayName: 'Sigga', removed: false });
-    expect(Object.keys(snapshot).sort()).toEqual(['criteria', 'me', 'role', 'room']);
+    expect(Object.keys(snapshot).sort()).toEqual([
+      'criteria',
+      'me',
+      'progress',
+      'role',
+      'room',
+      'round',
+    ]);
     expect(res.body).not.toContain('Jón');
   });
 

@@ -139,8 +139,32 @@
     "cancel": "Cancel",
     "editSetup": "Edit setup",
     "reconnecting": "Reconnecting…",
-    "inProgress": "The tasting has started.",
-    "qrLabel": "QR code linking to the join page"
+    "qrLabel": "QR code linking to the join page",
+    "scored": "Scored",
+    "submitted": "submitted",
+    "scoring": "scoring…",
+    "allIn": "All in — Reveal!",
+    "revealNow": "Reveal now",
+    "missing_one": "{{count}} missing",
+    "missing_other": "{{count}} missing",
+    "revealEarlyConfirm_one": "Reveal without {{count}} score?",
+    "revealEarlyConfirm_other": "Reveal without {{count}} scores?",
+    "revealYes": "Yes, reveal",
+    "nobodyYet": "Nobody has scored yet.",
+    "averageOf_one": "Average of {{count}} score.",
+    "averageOf_other": "Average of {{count}} scores.",
+    "didNotScore": "{{names}} did not score.",
+    "taster": "Taster",
+    "total": "Total",
+    "average": "Average",
+    "nextUp": "Next up",
+    "reopen": "Reopen round",
+    "nextBeer": "Next beer",
+    "revealFinal": "Reveal final results",
+    "skipped": "This beer was skipped.",
+    "beerOf": "Beer {{position}} of {{total}}",
+    "revealed": "revealed",
+    "finished": "The tasting has finished."
   },
   "join": {
     "title": "Join tasting",
@@ -162,7 +186,13 @@
     "NAME_TAKEN": "That name is already taken in this tasting. Pick another.",
     "ROOM_FULL": "The tasting is full.",
     "ROOM_FINISHED": "This tasting has finished.",
-    "INVALID_STATE": "That can't be done right now."
+    "INVALID_STATE": "That can't be done right now.",
+    "ROUND_NOT_OPEN": "This round is closed.",
+    "ROUND_MISMATCH": "The screen was out of date. Try again.",
+    "NO_SUBMISSIONS": "Nobody has scored yet.",
+    "NOT_ALL_SUBMITTED": "Not everyone has scored yet.",
+    "NO_PARTICIPANTS": "At least one taster must join before starting.",
+    "PARTICIPANT_REMOVED": "You were removed from this tasting."
   },
   "validation": {
     "required": "Required.",
@@ -187,8 +217,28 @@
     "removed": "The host removed you from this tasting.",
     "lostAccess": "This device is no longer part of the tasting.",
     "rejoin": "Join again",
-    "inProgress": "The tasting has started.",
-    "loading": "Connecting…"
+    "loading": "Connecting…",
+    "beerOf": "Beer {{position}} / {{total}}",
+    "yourTotal": "Your total",
+    "submit": "Submit",
+    "scoredCount": "{{done}}/{{total}} scored",
+    "unscored": "Not scored",
+    "note": "Note",
+    "noteHint": "only you see this",
+    "notePlaceholder": "What did you notice?",
+    "reopened": "The host reopened this round. You can change your scores.",
+    "submitted": "Submitted",
+    "waitingReveal": "Waiting for the reveal. You can still change your scores.",
+    "edit": "Edit",
+    "criterion": "Criterion",
+    "you": "You",
+    "group": "Group",
+    "groupCount_one": "Group, {{count}} score",
+    "groupCount_other": "Group, {{count}} scores",
+    "yourNote": "Your note",
+    "bigScreen": "Everyone's scores are on the big screen. Waiting for the next beer.",
+    "waitingNext": "Waiting for the next beer.",
+    "finished": "The tasting has finished."
   },
   "edit": {
     "save": "Save changes",
@@ -196,5 +246,11 @@
     "newPassword": "New password",
     "passwordHint": "Leave empty to keep the current password.",
     "locked": "The tasting has started, so the setup can no longer be changed."
+  },
+  "beer": {
+    "style": "Style",
+    "abv": "ABV",
+    "volume": "Volume",
+    "country": "Origin"
   }
 }

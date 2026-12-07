@@ -58,6 +58,7 @@ export const hostSnapshot = (overrides: Partial<HostSnapshot> = {}): HostSnapsho
   criteria,
   beers: [beer(), beer({ id: 'b-ulfur', name: 'Úlfur IPA', configPosition: 1 })],
   participants: [],
+  tasting: null,
   ...overrides,
 });
 
@@ -66,5 +67,96 @@ export const tasterSnapshot = (overrides: Partial<TasterSnapshot> = {}): TasterS
   room: room(),
   me: { id: 'p-sigga', displayName: 'Sigga', removed: false },
   criteria,
+  round: null,
+  progress: null,
   ...overrides,
 });
+
+const beers3 = [
+  beer({ tastingPosition: 0 }),
+  beer({
+    id: 'b-ulfur',
+    name: 'Úlfur IPA',
+    brewery: 'Borg Brugghús',
+    configPosition: 1,
+    tastingPosition: 1,
+  }),
+  beer({
+    id: 'b-einstok',
+    name: 'Einstök White Ale',
+    brewery: 'Einstök',
+    configPosition: 2,
+    tastingPosition: 2,
+  }),
+];
+
+const tasters3 = [
+  participant(),
+  participant({ id: 'p-sigga', displayName: 'Sigga', online: false }),
+  participant({ id: 'p-ari', displayName: 'Ari' }),
+];
+
+/** A host snapshot with round 0 (Lava) open and Jón's sheet in. */
+export const hostRoundOpen = (overrides: Partial<NonNullable<HostSnapshot['tasting']>> = {}) =>
+  hostSnapshot({
+    room: room({ status: 'IN_PROGRESS' }),
+    beers: beers3,
+    participants: tasters3,
+    tasting: {
+      round: {
+        index: 0,
+        status: 'OPEN',
+        beerId: 'b-lava',
+        submittedBy: ['p-jon'],
+        reopened: false,
+        result: null,
+      },
+      progress: { position: 1, total: 3 },
+      nextUpBeerId: 'b-ulfur',
+      remainingCount: 2,
+      allSubmitted: false,
+      canRevealFinal: false,
+      ...overrides,
+    },
+  });
+
+const all = (v: number) => Object.fromEntries(criteria.map((c) => [c.id, v]));
+
+/** Round 0 revealed: Jón 8 everywhere, Sigga 7 everywhere, Ari missing. */
+export const hostRoundRevealed = (overrides: Partial<NonNullable<HostSnapshot['tasting']>> = {}) =>
+  hostRoundOpen({
+    round: {
+      index: 0,
+      status: 'REVEALED',
+      beerId: 'b-lava',
+      submittedBy: ['p-jon', 'p-sigga'],
+      reopened: false,
+      result: {
+        score: 7.5,
+        criterionAverages: all(7.5),
+        sheetCount: 2,
+        sheets: [
+          { participantId: 'p-jon', scores: all(8), total: 8 },
+          { participantId: 'p-sigga', scores: all(7), total: 7 },
+        ],
+      },
+    },
+    ...overrides,
+  });
+
+export const tasterRoundOpen = (overrides: Partial<NonNullable<TasterSnapshot['round']>> = {}) =>
+  tasterSnapshot({
+    room: room({ status: 'IN_PROGRESS' }),
+    progress: { position: 1, total: 3 },
+    round: {
+      index: 0,
+      status: 'OPEN',
+      beer: beer({ tastingPosition: 0 }),
+      reopened: false,
+      mySheet: null,
+      result: null,
+      ...overrides,
+    },
+  });
+
+export const allScores = all;

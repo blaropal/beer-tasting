@@ -1,8 +1,18 @@
-import { eq } from 'drizzle-orm';
-import type { CommandAck, CommandName, CommandPayload, ErrorCode } from '@beer/shared';
+import { and, eq } from 'drizzle-orm';
+import {
+  validateSheetScores,
+  type CommandAck,
+  type CommandName,
+  type CommandPayload,
+  type ErrorCode,
+  type RoomCommand,
+} from '@beer/shared';
 import type { Db } from '../db/client.ts';
-import { participants, type RoomRow } from '../db/schema.ts';
+import { rounds, scores, scoreSheets, type RoomRow } from '../db/schema.ts';
+import { applyCommand } from '../domain/machine.ts';
+import { loadCriteria } from '../domain/queries.ts';
 import { findRoomByCode } from '../domain/rooms.ts';
+import { newId } from '../ids.ts';
 
 export type CommandContext = {
   db: Db;
@@ -11,6 +21,7 @@ export type CommandContext = {
   isHost: boolean;
   participantId: string | null;
   now: Date;
+  shuffle?: <T>(items: readonly T[]) => T[];
 };
 
 export type CommandResult = CommandAck & { changed?: boolean };
@@ -27,22 +38,93 @@ export const fail = (code: ErrorCode, message: string = code): CommandResult => 
   error: { code, message },
 });
 
-/** Command handlers available in this milestone (DESIGN.md §10.2). */
+/** Runs a state-machine command and reports the outcome as an ack. */
+function machine(ctx: CommandContext, command: RoomCommand): CommandResult {
+  const result = applyCommand(ctx.db, ctx.room.id, command, {
+    now: ctx.now,
+    ...(ctx.shuffle && { shuffle: ctx.shuffle }),
+  });
+  return result.ok ? { ok: true, changed: result.changed } : fail(result.error);
+}
+
+/** Command handlers (DESIGN.md §10.2). Pairing commands arrive in milestone 7. */
 export const commandHandlers: CommandHandlers = {
-  'host:removeParticipant': ({ db, room, now }, { participantId }) => {
-    if (room.status === 'FINISHED') return fail('INVALID_STATE');
-    const participant = db
-      .select()
-      .from(participants)
-      .where(eq(participants.id, participantId))
-      .get();
-    if (!participant || participant.roomId !== room.id) return fail('UNKNOWN_PARTICIPANT');
-    if (participant.removedAt !== null) return { ok: true, changed: false };
-    db.update(participants)
-      .set({ removedAt: now.toISOString() })
-      .where(eq(participants.id, participantId))
-      .run();
-    return { ok: true, changed: true };
+  'host:start': (ctx) => machine(ctx, { type: 'start' }),
+  'host:reveal': (ctx, { roundIndex, force }) =>
+    machine(ctx, { type: 'reveal', roundIndex, force }),
+  'host:reopen': (ctx, { roundIndex }) => machine(ctx, { type: 'reopen', roundIndex }),
+  'host:nextBeer': (ctx, { roundIndex }) => machine(ctx, { type: 'nextBeer', roundIndex }),
+  'host:skipUpcoming': (ctx, { beerId }) => machine(ctx, { type: 'skipUpcoming', beerId }),
+  'host:skipCurrent': (ctx, { roundIndex }) => machine(ctx, { type: 'skipCurrent', roundIndex }),
+  'host:endTasting': (ctx, { roundIndex }) => machine(ctx, { type: 'endTasting', roundIndex }),
+  'host:revealFinal': (ctx) => machine(ctx, { type: 'revealFinal' }),
+  'host:removeParticipant': (ctx, { participantId }) =>
+    machine(ctx, { type: 'removeParticipant', participantId }),
+
+  /** Create or replace this taster's sheet while the round is open (DESIGN.md §3.3). */
+  'taster:submitSheet': (ctx, { roundIndex, scores: values, note }) => {
+    const participantId = ctx.participantId as string;
+    const criterionIds = loadCriteria(ctx.db, ctx.room.id).map((c) => c.id);
+    const issues = validateSheetScores(values, criterionIds);
+    if (issues.length > 0) {
+      return fail('VALIDATION', issues.map((i) => `${i.code}:${i.criterionId}`).join(', '));
+    }
+    const at = ctx.now.toISOString();
+    const result = applyCommand(
+      ctx.db,
+      ctx.room.id,
+      { type: 'submitSheet', participantId, roundIndex },
+      {
+        now: ctx.now,
+        alsoWrite: (tx) => {
+          const round = tx
+            .select({ id: rounds.id })
+            .from(rounds)
+            .where(and(eq(rounds.roomId, ctx.room.id), eq(rounds.index, roundIndex)))
+            .get();
+          if (!round) throw new Error('round vanished');
+          const existing = tx
+            .select({ id: scoreSheets.id })
+            .from(scoreSheets)
+            .where(
+              and(eq(scoreSheets.roundId, round.id), eq(scoreSheets.participantId, participantId)),
+            )
+            .get();
+          let sheetId: string;
+          if (existing) {
+            sheetId = existing.id;
+            tx.update(scoreSheets)
+              .set({ note, updatedAt: at })
+              .where(eq(scoreSheets.id, sheetId))
+              .run();
+            tx.delete(scores).where(eq(scores.sheetId, sheetId)).run();
+          } else {
+            sheetId = newId(ctx.now.getTime());
+            tx.insert(scoreSheets)
+              .values({
+                id: sheetId,
+                roundId: round.id,
+                participantId,
+                note,
+                submittedAt: at,
+                updatedAt: at,
+              })
+              .run();
+          }
+          tx.insert(scores)
+            .values(
+              Object.entries(values).map(([criterionId, value]) => ({
+                sheetId,
+                criterionId,
+                value,
+              })),
+            )
+            .run();
+        },
+      },
+    );
+    // The sheet's contents changed even when the machine state didn't.
+    return result.ok ? { ok: true, changed: true } : fail(result.error);
   },
 };
 

@@ -1,10 +1,17 @@
 import { sql } from 'drizzle-orm';
-import { index, integer, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
-import { BEER_SOURCES, ORDER_MODES, ROOM_STATUSES } from '@beer/shared';
+import {
+  index,
+  integer,
+  primaryKey,
+  real,
+  sqliteTable,
+  text,
+  uniqueIndex,
+} from 'drizzle-orm/sqlite-core';
+import { BEER_SOURCES, ORDER_MODES, ROOM_STATUSES, ROUND_STATUSES } from '@beer/shared';
 
 /**
  * Database schema (DESIGN.md §8). IDs are ULIDs, timestamps UTC ISO strings.
- * Tables for participants, rounds and score sheets arrive with milestones 4–5.
  */
 
 /** Small key/value store for app-level state, e.g. `catalog_synced_at`. */
@@ -106,3 +113,58 @@ export const participants = sqliteTable(
 );
 
 export type ParticipantRow = typeof participants.$inferSelect;
+
+/** The tasting of one beer (DESIGN.md §4). Created lazily when opened. */
+export const rounds = sqliteTable(
+  'rounds',
+  {
+    id: text('id').primaryKey(),
+    roomId: text('room_id')
+      .notNull()
+      .references(() => rooms.id, { onDelete: 'cascade' }),
+    beerId: text('beer_id')
+      .notNull()
+      .references(() => beers.id, { onDelete: 'cascade' }),
+    index: integer('index').notNull(),
+    status: text('status', { enum: ROUND_STATUSES }).notNull(),
+    openedAt: text('opened_at').notNull(),
+    revealedAt: text('revealed_at'),
+    reopenedCount: integer('reopened_count').notNull().default(0),
+  },
+  (t) => [uniqueIndex('rounds_room_index').on(t.roomId, t.index)],
+);
+
+export const scoreSheets = sqliteTable(
+  'score_sheets',
+  {
+    id: text('id').primaryKey(),
+    roundId: text('round_id')
+      .notNull()
+      .references(() => rounds.id, { onDelete: 'cascade' }),
+    participantId: text('participant_id')
+      .notNull()
+      .references(() => participants.id, { onDelete: 'cascade' }),
+    /** Visible only to its author (DESIGN.md §7.2). */
+    note: text('note'),
+    submittedAt: text('submitted_at').notNull(),
+    updatedAt: text('updated_at').notNull(),
+  },
+  (t) => [uniqueIndex('score_sheets_round_participant').on(t.roundId, t.participantId)],
+);
+
+export const scores = sqliteTable(
+  'scores',
+  {
+    sheetId: text('sheet_id')
+      .notNull()
+      .references(() => scoreSheets.id, { onDelete: 'cascade' }),
+    criterionId: text('criterion_id')
+      .notNull()
+      .references(() => criteria.id, { onDelete: 'cascade' }),
+    value: real('value').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.sheetId, t.criterionId] })],
+);
+
+export type RoundRow = typeof rounds.$inferSelect;
+export type ScoreSheetRow = typeof scoreSheets.$inferSelect;

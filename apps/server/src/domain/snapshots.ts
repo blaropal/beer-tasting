@@ -1,21 +1,40 @@
-import { asc, eq } from 'drizzle-orm';
-import type { BeerView, HostSnapshot, RoomInfo, TasterSnapshot } from '@beer/shared';
-import type { Db } from '../db/client.ts';
 import {
-  beers,
-  criteria,
-  type BeerRow,
-  type CriterionRow,
-  type ParticipantRow,
-  type RoomRow,
-} from '../db/schema.ts';
+  allSubmitted,
+  beerResult,
+  canRevealFinal,
+  nextUpBeer,
+  remainingBeers,
+  toNumber,
+  weightedTotal,
+  type BeerView,
+  type Fraction,
+  type HostSnapshot,
+  type HostTasting,
+  type Progress,
+  type RoomInfo,
+  type RoomMachineState,
+  type RoundResult,
+  type TasterSnapshot,
+} from '@beer/shared';
+import type { BeerRow, CriterionRow, ParticipantRow, RoomRow, RoundRow } from '../db/schema.ts';
+import { loadMachineState } from './machine.ts';
 import { listParticipants } from './participants.ts';
+import {
+  loadCriteria,
+  loadLineup,
+  loadRounds,
+  loadSheets,
+  type LoadedSheet,
+  type Reader,
+} from './queries.ts';
 
 /**
  * Role-filtered snapshots (DESIGN.md §7.2). This is a privacy boundary:
- * taster snapshots must never contain other tasters' scores or notes, and
- * no snapshot contains password or token hashes.
+ * taster snapshots never contain other tasters' scores or notes or upcoming
+ * beers; no snapshot contains notes of others, password or token hashes.
  */
+
+export { loadLineup };
 
 export function toBeerView(row: BeerRow): BeerView {
   return {
@@ -47,42 +66,92 @@ function roomInfo(room: RoomRow): RoomInfo {
   };
 }
 
-function loadCriteria(db: Db, roomId: string): CriterionRow[] {
-  return db
-    .select()
-    .from(criteria)
-    .where(eq(criteria.roomId, roomId))
-    .orderBy(asc(criteria.position))
-    .all();
+const criterionView = ({ id, name, weight, position }: CriterionRow) => ({
+  id,
+  name,
+  weight,
+  position,
+});
+
+const num = (f: Fraction | null) => (f === null ? null : toNumber(f));
+
+function roundResult(round: RoundRow, sheets: LoadedSheet[], criteria: CriterionRow[]) {
+  const result = beerResult(round.beerId, sheets, criteria);
+  return {
+    score: num(result.score),
+    criterionAverages: Object.fromEntries(
+      Object.entries(result.criterionAverages).map(([id, avg]) => [id, num(avg)]),
+    ),
+    sheetCount: result.sheetCount,
+    sheets: sheets.map((s, i) => ({
+      participantId: s.participantId,
+      scores: s.scores,
+      total: toNumber(result.totals[i]!.total),
+    })),
+  };
 }
 
-/** Beers in configured order in LOBBY, tasting order once started. */
-export function loadLineup(db: Db, room: RoomRow): BeerRow[] {
-  const rows = db
-    .select()
-    .from(beers)
-    .where(eq(beers.roomId, room.id))
-    .orderBy(asc(beers.configPosition))
-    .all();
-  if (room.status === 'LOBBY') return rows;
-  return [...rows].sort((a, b) => (a.tastingPosition ?? 0) - (b.tastingPosition ?? 0));
+function progressOf(machine: RoomMachineState): Progress | null {
+  const current = machine.currentRoundIndex;
+  if (current === null) return null;
+  const tasted = machine.rounds.filter((r) => r.status !== 'SKIPPED');
+  const position = tasted.filter((r) => r.index <= current).length;
+  const total = tasted.length + remainingBeers(machine).length;
+  return position === 0 ? null : { position, total };
+}
+
+type RoomFacts = {
+  machine: RoomMachineState;
+  criteria: CriterionRow[];
+  lineup: BeerRow[];
+  current: RoundRow | null;
+  currentSheets: LoadedSheet[];
+};
+
+function loadFacts(db: Reader, room: RoomRow): RoomFacts {
+  const criteria = loadCriteria(db, room.id);
+  const lineup = loadLineup(db, room);
+  const machine = loadMachineState(db, room);
+  const current =
+    room.currentRoundIndex === null
+      ? null
+      : (loadRounds(db, room.id).find((r) => r.index === room.currentRoundIndex) ?? null);
+  const currentSheets = current ? loadSheets(db, [current.id]) : [];
+  return { machine, criteria, lineup, current, currentSheets };
+}
+
+function hostTasting(facts: RoomFacts): HostTasting | null {
+  const { machine, current, currentSheets, criteria } = facts;
+  if (machine.status === 'LOBBY') return null;
+  return {
+    round: current && {
+      index: current.index,
+      status: current.status,
+      beerId: current.beerId,
+      submittedBy: currentSheets.map((s) => s.participantId),
+      reopened: current.status === 'OPEN' && current.reopenedCount > 0,
+      // Values are only revealed with the round (DESIGN.md §7.2).
+      result: current.status === 'REVEALED' ? roundResult(current, currentSheets, criteria) : null,
+    },
+    progress: progressOf(machine),
+    nextUpBeerId: nextUpBeer(machine)?.id ?? null,
+    remainingCount: remainingBeers(machine).length,
+    allSubmitted: allSubmitted(machine),
+    canRevealFinal: canRevealFinal(machine),
+  };
 }
 
 export function loadHostSnapshot(
-  db: Db,
+  db: Reader,
   room: RoomRow,
   isOnline: (participantId: string) => boolean = () => false,
 ): HostSnapshot {
+  const facts = loadFacts(db, room);
   return {
     role: 'host',
     room: roomInfo(room),
-    criteria: loadCriteria(db, room.id).map(({ id, name, weight, position }) => ({
-      id,
-      name,
-      weight,
-      position,
-    })),
-    beers: loadLineup(db, room).map(toBeerView),
+    criteria: facts.criteria.map(criterionView),
+    beers: facts.lineup.map(toBeerView),
     participants: listParticipants(db, room.id).map((p) => ({
       id: p.id,
       displayName: p.displayName,
@@ -90,19 +159,45 @@ export function loadHostSnapshot(
       removed: p.removedAt !== null,
       joinedAt: p.joinedAt,
     })),
+    tasting: hostTasting(facts),
   };
 }
 
-export function loadTasterSnapshot(db: Db, room: RoomRow, me: ParticipantRow): TasterSnapshot {
+export function loadTasterSnapshot(db: Reader, room: RoomRow, me: ParticipantRow): TasterSnapshot {
+  const facts = loadFacts(db, room);
+  const { current, currentSheets, criteria, lineup } = facts;
+  const beer = current ? lineup.find((b) => b.id === current.beerId) : undefined;
+  const mine = currentSheets.find((s) => s.participantId === me.id);
+
+  let result: RoundResult | null = null;
+  if (current?.status === 'REVEALED') {
+    // Group aggregates only: never other tasters' sheets.
+    const { score, criterionAverages, sheetCount } = roundResult(current, currentSheets, criteria);
+    result = { score, criterionAverages, sheetCount };
+  }
+
   return {
     role: 'taster',
     room: roomInfo(room),
     me: { id: me.id, displayName: me.displayName, removed: me.removedAt !== null },
-    criteria: loadCriteria(db, room.id).map(({ id, name, weight, position }) => ({
-      id,
-      name,
-      weight,
-      position,
-    })),
+    criteria: criteria.map(criterionView),
+    round:
+      current && beer && current.status !== 'SKIPPED'
+        ? {
+            index: current.index,
+            status: current.status,
+            beer: toBeerView(beer),
+            reopened: current.status === 'OPEN' && current.reopenedCount > 0,
+            mySheet: mine
+              ? {
+                  scores: mine.scores,
+                  note: mine.note,
+                  total: toNumber(weightedTotal(mine.scores, criteria)),
+                }
+              : null,
+            result,
+          }
+        : null,
+    progress: progressOf(facts.machine),
   };
 }

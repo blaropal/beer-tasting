@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { setLocale } from '../../i18n/index.ts';
 import { getCredentials, getRoomPassword, setCredential } from '../../lib/storage.ts';
 import { fakeSockets, lastSocket } from '../../test/fakeSocket.ts';
-import { hostSnapshot, participant, room } from '../../test/fixtures.ts';
+import { hostSnapshot, participant } from '../../test/fixtures.ts';
 import { renderRoute } from '../../test/render.tsx';
 
 beforeEach(async () => {
@@ -120,12 +120,5 @@ describe('host dashboard', () => {
     await openDashboard();
     lastSocket().serverSnapshot(hostSnapshot());
     expect(await screen.findByText(/only visible on the device that created/)).toBeInTheDocument();
-  });
-
-  it('leaves the lobby once the tasting has started', async () => {
-    setCredential('K7QF2M', 'host', 'tok');
-    await openDashboard();
-    lastSocket().serverSnapshot(hostSnapshot({ room: room({ status: 'IN_PROGRESS' }) }));
-    expect(await screen.findByText('The tasting has started.')).toBeInTheDocument();
   });
 });

@@ -529,6 +529,13 @@ Namespace `/`. Handshake auth: `{ code, tokens: { host?, remote?, participant? }
 | `host:revokeRemote`      | host   | `{ remoteId }`                                                                                     |
 | `taster:submitSheet`     | taster | `{ roundIndex, scores: { [criterionId]: number }, note?: string }` (create or replace while OPEN)  |
 
+**Implementation status:** all commands above are handled by the server except `host:createPairingCode` and `host:revokeRemote` (milestone 7). The dashboard UI for skipping beers and ending early arrives with milestone 7.
+
+**Snapshot details (from milestone 5):**
+
+- `round.reopened` is true while a reopened round is open again, so phones can show the "Round reopened" banner.
+- `progress` counts only beers actually tasted: `position` is the current beer among non-skipped rounds, and `total` is non-skipped rounds plus the remaining beers.
+
 **Server → client:**
 
 | Event               | Payload                                                                               |
