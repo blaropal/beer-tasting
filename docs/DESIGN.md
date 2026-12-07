@@ -162,15 +162,25 @@ All host actions above are available both on the dashboard and on any paired hos
 - `room.status`: `LOBBY | IN_PROGRESS | FINISHED`
 - `room.currentRoundIndex`: `null` in LOBBY, `0..n-1` while IN_PROGRESS.
 - `round.status`: `OPEN | REVEALED | SKIPPED`.
-- `beer.skipped`: set by `skipUpcoming`, `skipCurrent`, or `endTasting`. Remaining beers are those with `tasting_position` after the current round and `skipped = false`.
-- Guards:
-  - `reveal` needs ≥ 1 sheet.
+- `beer.skipped`: set by `skipUpcoming`, `skipCurrent`, or `endTasting`. Remaining beers are those not yet used by a round and with `skipped = false`, in tasting order.
+- Guards (each failure has an error code, listed in `TRANSITION_ERRORS`):
+  - `start` needs status LOBBY, at least one non-removed taster (`NO_PARTICIPANTS`) and at least one beer (`NO_BEERS`).
+  - `submitSheet` needs the current round to be OPEN (`ROUND_NOT_OPEN`) and the participant not removed (`PARTICIPANT_REMOVED`).
+  - `reveal` needs at least one sheet (`NO_SUBMISSIONS`), even when forced. Without `force`, every non-removed taster must have submitted (`NOT_ALL_SUBMITTED`).
   - `reopen` only applies to the current round.
-  - `nextBeer` needs the current round to be REVEALED or SKIPPED and at least one remaining beer.
-  - `revealFinal` needs no remaining beers and at least one REVEALED round. If every beer was skipped, `revealFinal` still ends the room with "no results".
-  - `endTasting` with an OPEN current round is rejected. The host must reveal or skip it first.
-- All transitions are **server-side**, validated against the current state, and **idempotent**, so double-clicks and retries from two host devices must not skip a beer. Every host command carries the `roundIndex` it was issued against, and mismatches are rejected.
-- The state machine lives in a pure module (`packages/shared/src/stateMachine.ts`) with no I/O, so it is easy to unit-test.
+  - `nextBeer` needs the current round to be REVEALED or SKIPPED (`CURRENT_ROUND_OPEN`) and at least one remaining beer (`NO_REMAINING_BEERS`).
+  - `skipUpcoming` only applies to remaining beers (`BEER_NOT_UPCOMING`).
+  - `skipCurrent` works on an OPEN or REVEALED round. It discards the round's sheets, marks the beer skipped and **opens the next remaining beer automatically**. If none remain, final results become available.
+  - `endTasting` with an OPEN current round is rejected (`CURRENT_ROUND_OPEN`). The host must reveal or skip it first. It marks all remaining beers skipped. It does **not** finish the room: the host then clicks Reveal final results, so the podium moment is kept.
+  - `revealFinal` needs the current round not OPEN and no remaining beers (`BEERS_REMAINING`). It is allowed even if every beer was skipped, in which case the room finishes with "no results".
+  - `join` is rejected in FINISHED, for duplicates (`ALREADY_JOINED`) and at 50 non-removed participants (`ROOM_FULL`).
+- All transitions are **server-side** and validated against the current state. Every host command that acts on a round carries the `roundIndex` it was issued against, and a mismatch fails with `ROUND_MISMATCH`.
+- **Retries are safe:**
+  - A command whose target is already reached for the same round (a second `reveal`, `reopen`, `skipUpcoming`, `skipCurrent`, `endTasting` or `revealFinal`, or removing an already removed participant) succeeds with `changed: false`.
+  - A stale `nextBeer` fails with `ROUND_MISMATCH` instead of skipping a beer.
+- The state machine lives in a pure module (`packages/shared/src/stateMachine.ts`) with no I/O.
+  - `transition(state, command, { shuffle? })` returns the new state plus **effects** for the server to perform: `discardSheets`, `roundOpened`.
+  - Selectors such as `remainingBeers`, `nextUpBeer`, `pendingParticipants`, `allSubmitted` and `canRevealFinal` drive the UI.
 
 ---
 

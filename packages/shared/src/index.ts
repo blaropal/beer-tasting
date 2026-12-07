@@ -2,3 +2,8 @@ export * from './locales.ts';
 export * from './room.ts';
 export * from './errors.ts';
 export * from './health.ts';
+export * from './scoring.ts';
+export * from './schemas.ts';
+export * from './commands.ts';
+export * from './random.ts';
+export * from './stateMachine.ts';
