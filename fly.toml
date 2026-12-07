@@ -1,45 +1,48 @@
-# Fly.io config (DESIGN.md §13). Set `app` to your app's name before the first deploy
-# (or run `fly launch --no-deploy --copy-config`, which fills it in).
-app = "beer-tasting"
-primary_region = "arn"
+# fly.toml app configuration file generated for beer-tasting on 2026-12-07T23:32:42Z
+#
+# See https://docs.fly.io/reference/configuration for information about how to use this file.
+#
+
+app = 'beer-tasting'
+primary_region = 'arn'
 
 [build]
-  dockerfile = "Dockerfile"
+  dockerfile = 'Dockerfile'
 
 [env]
-  NODE_ENV = "production"
-  PORT = "8080"
-  TRUST_PROXY = "true"
-  DATABASE_PATH = "/data/beer-tasting.db"
-  BACKUP_DIR = "/data/backups"
-  LOG_LEVEL = "info"
+  BACKUP_DIR = '/data/backups'
+  DATABASE_PATH = '/data/beer-tasting.db'
+  LOG_LEVEL = 'info'
+  NODE_ENV = 'production'
+  PORT = '8080'
+  TRUST_PROXY = 'true'
   # CREATOR_PASSCODE is a secret: fly secrets set CREATOR_PASSCODE=...
 
-# Exactly one machine: Socket.IO state and SQLite live in a single process.
+[[mounts]]
+  source = 'data'
+  destination = '/data'
+  initial_size = '1gb'
+
+# Exactly one machine: Socket.IO state and SQLite live in a single process (DESIGN.md §13.2).
 [http_service]
   internal_port = 8080
   force_https = true
-  auto_stop_machines = "off"
+  auto_stop_machines = 'off'
   auto_start_machines = true
   min_machines_running = 1
 
   [http_service.concurrency]
-    type = "connections"
-    soft_limit = 400
+    type = 'connections'
     hard_limit = 500
+    soft_limit = 400
 
   [[http_service.checks]]
-    method = "GET"
-    path = "/api/health"
-    interval = "30s"
-    timeout = "5s"
-    grace_period = "20s"
-
-[[mounts]]
-  source = "data"
-  destination = "/data"
-  initial_size = "1gb"
+    interval = '30s'
+    timeout = '5s'
+    grace_period = '20s'
+    method = 'GET'
+    path = '/api/health'
 
 [[vm]]
-  size = "shared-cpu-1x"
-  memory = "512mb"
+  size = 'shared-cpu-1x'
+  memory = '512mb'
