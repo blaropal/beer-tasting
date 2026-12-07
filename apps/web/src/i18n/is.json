@@ -26,10 +26,127 @@
     }
   },
   "create": {
-    "title": "Stofna smökkun"
+    "title": "Stofna smökkun",
+    "steps": {
+      "label": "Skref",
+      "details": "Upplýsingar",
+      "beers": "Bjórar",
+      "scoring": "Einkunnagjöf",
+      "order": "Röð"
+    },
+    "passcode": {
+      "title": "Aðgangskóði",
+      "intro": "Sláðu inn aðgangskóðann til að stofna smökkun.",
+      "label": "Aðgangskóði",
+      "submit": "Halda áfram"
+    },
+    "details": {
+      "title": "Smökkunin",
+      "name": "Heiti smökkunar",
+      "namePlaceholder": "t.d. Jólabjórsmökkun 2026",
+      "password": "Lykilorð",
+      "passwordHint": "Smakkarar nota lykilorðið til að taka þátt. Minnst 4 stafir."
+    },
+    "beers": {
+      "title": "Bjórar",
+      "intro": "Bættu við bjórunum sem verða smakkaðir.",
+      "name": "Heiti",
+      "brewery": "Brugghús",
+      "style": "Tegund",
+      "abv": "Áfengi (%)",
+      "volume": "Magn (ml)",
+      "country": "Upprunaland",
+      "description": "Lýsing",
+      "add": "Bæta við bjór",
+      "save": "Vista breytingar",
+      "cancel": "Hætta við",
+      "edit": "Breyta",
+      "remove": "Fjarlægja",
+      "editLabel": "Breyta {{name}}",
+      "removeLabel": "Fjarlægja {{name}}",
+      "empty": "Engir bjórar enn.",
+      "count_one": "{{count}} bjór",
+      "count_other": "{{count}} bjórar"
+    },
+    "scoring": {
+      "title": "Einkunnagjöf",
+      "intro": "Nefndu viðmiðin og gefðu hverju vægi. Vægið þarf að vera nákvæmlega 100% samtals. Hvert viðmið fær einkunn 1–10 í hálfum stigum.",
+      "useTemplate": "Nota sniðmát",
+      "distribute": "Jafna vægi",
+      "criterion": "Viðmið",
+      "weight": "Vægi",
+      "nameLabel": "Heiti viðmiðs {{n}}",
+      "weightLabel": "Vægi viðmiðs {{n}} í prósentum",
+      "add": "+ Bæta við viðmiði",
+      "removeLabel": "Fjarlægja viðmið {{n}}",
+      "left": "{{count}}% eftir",
+      "over": "{{count}}% of mikið",
+      "ok": "Samtals 100%"
+    },
+    "template": {
+      "appearance": "Útlit",
+      "aroma": "Ilmur",
+      "taste": "Bragð",
+      "mouthfeel": "Munnfylli",
+      "overall": "Heildarmat"
+    },
+    "order": {
+      "title": "Röð",
+      "label": "Smökkunarröð",
+      "manual": "Í þessari röð",
+      "random": "Handahófskennd röð",
+      "randomHint": "Röðin er dregin þegar smökkunin hefst og er leynd þangað til.",
+      "moveUp": "Færa {{name}} upp",
+      "moveDown": "Færa {{name}} niður"
+    },
+    "nav": {
+      "back": "Til baka",
+      "next": "Áfram",
+      "create": "Stofna smökkun",
+      "creating": "Stofna…"
+    }
+  },
+  "host": {
+    "waiting": "Bíður eftir að hefjast",
+    "roomCode": "Kóði",
+    "password": "Lykilorð",
+    "show": "sýna",
+    "hide": "fela",
+    "passwordUnavailable": "Lykilorðið sést aðeins á tækinu sem stofnaði smökkunina.",
+    "tasters": "Smakkarar",
+    "noTasters": "Smakkarar birtast hér þegar þeir taka þátt.",
+    "beersCount_one": "{{count}} bjór",
+    "beersCount_other": "{{count}} bjórar",
+    "criteriaCount_one": "{{count}} viðmið",
+    "criteriaCount_other": "{{count}} viðmið",
+    "orderManual": "föst röð",
+    "orderRandom": "handahófskennd röð",
+    "lineup": "Bjórar",
+    "start": "Hefja smökkun",
+    "copyHostLink": "Afrita stjórnandahlekk",
+    "copied": "Afritað",
+    "hostLinkHint": "Opnaðu hlekkinn á öðru tæki til að stjórna smökkuninni þaðan. Deildu honum ekki.",
+    "noAccess": "Þetta tæki hefur ekki stjórnandaaðgang að þessari smökkun.",
+    "loading": "Hleð…"
   },
   "join": {
     "title": "Taka þátt"
+  },
+  "errors": {
+    "generic": "Eitthvað fór úrskeiðis. Reyndu aftur.",
+    "network": "Næ ekki sambandi við netþjóninn.",
+    "RATE_LIMITED": "Of margar tilraunir. Bíddu aðeins og reyndu aftur.",
+    "BAD_CREATOR_PASSCODE": "Rangur aðgangskóði.",
+    "ROOM_NOT_FOUND": "Smökkunin fannst ekki."
+  },
+  "validation": {
+    "required": "Þarf að fylla út.",
+    "number": "Ógild tala.",
+    "passwordTooShort": "Lykilorðið þarf að vera minnst 4 stafir.",
+    "needBeer": "Bættu við minnst einum bjór.",
+    "WEIGHTS_MUST_SUM_TO_100": "Vægið þarf að vera 100% samtals.",
+    "DUPLICATE_CRITERION_NAME": "Tvö viðmið mega ekki heita það sama.",
+    "DUPLICATE_CATALOG_BEER": "Þessi bjór er þegar á listanum."
   },
   "common": {
     "comingSoon": "Kemur bráðlega.",

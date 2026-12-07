@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@beer/shared": "workspace:*",
+    "@tanstack/react-query": "^5.108.6",
     "i18next": "^27.2.11",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

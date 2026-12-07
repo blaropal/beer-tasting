@@ -26,10 +26,127 @@
     }
   },
   "create": {
-    "title": "Create tasting"
+    "title": "Create tasting",
+    "steps": {
+      "label": "Steps",
+      "details": "Details",
+      "beers": "Beers",
+      "scoring": "Scoring",
+      "order": "Order"
+    },
+    "passcode": {
+      "title": "Passcode",
+      "intro": "Enter the passcode to create a tasting.",
+      "label": "Passcode",
+      "submit": "Continue"
+    },
+    "details": {
+      "title": "The tasting",
+      "name": "Name of the tasting",
+      "namePlaceholder": "e.g. Christmas beers 2026",
+      "password": "Password",
+      "passwordHint": "Tasters use the password to join. At least 4 characters."
+    },
+    "beers": {
+      "title": "Beers",
+      "intro": "Add the beers you will be tasting.",
+      "name": "Name",
+      "brewery": "Brewery",
+      "style": "Style",
+      "abv": "ABV (%)",
+      "volume": "Volume (ml)",
+      "country": "Country",
+      "description": "Description",
+      "add": "Add beer",
+      "save": "Save changes",
+      "cancel": "Cancel",
+      "edit": "Edit",
+      "remove": "Remove",
+      "editLabel": "Edit {{name}}",
+      "removeLabel": "Remove {{name}}",
+      "empty": "No beers yet.",
+      "count_one": "{{count}} beer",
+      "count_other": "{{count}} beers"
+    },
+    "scoring": {
+      "title": "Scoring",
+      "intro": "Name the criteria and give each a weight. The weights must add up to exactly 100%. Every criterion is scored 1–10 in steps of 0.5.",
+      "useTemplate": "Use template",
+      "distribute": "Distribute evenly",
+      "criterion": "Criterion",
+      "weight": "Weight",
+      "nameLabel": "Name of criterion {{n}}",
+      "weightLabel": "Weight of criterion {{n}} in percent",
+      "add": "+ Add criterion",
+      "removeLabel": "Remove criterion {{n}}",
+      "left": "{{count}}% left to assign",
+      "over": "{{count}}% too much",
+      "ok": "Adds up to 100%"
+    },
+    "template": {
+      "appearance": "Appearance",
+      "aroma": "Aroma",
+      "taste": "Taste",
+      "mouthfeel": "Mouthfeel",
+      "overall": "Overall impression"
+    },
+    "order": {
+      "title": "Order",
+      "label": "Tasting order",
+      "manual": "In this order",
+      "random": "Random order",
+      "randomHint": "The order is drawn when the tasting starts and kept secret until then.",
+      "moveUp": "Move {{name}} up",
+      "moveDown": "Move {{name}} down"
+    },
+    "nav": {
+      "back": "Back",
+      "next": "Next",
+      "create": "Create tasting",
+      "creating": "Creating…"
+    }
+  },
+  "host": {
+    "waiting": "Waiting to start",
+    "roomCode": "Room code",
+    "password": "Password",
+    "show": "show",
+    "hide": "hide",
+    "passwordUnavailable": "The password is only visible on the device that created the tasting.",
+    "tasters": "Tasters",
+    "noTasters": "Tasters appear here as they join.",
+    "beersCount_one": "{{count}} beer",
+    "beersCount_other": "{{count}} beers",
+    "criteriaCount_one": "{{count}} criterion",
+    "criteriaCount_other": "{{count}} criteria",
+    "orderManual": "fixed order",
+    "orderRandom": "random order",
+    "lineup": "Beers",
+    "start": "Start tasting",
+    "copyHostLink": "Copy host link",
+    "copied": "Copied",
+    "hostLinkHint": "Open this link on another device to run the tasting from there. Don't share it.",
+    "noAccess": "This device does not have host access to this tasting.",
+    "loading": "Loading…"
   },
   "join": {
     "title": "Join tasting"
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "network": "Can't reach the server.",
+    "RATE_LIMITED": "Too many attempts. Wait a moment and try again.",
+    "BAD_CREATOR_PASSCODE": "Wrong passcode.",
+    "ROOM_NOT_FOUND": "Tasting not found."
+  },
+  "validation": {
+    "required": "Required.",
+    "number": "Not a valid number.",
+    "passwordTooShort": "The password must be at least 4 characters.",
+    "needBeer": "Add at least one beer.",
+    "WEIGHTS_MUST_SUM_TO_100": "The weights must add up to 100%.",
+    "DUPLICATE_CRITERION_NAME": "Two criteria can't have the same name.",
+    "DUPLICATE_CATALOG_BEER": "This beer is already on the list."
   },
   "common": {
     "comingSoon": "Coming soon.",

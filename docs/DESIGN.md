@@ -66,8 +66,9 @@ A web app for running a group beer tasting.
 3. **Details:** room name, password (required, min 4 chars).
 4. **Beers:** search the Vínbúðin catalog, or enter a beer manually. At least 1 beer, max 30. The same catalog beer cannot be added twice. Manual entries are not checked for duplicates.
 5. **Scoring:** add criteria (name + weight %). A live indicator shows the weight sum, and the host cannot proceed unless it equals exactly 100. "Use template" pre-fills the default ([§5.3](#53-default-template)) in the host's current UI language.
-6. **Order:** drag to reorder beers, or toggle **"Random order"**.
-7. Create → server returns room code + host token → the room is added to "My tastings" and the host is redirected to the **dashboard** (lobby state).
+6. **Order:** reorder beers with up/down buttons (keyboard- and touch-friendly), or toggle **"Random order"**.
+
+The wizard keeps its draft in `localStorage`, so a refresh doesn't lose a half-built lineup. The draft is cleared once the room is created. 7. Create → server returns room code + host token → the room is added to "My tastings" and the host is redirected to the **dashboard** (lobby state).
 
 All configuration is editable while the room is in `LOBBY`. It is **locked** once the tasting starts. The only lineup changes allowed after that are skips ([§3.3](#33-running-the-tasting)).
 
@@ -458,6 +459,12 @@ Notes:
 - Pairing and re-link URLs carry the code in the URL **fragment** (`/pair#c=…`) so it never reaches server logs. The client posts it to the exchange endpoint.
 - Pairing QR codes are shown only on an explicit click, because the dashboard is a shared screen. They disappear when used or expired.
 - The room password is hidden on the dashboard unless the host toggles it on.
+- **Room password on the host device** [DECISION]:
+  - The server only stores the argon2id hash, so it can never show the password.
+  - The creating device keeps the plain password in `localStorage` for the lobby's "show" toggle.
+  - The host link carries it in the fragment (`#t=<token>&p=<password>`), so a second host device can show it too.
+  - A device without it shows "only visible on the device that created the tasting".
+- **Client IP for rate limits:** set `TRUST_PROXY=true` on Fly.io so `X-Forwarded-For` is used.
 
 ### 9.3 Join rules
 
@@ -487,6 +494,8 @@ Notes:
 
 | Method & path               | Auth                        | Body / result                                                                                                                    |
 | --------------------------- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /creator`              | —                           | `{ passcodeRequired }` — the create page uses it to decide whether to ask for the passcode                                       |
+| `POST /creator/verify`      | — (rate-limited)            | `{ passcode }` → 204, or 401 `BAD_CREATOR_PASSCODE`. Lets the create page check the passcode before the wizard                   |
 | `POST /rooms`               | creator passcode (if gated) | `CreateRoomInput` → `{ code, hostToken }`                                                                                        |
 | `PATCH /rooms/:code`        | host                        | partial config (only in LOBBY) → `HostSnapshot`                                                                                  |
 | `GET /rooms/:code/snapshot` | host, remote or taster      | role-filtered snapshot(s)                                                                                                        |
@@ -716,7 +725,7 @@ Each milestone should end in a working, tested slice.
 1. **Scaffold:** pnpm monorepo, strict TS, ESLint/Prettier, Vitest, Fastify + Vite dev setup with proxy, Drizzle + SQLite migrations, `/health`, **i18n setup (is/en) and language toggle**, "My tastings" storage helper.
 2. **Shared domain:** zod schemas, scoring constants and functions, full state machine (including reveal/force, reopen, skip, end), with full unit tests.
 3. **Create room:** creator passcode gate, `/create` wizard (details, manual beers, criteria with 100% validation and the localised template, order), `POST /rooms`, host token handling.
-4. **Join + lobby:** `/join`, `POST /join`, Socket.IO auth, role-filtered snapshots, live lobby list on the dashboard, join QR code.
+4. **Join + lobby:** `PATCH /rooms/:code` + "Edit setup" (reusing the create wizard; deferred from milestone 3), `/join`, `POST /join`, Socket.IO auth, role-filtered snapshots, live lobby list on the dashboard, join QR code.
 5. **Tasting loop:** start (including shuffle), taster scoring UI with notes, submit/edit, host-triggered reveal (with force), reopen, next beer + "Next up", own-only taster reveal view.
 6. **Final results:** revealFinal, ranking with ties, podium (including small lineups), taster group + personal results, read-only results page, finished-room join redirect.
 7. **Host remote & resilience:** pairing codes, host remote pairing/revocation + controls bar, re-link, reconnect, draft persistence, presence/offline greying, remove participant, skip upcoming, end tasting now, rate limiting, cleanup jobs.

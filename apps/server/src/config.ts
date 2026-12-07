@@ -10,7 +10,12 @@ const envSchema = z.object({
   MIGRATIONS_PATH: z.string().min(1).default('./drizzle'),
   /** Built SPA to serve in production. Unset = API only (dev uses the Vite server). */
   WEB_DIST_PATH: z.string().min(1).optional(),
-  /** Gate for room creation (DESIGN.md §9.1). Unset = open. Used from milestone 3. */
+  /** Trust X-Forwarded-For from a reverse proxy (Fly.io) for client IPs. */
+  TRUST_PROXY: z
+    .enum(['true', 'false', '1', '0'])
+    .default('false')
+    .transform((v) => v === 'true' || v === '1'),
+  /** Gate for room creation (DESIGN.md §9.1). Unset = open. */
   CREATOR_PASSCODE: z.string().min(1).optional(),
 });
 
@@ -22,6 +27,7 @@ export type Config = {
   databasePath: string;
   migrationsPath: string;
   webDistPath: string | undefined;
+  trustProxy: boolean;
   creatorPasscode: string | undefined;
 };
 
@@ -44,6 +50,7 @@ export function loadConfig(
     databasePath: resolve(e.DATABASE_PATH),
     migrationsPath: resolve(e.MIGRATIONS_PATH),
     webDistPath: e.WEB_DIST_PATH === undefined ? undefined : resolve(e.WEB_DIST_PATH),
+    trustProxy: e.TRUST_PROXY,
     creatorPasscode: e.CREATOR_PASSCODE,
   };
 }

@@ -9,11 +9,18 @@ import Fastify, {
 import { apiError } from '@beer/shared';
 import type { Config } from './config.ts';
 import type { Db } from './db/client.ts';
+import type { CreateRoomDeps } from './domain/rooms.ts';
+import { registerCreatorRoutes } from './http/creator.ts';
 import { registerHealthRoutes } from './http/health.ts';
+import { registerRoomRoutes } from './http/rooms.ts';
+import { FailureLimiter } from './rateLimit.ts';
 
 export type AppDeps = {
   config: Config;
   db: Db;
+  /** Test seams; production uses the defaults. */
+  now?: () => number;
+  createRoomDeps?: CreateRoomDeps;
 };
 
 function loggerOptions(config: Config): FastifyServerOptions['logger'] {
@@ -24,8 +31,13 @@ function loggerOptions(config: Config): FastifyServerOptions['logger'] {
   return { level: config.logLevel };
 }
 
-export async function buildApp({ config, db }: AppDeps): Promise<FastifyInstance> {
-  const app = Fastify({ logger: loggerOptions(config) });
+export async function buildApp({
+  config,
+  db,
+  now,
+  createRoomDeps,
+}: AppDeps): Promise<FastifyInstance> {
+  const app = Fastify({ logger: loggerOptions(config), trustProxy: config.trustProxy });
 
   // Uniform error shape (DESIGN.md §10.1).
   app.setErrorHandler<FastifyError>((err, request, reply) => {
@@ -37,7 +49,18 @@ export async function buildApp({ config, db }: AppDeps): Promise<FastifyInstance
     return reply.code(status).send(apiError('VALIDATION', err.message));
   });
 
+  // Wrong creator passcodes: 5 per minute per IP (DESIGN.md §9.1).
+  const passcodeLimiter = new FailureLimiter({ max: 5, windowMs: 60_000, ...(now && { now }) });
+  const { creatorPasscode } = config;
+
   registerHealthRoutes(app, db);
+  registerCreatorRoutes(app, { creatorPasscode, passcodeLimiter });
+  registerRoomRoutes(app, {
+    db,
+    creatorPasscode,
+    passcodeLimiter,
+    ...(createRoomDeps && { createRoomDeps }),
+  });
 
   const webDist = config.webDistPath;
   const serveSpa = webDist !== undefined && fs.existsSync(path.join(webDist, 'index.html'));

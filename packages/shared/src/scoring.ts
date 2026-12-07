@@ -18,6 +18,19 @@ export const WEIGHT_MIN = 1;
 export const WEIGHT_MAX = 100;
 export const WEIGHT_TOTAL = 100;
 
+/**
+ * Default scoring template (DESIGN.md §5.3). Names are translated by the
+ * client (`create.template.<key>`); only weights live here.
+ */
+export const DEFAULT_TEMPLATE = [
+  { key: 'appearance', weight: 10 },
+  { key: 'aroma', weight: 25 },
+  { key: 'taste', weight: 40 },
+  { key: 'mouthfeel', weight: 10 },
+  { key: 'overall', weight: 15 },
+] as const;
+export type TemplateCriterionKey = (typeof DEFAULT_TEMPLATE)[number]['key'];
+
 /** 1 / SCORE_STEP: scores × this are always integers. */
 const STEPS_PER_POINT = 2;
 /** Denominator of a single weighted total: STEPS_PER_POINT × WEIGHT_TOTAL. */

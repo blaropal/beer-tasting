@@ -23,14 +23,22 @@ export const ERROR_CODES = [
 export const errorCodeSchema = z.enum(ERROR_CODES);
 export type ErrorCode = z.infer<typeof errorCodeSchema>;
 
+/** One field-level problem in a VALIDATION error. `message` may be a VALIDATION_CODES value. */
+export const validationIssueSchema = z.object({
+  path: z.array(z.union([z.string(), z.number()])),
+  message: z.string(),
+});
+export type ValidationIssue = z.infer<typeof validationIssueSchema>;
+
 export const apiErrorSchema = z.object({
   error: z.object({
     code: errorCodeSchema,
     message: z.string(),
+    issues: z.array(validationIssueSchema).optional(),
   }),
 });
 export type ApiError = z.infer<typeof apiErrorSchema>;
 
-export function apiError(code: ErrorCode, message: string): ApiError {
-  return { error: { code, message } };
+export function apiError(code: ErrorCode, message: string, issues?: ValidationIssue[]): ApiError {
+  return issues ? { error: { code, message, issues } } : { error: { code, message } };
 }

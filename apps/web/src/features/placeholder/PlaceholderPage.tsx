@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
-type Props = { titleKey: 'create.title' | 'join.title' };
+type Props = { titleKey: 'join.title' };
 
 /** Stand-in for screens built in later milestones. */
 export function PlaceholderPage({ titleKey }: Props) {

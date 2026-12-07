@@ -3,6 +3,7 @@ import {
   beerResult,
   beerScore,
   compareFractions,
+  DEFAULT_TEMPLATE,
   criterionAverages,
   distributeEvenly,
   isValidScore,
@@ -210,5 +211,11 @@ describe('rankByScore', () => {
 
   it('returns an empty list for no beers', () => {
     expect(rankByScore([])).toEqual([]);
+  });
+});
+
+describe('DEFAULT_TEMPLATE', () => {
+  it('sums to 100', () => {
+    expect(sumWeights(DEFAULT_TEMPLATE.map((c) => c.weight))).toBe(100);
   });
 });

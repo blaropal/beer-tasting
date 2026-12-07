@@ -7,3 +7,4 @@ export * from './schemas.ts';
 export * from './commands.ts';
 export * from './random.ts';
 export * from './stateMachine.ts';
+export * from './api.ts';

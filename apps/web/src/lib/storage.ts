@@ -43,6 +43,39 @@ function readJson<T>(key: string, schema: z.ZodType<T>): T | null {
   }
 }
 
+/** Generic JSON slot under the app prefix, validated on read. `null` removes it. */
+export function loadJson<T>(name: string, schema: z.ZodType<T>): T | null {
+  return readJson(`${PREFIX}${name}`, schema);
+}
+
+export function saveJson(name: string, value: unknown): void {
+  write(`${PREFIX}${name}`, value === null ? null : JSON.stringify(value));
+}
+
+// --- Creator passcode (DESIGN.md §3.1: asked once per device) -------------
+
+const CREATOR_PASSCODE_KEY = `${PREFIX}creator-passcode`;
+
+export function getCreatorPasscode(): string | null {
+  return read(CREATOR_PASSCODE_KEY);
+}
+
+export function setCreatorPasscode(passcode: string | null): void {
+  write(CREATOR_PASSCODE_KEY, passcode);
+}
+
+// --- Room password (shown on the host's lobby; never stored server-side) --
+
+const roomPasswordKey = (code: string) => `${PREFIX}room-password:${code}`;
+
+export function getRoomPassword(code: string): string | null {
+  return read(roomPasswordKey(code));
+}
+
+export function setRoomPassword(code: string, password: string): void {
+  write(roomPasswordKey(code), password);
+}
+
 // --- Language -------------------------------------------------------------
 
 export function getStoredLocale(): Locale | null {

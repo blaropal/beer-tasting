@@ -15,6 +15,7 @@ describe('loadConfig', () => {
       databasePath: path.resolve(cwd, 'data/beer-tasting.db'),
       migrationsPath: path.resolve(cwd, 'drizzle'),
       webDistPath: undefined,
+      trustProxy: false,
       creatorPasscode: undefined,
     });
   });
