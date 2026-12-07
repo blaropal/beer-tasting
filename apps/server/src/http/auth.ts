@@ -1,5 +1,7 @@
 import type { FastifyRequest } from 'fastify';
+import type { Db } from '../db/client.ts';
 import type { RoomRow } from '../db/schema.ts';
+import { findRemoteByToken } from '../domain/pairing.ts';
 import { tokenMatches } from '../security.ts';
 
 export function bearerToken(request: FastifyRequest): string | null {
@@ -9,8 +11,14 @@ export function bearerToken(request: FastifyRequest): string | null {
   return token.length > 0 ? token : null;
 }
 
-/** Host control (DESIGN.md §9.4). Host remote tokens are added in milestone 7. */
-export function isHost(request: FastifyRequest, room: RoomRow): boolean {
+/** True for the room's host token or a paired, non-revoked host remote (DESIGN.md §9.4). */
+export function hostTokenValid(db: Db, room: RoomRow, token: string): boolean {
+  return (
+    tokenMatches(token, room.hostTokenHash) || findRemoteByToken(db, room.id, token) !== undefined
+  );
+}
+
+export function isHost(db: Db, request: FastifyRequest, room: RoomRow): boolean {
   const token = bearerToken(request);
-  return token !== null && tokenMatches(token, room.hostTokenHash);
+  return token !== null && hostTokenValid(db, room, token);
 }

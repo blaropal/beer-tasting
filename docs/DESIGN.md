@@ -529,7 +529,7 @@ Namespace `/`. Handshake auth: `{ code, tokens: { host?, remote?, participant? }
 | `host:revokeRemote`      | host   | `{ remoteId }`                                                                                     |
 | `taster:submitSheet`     | taster | `{ roundIndex, scores: { [criterionId]: number }, note?: string }` (create or replace while OPEN)  |
 
-**Implementation status:** all commands above are handled by the server except `host:createPairingCode` and `host:revokeRemote` (milestone 7). The dashboard UI for skipping beers and ending early arrives with milestone 7.
+**Implementation status:** every command above is handled by the server and has UI, except `host:skipCurrent`, which has no UI yet (milestone 10, nice-to-have).
 
 **Snapshot details (from milestone 5):**
 
@@ -541,6 +541,17 @@ Namespace `/`. Handshake auth: `{ code, tokens: { host?, remote?, participant? }
 - The host snapshot carries `results` (ranking + every sheet, no notes) once FINISHED.
 - The taster snapshot carries `final`: the ranking without per-criterion averages, plus that taster's own sheets and notes.
 - Ties keep tasting order within a shared rank.
+
+**Pairing and revocation (from milestone 7):**
+
+- `host:createPairingCode` returns `{ code, expiresAt }` as ack `data`.
+- `POST /pair` answers an expired, used or unknown code with 410 `PAIRING_EXPIRED`. Those failures are rate-limited at 10 per minute per IP.
+- Remotes get a device label from the User-Agent (`iPhone`, `Android`, …), shown in the dashboard's remotes list.
+- On revoke or re-link, the server sends `credentialRevoked { kind }` to the affected sockets and disconnects them. The client drops that token and reconnects with any tokens it still has.
+  - A host phone that is also a taster keeps tasting after its remote is revoked.
+  - A re-linked-away phone shows "This device is no longer linked to <name>".
+- The dashboard can be opened with a remote token too. "Copy host link" is then hidden, because it would hand out the remote token, not the host token.
+- The clean-up job (§9.5) runs at startup and then hourly, in-process.
 
 **Server → client:**
 

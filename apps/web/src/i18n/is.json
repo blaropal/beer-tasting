@@ -164,7 +164,20 @@
     "skipped": "Þessum bjór var sleppt.",
     "beerOf": "Bjór {{position}} af {{total}}",
     "revealed": "sýnt",
-    "finalSubtitle": "Lokaniðurstöður"
+    "finalSubtitle": "Lokaniðurstöður",
+    "pairRemote": "Para fjarstýringu",
+    "relink": "Tengja aftur",
+    "relinkLabel": "Tengja {{name}} aftur",
+    "manageLabel": "Stjórna {{name}}",
+    "lineupPanel": "Bjórar eftir ({{count}})",
+    "skip": "Sleppa",
+    "skipConfirm": "Sleppa {{name}}?",
+    "skipYes": "Já, sleppa",
+    "endTasting": "Ljúka smökkun núna",
+    "endConfirm": "Ljúka núna? Bjórunum sem eftir eru verður sleppt.",
+    "endYes": "Já, ljúka",
+    "endNeedsReveal": "Sýndu eða slepptu núverandi bjór fyrst.",
+    "noRemaining": "Engir bjórar eftir."
   },
   "join": {
     "title": "Taka þátt",
@@ -192,7 +205,10 @@
     "NO_SUBMISSIONS": "Enginn hefur gefið einkunn enn.",
     "NOT_ALL_SUBMITTED": "Ekki allir hafa gefið einkunn.",
     "NO_PARTICIPANTS": "Það þarf minnst einn smakkara til að hefja smökkunina.",
-    "PARTICIPANT_REMOVED": "Þú varst fjarlægð(ur) úr smökkuninni."
+    "PARTICIPANT_REMOVED": "Þú varst fjarlægð(ur) úr smökkuninni.",
+    "PAIRING_EXPIRED": "Kóðinn er útrunninn eða þegar notaður. Biddu stjórnandann um nýjan.",
+    "BEER_NOT_UPCOMING": "Þessi bjór er ekki eftir.",
+    "CURRENT_ROUND_OPEN": "Sýndu eða slepptu núverandi bjór fyrst."
   },
   "validation": {
     "required": "Þarf að fylla út.",
@@ -240,7 +256,8 @@
     "waitingNext": "Bíður eftir næsta bjór.",
     "favourite": "Uppáhaldið þitt var {{name}}.",
     "favouriteWon": "Uppáhaldið þitt, {{name}}, vann líka hjá hópnum.",
-    "tapForNote": "Ýttu á bjór til að sjá einkunnirnar þínar og athugasemd."
+    "tapForNote": "Ýttu á bjór til að sjá einkunnirnar þínar og athugasemd.",
+    "relinkedAway": "Þetta tæki er ekki lengur tengt {{name}}."
   },
   "edit": {
     "save": "Vista breytingar",
@@ -266,5 +283,40 @@
     "none": "Engir bjórar fengu einkunn.",
     "passwordIntro": "Sláðu inn lykilorð smökkunarinnar til að sjá úrslitin.",
     "show": "Sýna úrslit"
+  },
+  "pairing": {
+    "remoteTitle": "Para fjarstýringu",
+    "relinkTitle": "Tengja {{name}} aftur",
+    "close": "Loka",
+    "qrLabel": "QR-kóði til að para",
+    "remoteHelp": "Skannaðu með símanum sem þú vilt stjórna smökkuninni úr. Hann fær stjórnhnappana.",
+    "relinkHelp": "Skannaðu með nýja tækinu. Það tekur við nafninu og einkunnunum og gamla tækið hættir að virka.",
+    "singleUse": "Virkar einu sinni, í 2 mínútur.",
+    "expired": "Kóðinn er útrunninn",
+    "newCode": "Nýr kóði",
+    "paired": "Paraðar fjarstýringar",
+    "revoke": "Afturkalla",
+    "revokeLabel": "Afturkalla {{label}}"
+  },
+  "controls": {
+    "label": "Stjórnandi",
+    "more": "Meira",
+    "start": "Hefja",
+    "reveal": "Sýna",
+    "revealCount": "Sýna ({{done}}/{{total}})",
+    "revealAnyway": "Sýna án {{count}}?",
+    "next": "Næsti bjór",
+    "final": "Lokaniðurstöður",
+    "inCount": "{{done}}/{{total}} komnir",
+    "finished": "Smökkuninni er lokið"
+  },
+  "pair": {
+    "title": "Pörun",
+    "working": "Parar…",
+    "missing": "Kóðann vantar í hlekkinn. Skannaðu QR-kóðann aftur."
+  },
+  "remote": {
+    "title": "Fjarstýring",
+    "noAccess": "Þetta tæki er ekki parað sem fjarstýring fyrir þessa smökkun."
   }
 }

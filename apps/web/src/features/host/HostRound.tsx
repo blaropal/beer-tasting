@@ -1,17 +1,27 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { BeerView, HostRound as HostRoundData, HostSnapshot } from '@beer/shared';
+import type {
+  BeerView,
+  HostRound as HostRoundData,
+  HostSnapshot,
+  ParticipantView,
+} from '@beer/shared';
 import { ScoreSheetTable } from '../../components/ScoreSheetTable.tsx';
 import { useLocale } from '../../hooks/useLocale.ts';
 import { formatNumber, formatScore, pad2 } from '../../lib/format.ts';
 import type { RoomConnection } from '../../lib/socket.ts';
 import { useCommand } from '../../lib/useCommand.ts';
 import { errorMessage } from '../../lib/errors.ts';
+import { TasterActions } from './TasterActions.tsx';
 
-type Props = { snapshot: HostSnapshot; command: RoomConnection['command'] };
+type Props = {
+  snapshot: HostSnapshot;
+  command: RoomConnection['command'];
+  onRelink: (participant: ParticipantView) => void;
+};
 
 /** The dashboard while the tasting is under way (mockups "Round open" / "Round revealed"). */
-export function HostRound({ snapshot, command }: Props) {
+export function HostRound({ snapshot, command, onRelink }: Props) {
   const { t } = useTranslation();
   const tasting = snapshot.tasting;
   const round = tasting?.round;
@@ -22,7 +32,13 @@ export function HostRound({ snapshot, command }: Props) {
   return (
     <div className="flex flex-1 flex-col">
       {round.status === 'OPEN' && beer ? (
-        <RoundOpen snapshot={snapshot} round={round} beer={beer} runner={runner} />
+        <RoundOpen
+          snapshot={snapshot}
+          round={round}
+          beer={beer}
+          runner={runner}
+          onRelink={onRelink}
+        />
       ) : (
         <RoundRevealed snapshot={snapshot} round={round} beer={beer} runner={runner} />
       )}
@@ -31,6 +47,7 @@ export function HostRound({ snapshot, command }: Props) {
           {errorMessage(t, runner.error)}
         </p>
       )}
+      <LineupPanel snapshot={snapshot} round={round} runner={runner} />
       <ProgressStrip snapshot={snapshot} />
     </div>
   );
@@ -61,9 +78,16 @@ function BeerSpecs({ beer }: { beer: BeerView }) {
   );
 }
 
-function RoundOpen({ snapshot, round, beer, runner }: RoundProps & { beer: BeerView }) {
+function RoundOpen({
+  snapshot,
+  round,
+  beer,
+  runner,
+  onRelink,
+}: RoundProps & { beer: BeerView; onRelink: (p: ParticipantView) => void }) {
   const { t } = useTranslation();
   const [confirming, setConfirming] = useState(false);
+  const [managing, setManaging] = useState<string | null>(null);
   const active = snapshot.participants.filter((p) => !p.removed);
   const submitted = new Set(round.submittedBy);
   const missing = active.filter((p) => !submitted.has(p.id)).length;
@@ -101,12 +125,32 @@ function RoundOpen({ snapshot, round, beer, runner }: RoundProps & { beer: BeerV
             return (
               <li
                 key={p.id}
-                className={`flex min-h-12 items-center border-t border-rule ${p.online ? '' : 'text-faint'}`}
+                className={`flex min-h-12 flex-wrap items-center border-t border-rule ${p.online ? '' : 'text-faint'}`}
               >
-                <span className="text-xl font-medium">{p.displayName}</span>
+                <button
+                  type="button"
+                  aria-expanded={managing === p.id}
+                  aria-label={t('host.manageLabel', { name: p.displayName })}
+                  onClick={() => setManaging((m) => (m === p.id ? null : p.id))}
+                  className="min-h-11 text-left text-xl font-medium"
+                >
+                  {p.displayName}
+                </button>
                 <span className={`ml-auto font-mono text-sm ${done ? 'text-text' : 'text-faint'}`}>
                   {done ? t('host.submitted') : p.online ? t('host.scoring') : t('host.offline')}
                 </span>
+                {managing === p.id && (
+                  <span className="flex w-full justify-end pb-2">
+                    <TasterActions
+                      participant={p}
+                      onRelink={() => onRelink(p)}
+                      onRemove={() => {
+                        setManaging(null);
+                        void runner.run('host:removeParticipant', { participantId: p.id });
+                      }}
+                    />
+                  </span>
+                )}
               </li>
             );
           })}
@@ -299,5 +343,113 @@ function ProgressStrip({ snapshot }: { snapshot: HostSnapshot }) {
         );
       })}
     </ol>
+  );
+}
+
+/**
+ * Beers still to taste, each skippable, plus "End tasting now"
+ * (DESIGN.md §3.3 steps 9 and 11). Folded away by default.
+ */
+function LineupPanel({ snapshot, round, runner }: RoundProps) {
+  const { t } = useTranslation();
+  const [confirm, setConfirm] = useState<string | null>(null);
+  const current = snapshot.beers.find((b) => b.id === round.beerId);
+  const remaining = snapshot.beers.filter(
+    (b) => !b.skipped && (b.tastingPosition ?? 0) > (current?.tastingPosition ?? 0),
+  );
+  const busy = runner.pending !== null;
+
+  return (
+    <details className="mt-6 border-t border-rule">
+      <summary className="flex min-h-12 cursor-pointer items-center font-mono text-sm text-muted">
+        {t('host.lineupPanel', { count: remaining.length })}
+      </summary>
+      {remaining.length === 0 ? (
+        <p className="pb-3 text-muted">{t('host.noRemaining')}</p>
+      ) : (
+        <ol className="border-b border-rule">
+          {remaining.map((beer) => (
+            <li key={beer.id} className="flex min-h-12 items-center gap-4 border-t border-rule">
+              <span className="font-medium">{beer.name}</span>
+              {beer.brewery && <span className="text-sm text-muted">{beer.brewery}</span>}
+              <span className="flex-1" />
+              {confirm === beer.id ? (
+                <span className="flex items-center gap-3">
+                  <span className="text-text-2">{t('host.skipConfirm', { name: beer.name })}</span>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => {
+                      setConfirm(null);
+                      void runner.run('host:skipUpcoming', { beerId: beer.id });
+                    }}
+                    className="min-h-11 font-medium text-accent"
+                  >
+                    {t('host.skipYes')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirm(null)}
+                    className="min-h-11 text-muted hover:text-text"
+                  >
+                    {t('host.cancel')}
+                  </button>
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setConfirm(beer.id)}
+                  aria-label={`${t('host.skip')} ${beer.name}`}
+                  className="min-h-11 text-sm text-muted hover:text-text"
+                >
+                  {t('host.skip')}
+                </button>
+              )}
+            </li>
+          ))}
+        </ol>
+      )}
+      {remaining.length > 0 && (
+        <div className="flex flex-wrap items-center gap-4 py-4">
+          {confirm === 'end' ? (
+            <>
+              <span className="text-text-2">{t('host.endConfirm')}</span>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => {
+                  setConfirm(null);
+                  void runner.run('host:endTasting', { roundIndex: round.index });
+                }}
+                className="h-11 rounded-sm bg-accent px-4 font-semibold text-on-accent"
+              >
+                {t('host.endYes')}
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirm(null)}
+                className="min-h-11 text-muted hover:text-text"
+              >
+                {t('host.cancel')}
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                disabled={round.status === 'OPEN'}
+                onClick={() => setConfirm('end')}
+                className="h-11 rounded-sm border border-border px-4 font-medium hover:border-text-2 disabled:text-faint"
+              >
+                {t('host.endTasting')}
+              </button>
+              {round.status === 'OPEN' && (
+                <span className="text-sm text-muted">{t('host.endNeedsReveal')}</span>
+              )}
+            </>
+          )}
+        </div>
+      )}
+    </details>
   );
 }

@@ -168,3 +168,43 @@ export const scores = sqliteTable(
 
 export type RoundRow = typeof rounds.$inferSelect;
 export type ScoreSheetRow = typeof scoreSheets.$inferSelect;
+
+/** Phones paired with host control (DESIGN.md §3.5). */
+export const hostRemotes = sqliteTable(
+  'host_remotes',
+  {
+    id: text('id').primaryKey(),
+    roomId: text('room_id')
+      .notNull()
+      .references(() => rooms.id, { onDelete: 'cascade' }),
+    tokenHash: text('token_hash').notNull().unique(),
+    /** Rough device hint from the User-Agent, e.g. "iPhone". */
+    label: text('label').notNull(),
+    createdAt: text('created_at').notNull(),
+    lastSeenAt: text('last_seen_at'),
+    revokedAt: text('revoked_at'),
+  },
+  (t) => [index('host_remotes_room').on(t.roomId)],
+);
+
+/** Single-use, 2-minute codes for pairing a remote or re-linking a taster (DESIGN.md §9.2). */
+export const pairingCodes = sqliteTable(
+  'pairing_codes',
+  {
+    id: text('id').primaryKey(),
+    roomId: text('room_id')
+      .notNull()
+      .references(() => rooms.id, { onDelete: 'cascade' }),
+    purpose: text('purpose', { enum: ['HOST_REMOTE', 'RELINK'] }).notNull(),
+    participantId: text('participant_id').references(() => participants.id, {
+      onDelete: 'cascade',
+    }),
+    codeHash: text('code_hash').notNull().unique(),
+    expiresAt: text('expires_at').notNull(),
+    usedAt: text('used_at'),
+  },
+  (t) => [index('pairing_codes_room').on(t.roomId)],
+);
+
+export type HostRemoteRow = typeof hostRemotes.$inferSelect;
+export type PairingCodeRow = typeof pairingCodes.$inferSelect;

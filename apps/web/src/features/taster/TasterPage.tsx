@@ -1,11 +1,13 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useParams } from 'react-router';
 import type { TasterSnapshot } from '@beer/shared';
 import { LanguageToggle } from '../../components/LanguageToggle.tsx';
 import { useRoomConnection } from '../../lib/socket.ts';
-import { clearCredential, getCredentials, rememberTasting } from '../../lib/storage.ts';
+import { rememberTasting } from '../../lib/storage.ts';
+import { useCredentials } from '../../lib/useCredentials.ts';
 import { useWakeLock } from '../../lib/useWakeLock.ts';
+import { HostControls } from '../remote/HostControls.tsx';
 import { TasterFinal } from './TasterFinal.tsx';
 import { TasterRound } from './TasterRound.tsx';
 
@@ -13,9 +15,13 @@ import { TasterRound } from './TasterRound.tsx';
 export function TasterPage() {
   const { t } = useTranslation();
   const code = (useParams().code ?? '').toUpperCase();
-  const token = getCredentials(code).participant;
-  const connection = useRoomConnection(code, { participant: token });
+  const { credentials, drop } = useCredentials(code);
+  const token = credentials.participant;
+  // A host's own phone may also hold a remote token: then the host bar shows on top.
+  const connection = useRoomConnection(code, { participant: token, remote: credentials.remote });
   const snapshot = connection.taster;
+  // Name of the taster this device was re-linked away from, to explain what happened.
+  const [relinkedAway, setRelinkedAway] = useState<string | null>(null);
   useWakeLock(snapshot !== null && snapshot.room.status !== 'FINISHED');
 
   useEffect(() => {
@@ -30,10 +36,25 @@ export function TasterPage() {
   }, [snapshot, code]);
 
   useEffect(() => {
-    if (connection.error === 'UNAUTHORIZED') clearCredential(code, 'participant');
-  }, [connection.error, code]);
+    if (connection.error === 'UNAUTHORIZED') {
+      drop('participant');
+      drop('remote');
+    }
+  }, [connection.error, drop]);
 
-  if (!token && !connection.error) return <Navigate to={`/join/${code}`} replace />;
+  useEffect(() => {
+    if (connection.revoked === 'remote') drop('remote');
+    if (connection.revoked === 'participant') {
+      // Taster state is about to be dropped; remember who this device used to be.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setRelinkedAway((name) => name ?? snapshot?.me.displayName ?? '');
+      drop('participant');
+    }
+  }, [connection.revoked, drop, snapshot]);
+
+  if (!token && !connection.error && relinkedAway === null) {
+    return <Navigate to={`/join/${code}`} replace />;
+  }
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-lg flex-col px-5 pt-3 pb-8">
@@ -56,8 +77,15 @@ export function TasterPage() {
           {t('host.reconnecting')}
         </p>
       )}
+      {connection.host && token && (
+        <div className="sticky top-0 z-10 bg-bg pb-2">
+          <HostControls snapshot={connection.host} command={connection.command} />
+        </div>
+      )}
       <main className="flex flex-1 flex-col">
-        {connection.error ? (
+        {relinkedAway !== null ? (
+          <Message text={t('taster.relinkedAway', { name: relinkedAway })} />
+        ) : connection.error ? (
           <Message text={t('taster.lostAccess')}>
             <Link to={`/join/${code}`}>{t('taster.rejoin')} →</Link>
           </Message>

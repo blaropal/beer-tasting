@@ -10,12 +10,15 @@ import {
 import type { Db } from '../db/client.ts';
 import { rounds, scores, scoreSheets, type RoomRow } from '../db/schema.ts';
 import { applyCommand } from '../domain/machine.ts';
+import { createPairingCode, revokeRemote } from '../domain/pairing.ts';
 import { loadCriteria } from '../domain/queries.ts';
 import { findRoomByCode } from '../domain/rooms.ts';
 import { newId } from '../ids.ts';
+import { remoteChannel, type RoomHub } from './hub.ts';
 
 export type CommandContext = {
   db: Db;
+  hub: RoomHub;
   /** Re-read at dispatch time so commands see the current status. */
   room: RoomRow;
   isHost: boolean;
@@ -47,8 +50,26 @@ function machine(ctx: CommandContext, command: RoomCommand): CommandResult {
   return result.ok ? { ok: true, changed: result.changed } : fail(result.error);
 }
 
-/** Command handlers (DESIGN.md §10.2). Pairing commands arrive in milestone 7. */
+/** Command handlers (DESIGN.md §10.2). */
 export const commandHandlers: CommandHandlers = {
+  /** A single-use, 2-minute code for a `/pair#c=…` QR link (DESIGN.md §3.5). */
+  'host:createPairingCode': (ctx, payload) => {
+    const result = createPairingCode(
+      ctx.db,
+      ctx.room,
+      payload.purpose,
+      payload.purpose === 'RELINK' ? payload.participantId : null,
+      ctx.now,
+    );
+    if (typeof result === 'string') return fail(result);
+    return { ok: true, changed: false, data: result };
+  },
+  'host:revokeRemote': (ctx, { remoteId }) => {
+    const result = revokeRemote(ctx.db, ctx.room, remoteId, ctx.now);
+    if (result === 'UNKNOWN') return fail('NOT_FOUND', 'Unknown remote');
+    if (result === 'OK') ctx.hub.revoke(remoteChannel(ctx.room.code, remoteId), 'remote');
+    return { ok: true, changed: result === 'OK' };
+  },
   'host:start': (ctx) => machine(ctx, { type: 'start' }),
   'host:reveal': (ctx, { roundIndex, force }) =>
     machine(ctx, { type: 'reveal', roundIndex, force }),

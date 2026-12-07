@@ -12,6 +12,7 @@ import type { Db } from './db/client.ts';
 import type { CreateRoomDeps } from './domain/rooms.ts';
 import { registerCreatorRoutes } from './http/creator.ts';
 import { registerHealthRoutes } from './http/health.ts';
+import { registerPairRoutes } from './http/pair.ts';
 import { registerRoomRoutes } from './http/rooms.ts';
 import { FailureLimiter } from './rateLimit.ts';
 import { commandHandlers, type CommandHandlers } from './realtime/commands.ts';
@@ -58,6 +59,8 @@ export async function buildApp({
   const passcodeLimiter = new FailureLimiter({ max: 5, windowMs: 60_000, ...(now && { now }) });
   // Wrong room passwords: 10 per minute per IP and room (DESIGN.md §9.3).
   const passwordLimiter = new FailureLimiter({ max: 10, windowMs: 60_000, ...(now && { now }) });
+  // Wrong or expired pairing codes: 10 per minute per IP.
+  const pairLimiter = new FailureLimiter({ max: 10, windowMs: 60_000, ...(now && { now }) });
   const { creatorPasscode } = config;
   const hub = new RoomHub(db);
 
@@ -72,6 +75,7 @@ export async function buildApp({
     ...(createRoomDeps && { createRoomDeps }),
     ...(now && { now }),
   });
+  registerPairRoutes(app, { db, hub, limiter: pairLimiter, ...(now && { now }) });
   attachSockets(app, { db, hub, handlers, ...(now && { now }) });
 
   const webDist = config.webDistPath;

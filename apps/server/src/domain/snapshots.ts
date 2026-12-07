@@ -18,6 +18,7 @@ import {
 } from '@beer/shared';
 import type { BeerRow, CriterionRow, ParticipantRow, RoomRow, RoundRow } from '../db/schema.ts';
 import { loadMachineState } from './machine.ts';
+import { listRemotes } from './pairing.ts';
 import { listParticipants } from './participants.ts';
 import { computeResults } from './results.ts';
 import {
@@ -142,10 +143,17 @@ function hostTasting(facts: RoomFacts): HostTasting | null {
   };
 }
 
+/** Who is connected right now; the hub implements this. */
+export type Presence = {
+  isOnline: (participantId: string) => boolean;
+  isRemoteOnline: (remoteId: string) => boolean;
+};
+const nobodyOnline: Presence = { isOnline: () => false, isRemoteOnline: () => false };
+
 export function loadHostSnapshot(
   db: Reader,
   room: RoomRow,
-  isOnline: (participantId: string) => boolean = () => false,
+  presence: Presence = nobodyOnline,
 ): HostSnapshot {
   const facts = loadFacts(db, room);
   return {
@@ -156,12 +164,18 @@ export function loadHostSnapshot(
     participants: listParticipants(db, room.id).map((p) => ({
       id: p.id,
       displayName: p.displayName,
-      online: isOnline(p.id),
+      online: presence.isOnline(p.id),
       removed: p.removedAt !== null,
       joinedAt: p.joinedAt,
     })),
     tasting: hostTasting(facts),
     results: room.status === 'FINISHED' ? publicResults(db, room) : null,
+    remotes: listRemotes(db, room.id).map((r) => ({
+      id: r.id,
+      label: r.label,
+      createdAt: r.createdAt,
+      online: presence.isRemoteOnline(r.id),
+    })),
   };
 }
 

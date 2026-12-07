@@ -8,15 +8,18 @@ import { getRoomPassword } from '../../lib/storage.ts';
 import { errorMessage } from '../../lib/errors.ts';
 import { useCommand } from '../../lib/useCommand.ts';
 import { buildHostLink } from './hostAccess.ts';
+import { TasterActions } from './TasterActions.tsx';
 
 type Props = {
   snapshot: HostSnapshot;
-  token: string;
+  /** The real host token, for "Copy host link"; null when this device is a paired remote. */
+  hostToken: string | null;
   command: RoomConnection['command'];
+  onRelink: (participant: ParticipantView) => void;
 };
 
 /** Lobby on the shared screen (DESIGN.md §11.3, mockup "Dashboard · Lobby"). */
-export function HostLobby({ snapshot, token, command }: Props) {
+export function HostLobby({ snapshot, hostToken, command, onRelink }: Props) {
   const { t } = useTranslation();
   const { code } = snapshot.room;
   const password = getRoomPassword(code);
@@ -26,7 +29,7 @@ export function HostLobby({ snapshot, token, command }: Props) {
   const tasters = snapshot.participants.filter((p) => !p.removed);
   const runner = useCommand(command);
 
-  async function copyHostLink() {
+  async function copyHostLink(token: string) {
     const link = buildHostLink(window.location.origin, code, token, password);
     try {
       await navigator.clipboard.writeText(link);
@@ -79,16 +82,18 @@ export function HostLobby({ snapshot, token, command }: Props) {
             <span className="max-w-md text-muted">{t('host.tastingToo')}</span>
           </div>
         </div>
-        <div className="flex flex-col items-start gap-1">
-          <button
-            type="button"
-            onClick={() => void copyHostLink()}
-            className="flex h-10 items-center rounded-sm border border-border px-4 font-medium hover:border-text-2"
-          >
-            {copied ? t('host.copied') : t('host.copyHostLink')}
-          </button>
-          <p className="max-w-md text-sm text-muted">{t('host.hostLinkHint')}</p>
-        </div>
+        {hostToken && (
+          <div className="flex flex-col items-start gap-1">
+            <button
+              type="button"
+              onClick={() => void copyHostLink(hostToken)}
+              className="flex h-10 items-center rounded-sm border border-border px-4 font-medium hover:border-text-2"
+            >
+              {copied ? t('host.copied') : t('host.copyHostLink')}
+            </button>
+            <p className="max-w-md text-sm text-muted">{t('host.hostLinkHint')}</p>
+          </div>
+        )}
       </section>
 
       <section className="flex flex-col lg:flex-[5] lg:border-l lg:border-rule lg:pl-12">
@@ -103,12 +108,26 @@ export function HostLobby({ snapshot, token, command }: Props) {
         ) : (
           <ol className="border-b border-rule">
             {tasters.map((p, i) => (
-              <TasterRow
+              <li
                 key={p.id}
-                participant={p}
-                index={i}
-                onRemove={() => void runner.run('host:removeParticipant', { participantId: p.id })}
-              />
+                className={`flex min-h-13 flex-wrap items-center gap-x-5 border-t border-rule ${
+                  p.online ? '' : 'text-faint'
+                }`}
+              >
+                <span className="w-6 font-mono text-sm text-faint">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <span className="text-xl font-medium">{p.displayName}</span>
+                {!p.online && <span className="font-mono text-sm">{t('host.offline')}</span>}
+                <span className="flex-1" />
+                <TasterActions
+                  participant={p}
+                  onRelink={() => onRelink(p)}
+                  onRemove={() =>
+                    void runner.run('host:removeParticipant', { participantId: p.id })
+                  }
+                />
+              </li>
             ))}
           </ol>
         )}
@@ -136,58 +155,5 @@ export function HostLobby({ snapshot, token, command }: Props) {
         )}
       </section>
     </main>
-  );
-}
-
-function TasterRow({
-  participant,
-  index,
-  onRemove,
-}: {
-  participant: ParticipantView;
-  index: number;
-  onRemove: () => void;
-}) {
-  const { t } = useTranslation();
-  const [confirming, setConfirming] = useState(false);
-  const offline = !participant.online;
-
-  return (
-    <li
-      className={`flex min-h-13 flex-wrap items-center gap-x-5 border-t border-rule ${
-        offline ? 'text-faint' : ''
-      }`}
-    >
-      <span className="w-6 font-mono text-sm text-faint">{String(index + 1).padStart(2, '0')}</span>
-      <span className="text-xl font-medium">{participant.displayName}</span>
-      {offline && <span className="font-mono text-sm">{t('host.offline')}</span>}
-      <span className="flex-1" />
-      {confirming ? (
-        <span className="flex items-center gap-3">
-          <span className="text-text-2">
-            {t('host.removeConfirm', { name: participant.displayName })}
-          </span>
-          <button type="button" onClick={onRemove} className="min-h-11 font-medium text-accent">
-            {t('host.removeYes')}
-          </button>
-          <button
-            type="button"
-            onClick={() => setConfirming(false)}
-            className="min-h-11 text-muted hover:text-text"
-          >
-            {t('host.cancel')}
-          </button>
-        </span>
-      ) : (
-        <button
-          type="button"
-          onClick={() => setConfirming(true)}
-          aria-label={`${t('host.remove')} ${participant.displayName}`}
-          className="min-h-11 text-sm text-muted hover:text-text"
-        >
-          {t('host.remove')}
-        </button>
-      )}
-    </li>
   );
 }

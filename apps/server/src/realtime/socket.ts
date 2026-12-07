@@ -14,13 +14,20 @@ import {
   findParticipantByToken,
   touchParticipant,
 } from '../domain/participants.ts';
+import { findRemoteByToken, touchRemote } from '../domain/pairing.ts';
 import { findRoomByCode } from '../domain/rooms.ts';
 import { loadHostSnapshot, loadTasterSnapshot } from '../domain/snapshots.ts';
 import { tokenMatches } from '../security.ts';
 import { fail, reloadRoom, type CommandHandler, type CommandHandlers } from './commands.ts';
-import { hostChannel, participantChannel, type RoomHub } from './hub.ts';
+import { hostChannel, participantChannel, remoteChannel, type RoomHub } from './hub.ts';
 
-type SocketData = { code: string; isHost: boolean; participantId: string | null };
+type SocketData = {
+  code: string;
+  isHost: boolean;
+  /** Set when host control comes from a paired remote rather than the host token. */
+  remoteId: string | null;
+  participantId: string | null;
+};
 type RoomSocket = Socket<DefaultEventsMap, DefaultEventsMap, DefaultEventsMap, SocketData>;
 
 /**
@@ -48,19 +55,26 @@ export function attachSockets(
     const room = code?.success ? findRoomByCode(db, code.data) : undefined;
     if (!auth.success || !room) return next(new Error('ROOM_NOT_FOUND'));
 
-    const { host, participant } = auth.data.tokens;
-    const isHost = host !== undefined && tokenMatches(host, room.hostTokenHash);
+    const { host, remote, participant } = auth.data.tokens;
+    const hostOk = host !== undefined && tokenMatches(host, room.hostTokenHash);
+    const remoteRow = remote !== undefined ? findRemoteByToken(db, room.id, remote) : undefined;
     const me =
       participant !== undefined ? findParticipantByToken(db, room.id, participant) : undefined;
+    const isHost = hostOk || remoteRow !== undefined;
     if (!isHost && !me) return next(new Error('UNAUTHORIZED'));
 
-    (socket as RoomSocket).data = { code: room.code, isHost, participantId: me?.id ?? null };
+    (socket as RoomSocket).data = {
+      code: room.code,
+      isHost,
+      remoteId: hostOk ? null : (remoteRow?.id ?? null),
+      participantId: me?.id ?? null,
+    };
     next();
   });
 
   io.on('connection', (raw) => {
     const socket = raw as RoomSocket;
-    const { code, isHost, participantId } = socket.data;
+    const { code, isHost, remoteId, participantId } = socket.data;
     const room = findRoomByCode(db, code);
     if (!room) {
       socket.disconnect(true);
@@ -69,7 +83,17 @@ export function attachSockets(
 
     if (isHost) {
       void socket.join(hostChannel(code));
-      socket.emit('snapshot', loadHostSnapshot(db, room, hub.isOnline));
+      if (remoteId) {
+        void socket.join(remoteChannel(code, remoteId));
+        touchRemote(db, remoteId, clock());
+        hub.remoteConnected(remoteId);
+        socket.on('disconnect', () => {
+          touchRemote(db, remoteId, clock());
+          if (hub.remoteDisconnected(remoteId)) hub.broadcastHost(code);
+        });
+      }
+      socket.emit('snapshot', loadHostSnapshot(db, room, hub));
+      if (remoteId) hub.broadcastHost(code);
     }
     if (participantId) {
       void socket.join(participantChannel(code, participantId));
@@ -106,11 +130,12 @@ export function attachSockets(
       if (!current) return fail('ROOM_NOT_FOUND');
       try {
         const result = await handler(
-          { db, room: current, isHost, participantId, now: clock() },
+          { db, hub, room: current, isHost, participantId, now: clock() },
           parsed.data as never,
         );
         if (result.ok && result.changed !== false) hub.broadcast(code);
-        return result.ok ? { ok: true } : { ok: false, error: result.error };
+        if (!result.ok) return { ok: false, error: result.error };
+        return result.data === undefined ? { ok: true } : { ok: true, data: result.data };
       } catch (err) {
         app.log.error({ err, command: name }, 'command failed');
         return fail('INTERNAL', 'Command failed');

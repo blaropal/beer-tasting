@@ -158,6 +158,10 @@ export const hostSnapshotSchema = z.object({
   tasting: hostTastingSchema.nullable(),
   /** Only once FINISHED. */
   results: finalResultsSchema.nullable(),
+  /** Paired host remotes that have not been revoked (DESIGN.md §3.5). */
+  remotes: z.array(
+    z.object({ id: z.string(), label: z.string(), createdAt: z.string(), online: z.boolean() }),
+  ),
 });
 export type HostSnapshot = z.infer<typeof hostSnapshotSchema>;
 
@@ -239,10 +243,41 @@ export const socketAuthSchema = z.object({
   code: z.string(),
   tokens: z.object({
     host: z.string().optional(),
+    remote: z.string().optional(),
     participant: z.string().optional(),
   }),
 });
 export type SocketAuth = z.infer<typeof socketAuthSchema>;
 
-/** Acknowledgement for every socket command. */
-export type CommandAck = { ok: true } | { ok: false; error: { code: ErrorCode; message: string } };
+/** Acknowledgement for every socket command; `data` carries a command's result, if any. */
+export type CommandAck =
+  { ok: true; data?: unknown } | { ok: false; error: { code: ErrorCode; message: string } };
+
+/** `host:createPairingCode` ack data. The code goes into a `/pair#c=…` QR link. */
+export const pairingCodeResultSchema = z.object({ code: z.string(), expiresAt: z.string() });
+export type PairingCodeResult = z.infer<typeof pairingCodeResultSchema>;
+
+/** Body of `POST /pair`. */
+export const pairInputSchema = z.object({ code: z.string().min(1).max(200) });
+
+const pairedRoomSchema = z.object({ name: z.string(), status: roomStatusSchema });
+export const pairResponseSchema = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.literal('HOST_REMOTE'),
+    roomCode: z.string(),
+    remoteToken: z.string(),
+    room: pairedRoomSchema,
+  }),
+  z.object({
+    kind: z.literal('RELINK'),
+    roomCode: z.string(),
+    participantId: z.string(),
+    participantToken: z.string(),
+    room: pairedRoomSchema,
+  }),
+]);
+export type PairResponse = z.infer<typeof pairResponseSchema>;
+
+/** Sent before the server drops a socket whose credential no longer works (DESIGN.md §10.2). */
+export const credentialRevokedSchema = z.object({ kind: z.enum(['remote', 'participant']) });
+export type CredentialRevoked = z.infer<typeof credentialRevokedSchema>;

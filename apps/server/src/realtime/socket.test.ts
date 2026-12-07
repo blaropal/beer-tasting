@@ -149,7 +149,7 @@ describe('commands', () => {
         error: { code: 'UNKNOWN_PARTICIPANT' },
       },
     );
-    expect(await host.command('host:revokeRemote', { remoteId: 'x' })).toMatchObject({
+    expect(await host.command('host:revokeRemote', { remoteId: 'unknown' })).toMatchObject({
       ok: false,
       error: { code: 'NOT_FOUND' },
     });

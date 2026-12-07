@@ -103,8 +103,7 @@ describe('round revealed', () => {
       'Ari––––––',
       'Average7.57.57.57.57.57.50',
     ]);
-    expect(screen.getByText('Next up')).toBeInTheDocument();
-    expect(screen.getByText('Úlfur IPA')).toBeInTheDocument();
+    expect(screen.getByText('Next up').parentElement).toHaveTextContent('Next upÚlfur IPA');
   });
 
   it('formats numbers for Icelandic', async () => {

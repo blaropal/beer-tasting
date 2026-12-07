@@ -6,6 +6,8 @@ import { HomePage } from './features/home/HomePage.tsx';
 import { HostDashboardPage } from './features/host/HostDashboardPage.tsx';
 import { JoinPage } from './features/join/JoinPage.tsx';
 import { NotFoundPage } from './features/placeholder/NotFoundPage.tsx';
+import { PairPage } from './features/pair/PairPage.tsx';
+import { RemotePage } from './features/remote/RemotePage.tsx';
 import { ResultsPage } from './features/results/ResultsPage.tsx';
 import { TasterPage } from './features/taster/TasterPage.tsx';
 
@@ -15,6 +17,7 @@ export const routes: RouteObject[] = [
   { path: 'room/:code/host', element: <HostDashboardPage /> },
   { path: 'room/:code/taste', element: <TasterPage /> },
   { path: 'room/:code/results', element: <ResultsPage /> },
+  { path: 'room/:code/remote', element: <RemotePage /> },
   {
     element: <Layout />,
     children: [
@@ -23,6 +26,7 @@ export const routes: RouteObject[] = [
       { path: 'room/:code/edit', element: <EditPage /> },
       { path: 'join', element: <JoinPage /> },
       { path: 'join/:code', element: <JoinPage /> },
+      { path: 'pair', element: <PairPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

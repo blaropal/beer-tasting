@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { io, type Socket } from 'socket.io-client';
 import {
+  credentialRevokedSchema,
   snapshotEventSchema,
+  type CredentialRevoked,
   type CommandAck,
   type HostSnapshot,
   type TasterSnapshot,
@@ -16,6 +18,12 @@ export type RoomConnection = {
   connected: boolean;
   /** Set when the server refused the handshake; reconnecting won't help. */
   error: ConnectionError | null;
+  /**
+   * Set when the server revoked a credential this device used (remote
+   * revoked, or the taster was re-linked to another device). The page should
+   * drop that token; the hook then reconnects with whatever is left.
+   */
+  revoked: CredentialRevoked['kind'] | null;
   command: (name: string, payload?: unknown) => Promise<CommandAck>;
 };
 
@@ -28,23 +36,29 @@ const COMMAND_TIMEOUT_MS = 8000;
  */
 export function useRoomConnection(
   code: string,
-  tokens: { host?: string | undefined; participant?: string | undefined },
+  tokens: {
+    host?: string | undefined;
+    remote?: string | undefined;
+    participant?: string | undefined;
+  },
 ): RoomConnection {
-  const { host: hostToken, participant: participantToken } = tokens;
+  const { host: hostToken, remote: remoteToken, participant: participantToken } = tokens;
   const [host, setHost] = useState<HostSnapshot | null>(null);
   const [taster, setTaster] = useState<TasterSnapshot | null>(null);
   const [connected, setConnected] = useState(false);
   const [error, setError] = useState<ConnectionError | null>(null);
+  const [revoked, setRevoked] = useState<CredentialRevoked['kind'] | null>(null);
   const socketRef = useRef<Socket | null>(null);
 
   useEffect(() => {
-    if (!hostToken && !participantToken) return;
+    if (!hostToken && !remoteToken && !participantToken) return;
     const socket = io({
       path: '/socket.io',
       auth: {
         code,
         tokens: {
           ...(hostToken && { host: hostToken }),
+          ...(remoteToken && { remote: remoteToken }),
           ...(participantToken && { participant: participantToken }),
         },
       },
@@ -63,6 +77,10 @@ export function useRoomConnection(
         socket.disconnect(); // a rejected handshake won't succeed on retry
       }
     });
+    socket.on('credentialRevoked', (raw: unknown) => {
+      const parsed = credentialRevokedSchema.safeParse(raw);
+      if (parsed.success) setRevoked(parsed.data.kind);
+    });
     socket.on('snapshot', (raw: unknown) => {
       const parsed = snapshotEventSchema.safeParse(raw);
       if (!parsed.success) return;
@@ -75,7 +93,7 @@ export function useRoomConnection(
       socket.disconnect();
       socketRef.current = null;
     };
-  }, [code, hostToken, participantToken]);
+  }, [code, hostToken, remoteToken, participantToken]);
 
   const command = useCallback(async (name: string, payload: unknown = {}): Promise<CommandAck> => {
     const socket = socketRef.current;
@@ -89,5 +107,14 @@ export function useRoomConnection(
     }
   }, []);
 
-  return { host, taster, connected, error, command };
+  // A role's snapshot only counts while this device still holds a token for it
+  // (e.g. a revoked remote's last host snapshot must not linger).
+  return {
+    host: hostToken || remoteToken ? host : null,
+    taster: participantToken ? taster : null,
+    connected,
+    error,
+    revoked,
+    command,
+  };
 }

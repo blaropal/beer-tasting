@@ -60,6 +60,7 @@ export const hostSnapshot = (overrides: Partial<HostSnapshot> = {}): HostSnapsho
   participants: [],
   tasting: null,
   results: null,
+  remotes: [],
   ...overrides,
 });
 

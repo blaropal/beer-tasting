@@ -164,7 +164,20 @@
     "skipped": "This beer was skipped.",
     "beerOf": "Beer {{position}} of {{total}}",
     "revealed": "revealed",
-    "finalSubtitle": "Final results"
+    "finalSubtitle": "Final results",
+    "pairRemote": "Pair host remote",
+    "relink": "Re-link",
+    "relinkLabel": "Re-link {{name}}",
+    "manageLabel": "Manage {{name}}",
+    "lineupPanel": "Still to taste ({{count}})",
+    "skip": "Skip",
+    "skipConfirm": "Skip {{name}}?",
+    "skipYes": "Yes, skip",
+    "endTasting": "End tasting now",
+    "endConfirm": "End now? The remaining beers will be skipped.",
+    "endYes": "Yes, end",
+    "endNeedsReveal": "Reveal or skip the current beer first.",
+    "noRemaining": "No beers left."
   },
   "join": {
     "title": "Join tasting",
@@ -192,7 +205,10 @@
     "NO_SUBMISSIONS": "Nobody has scored yet.",
     "NOT_ALL_SUBMITTED": "Not everyone has scored yet.",
     "NO_PARTICIPANTS": "At least one taster must join before starting.",
-    "PARTICIPANT_REMOVED": "You were removed from this tasting."
+    "PARTICIPANT_REMOVED": "You were removed from this tasting.",
+    "PAIRING_EXPIRED": "This code has expired or was already used. Ask the host for a new one.",
+    "BEER_NOT_UPCOMING": "That beer is no longer upcoming.",
+    "CURRENT_ROUND_OPEN": "Reveal or skip the current beer first."
   },
   "validation": {
     "required": "Required.",
@@ -240,7 +256,8 @@
     "waitingNext": "Waiting for the next beer.",
     "favourite": "Your favourite was {{name}}.",
     "favouriteWon": "Your favourite, {{name}}, also won the group vote.",
-    "tapForNote": "Tap a beer to see your scores and note."
+    "tapForNote": "Tap a beer to see your scores and note.",
+    "relinkedAway": "This device is no longer linked to {{name}}."
   },
   "edit": {
     "save": "Save changes",
@@ -266,5 +283,40 @@
     "none": "No beers were scored.",
     "passwordIntro": "Enter the tasting's password to see the results.",
     "show": "Show results"
+  },
+  "pairing": {
+    "remoteTitle": "Pair host remote",
+    "relinkTitle": "Re-link {{name}}",
+    "close": "Close",
+    "qrLabel": "QR code for pairing",
+    "remoteHelp": "Scan with the phone you want to run the tasting from. It gets the host controls.",
+    "relinkHelp": "Scan with the new device. It takes over the name and scores, and the old device stops working.",
+    "singleUse": "Works once, for 2 minutes.",
+    "expired": "Code expired",
+    "newCode": "New code",
+    "paired": "Paired remotes",
+    "revoke": "Revoke",
+    "revokeLabel": "Revoke {{label}}"
+  },
+  "controls": {
+    "label": "Host",
+    "more": "More",
+    "start": "Start",
+    "reveal": "Reveal",
+    "revealCount": "Reveal ({{done}}/{{total}})",
+    "revealAnyway": "Reveal without {{count}}?",
+    "next": "Next beer",
+    "final": "Final results",
+    "inCount": "{{done}}/{{total}} in",
+    "finished": "The tasting has finished"
+  },
+  "pair": {
+    "title": "Pairing",
+    "working": "Pairing…",
+    "missing": "This link is missing its code. Scan the QR code again."
+  },
+  "remote": {
+    "title": "Host remote",
+    "noAccess": "This device is not paired as a remote for this tasting."
   }
 }

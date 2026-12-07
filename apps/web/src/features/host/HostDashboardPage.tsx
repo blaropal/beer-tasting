@@ -1,17 +1,24 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
+import type { ParticipantView } from '@beer/shared';
 import { LanguageToggle } from '../../components/LanguageToggle.tsx';
 import { useRoomConnection } from '../../lib/socket.ts';
-import { getCredentials, rememberTasting } from '../../lib/storage.ts';
+import { rememberTasting } from '../../lib/storage.ts';
+import { useCredentials } from '../../lib/useCredentials.ts';
+import { FinalResultsView } from '../results/FinalResultsView.tsx';
 import { consumeHostFragment } from './hostAccess.ts';
 import { HostLobby } from './HostLobby.tsx';
 import { HostRound } from './HostRound.tsx';
-import { FinalResultsView } from '../results/FinalResultsView.tsx';
+import { PairingDialog } from './PairingDialog.tsx';
+
+type PairTarget =
+  { purpose: 'HOST_REMOTE' } | { purpose: 'RELINK'; participantId: string; name: string };
 
 /**
  * The host dashboard (DESIGN.md §11.3), shown on the shared screen. Kept
- * live over Socket.IO; each room status has its own view.
+ * live over Socket.IO; each room status has its own view. Opens with the
+ * host token, or with a paired remote's token.
  */
 export function HostDashboardPage() {
   const { t } = useTranslation();
@@ -19,24 +26,41 @@ export function HostDashboardPage() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  // A host link's fragment is consumed before connecting.
+  // A host link's fragment is consumed before reading credentials.
   const [hadFragment] = useState(() => consumeHostFragment(code, location.hash));
   useEffect(() => {
     if (hadFragment) void navigate(location.pathname, { replace: true });
   }, [hadFragment, location.pathname, navigate]);
 
-  const token = getCredentials(code).host;
-  const connection = useRoomConnection(code, { host: token });
+  const { credentials, drop } = useCredentials(code);
+  const connection = useRoomConnection(code, {
+    host: credentials.host,
+    remote: credentials.host ? undefined : credentials.remote,
+  });
   const snapshot = connection.host;
+  const [pairTarget, setPairTarget] = useState<PairTarget | null>(null);
+  const closeDialog = useCallback(() => setPairTarget(null), []);
+  const relink = useCallback(
+    (p: ParticipantView) =>
+      setPairTarget({ purpose: 'RELINK', participantId: p.id, name: p.displayName }),
+    [],
+  );
 
   useEffect(() => {
     if (snapshot) {
       const { name, status } = snapshot.room;
-      rememberTasting({ code, name, status, role: 'host' });
+      rememberTasting({ code, name, status, role: credentials.host ? 'host' : 'remote' });
     }
-  }, [snapshot, code]);
+  }, [snapshot, code, credentials.host]);
 
-  const noAccess = token === undefined || connection.error !== null;
+  useEffect(() => {
+    if (connection.revoked === 'remote') drop('remote');
+  }, [connection.revoked, drop]);
+
+  const noAccess =
+    (!credentials.host && !credentials.remote) ||
+    connection.error !== null ||
+    connection.revoked === 'remote';
 
   return (
     <div className="flex min-h-dvh flex-col px-6 py-6 lg:px-16 lg:py-12">
@@ -63,6 +87,18 @@ export function HostDashboardPage() {
           </span>
         )}
         <span className="flex-1" />
+        {snapshot && snapshot.room.status !== 'FINISHED' && (
+          <button
+            type="button"
+            onClick={() => setPairTarget({ purpose: 'HOST_REMOTE' })}
+            className="flex h-10 items-center rounded-sm border border-border px-4 font-medium hover:border-text-2"
+          >
+            {t('host.pairRemote')}
+            {snapshot.remotes.length > 0 && (
+              <span className="ml-2 font-mono text-sm text-muted">{snapshot.remotes.length}</span>
+            )}
+          </button>
+        )}
         <LanguageToggle />
       </header>
 
@@ -74,9 +110,14 @@ export function HostDashboardPage() {
       ) : !snapshot ? (
         <p className="mt-10 text-muted">{t('host.loading')}</p>
       ) : snapshot.room.status === 'LOBBY' ? (
-        <HostLobby snapshot={snapshot} token={token} command={connection.command} />
+        <HostLobby
+          snapshot={snapshot}
+          hostToken={credentials.host ?? null}
+          command={connection.command}
+          onRelink={relink}
+        />
       ) : snapshot.room.status === 'IN_PROGRESS' ? (
-        <HostRound snapshot={snapshot} command={connection.command} />
+        <HostRound snapshot={snapshot} command={connection.command} onRelink={relink} />
       ) : snapshot.results ? (
         <main className="pt-8">
           <FinalResultsView
@@ -86,6 +127,15 @@ export function HostDashboardPage() {
           />
         </main>
       ) : null}
+
+      {snapshot && pairTarget && !noAccess && (
+        <PairingDialog
+          command={connection.command}
+          target={pairTarget}
+          remotes={snapshot.remotes}
+          onClose={closeDialog}
+        />
+      )}
     </div>
   );
 }

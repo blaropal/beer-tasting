@@ -16,6 +16,9 @@ const TRANSLATED = [
   'NOT_ALL_SUBMITTED',
   'NO_PARTICIPANTS',
   'PARTICIPANT_REMOVED',
+  'PAIRING_EXPIRED',
+  'BEER_NOT_UPCOMING',
+  'CURRENT_ROUND_OPEN',
 ] as const;
 type TranslatedCode = (typeof TRANSLATED)[number];
 

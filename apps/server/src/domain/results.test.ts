@@ -7,6 +7,7 @@ import {
 } from '@beer/shared';
 import type { ParticipantRow, RoomRow } from '../db/schema.ts';
 import { commandHandlers } from '../realtime/commands.ts';
+import { RoomHub } from '../realtime/hub.ts';
 import { createTestApp, type TestApp } from '../test/helpers.ts';
 import { createRoom } from '../test/sockets.ts';
 import { joinRoom } from './participants.ts';
@@ -55,7 +56,14 @@ async function run<N extends CommandName>(
 ) {
   const handler = commandHandlers[name]!;
   const result = await handler(
-    { db: t.db, room: room(), isHost: participantId === null, participantId, now: new Date() },
+    {
+      db: t.db,
+      hub: new RoomHub(t.db),
+      room: room(),
+      isHost: participantId === null,
+      participantId,
+      now: new Date(),
+    },
     payload,
   );
   if (!result.ok) throw new Error(`${name}: ${result.error.code}`);

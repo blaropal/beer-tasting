@@ -72,7 +72,7 @@ export function registerRoomRoutes(app: FastifyInstance, deps: RoomRoutesDeps): 
   app.patch<CodeParams>('/api/rooms/:code', async (request, reply) => {
     const room = roomFromParams(db, request);
     if (!room) return sendError(reply, 'ROOM_NOT_FOUND', 'Room not found');
-    if (!isHost(request, room)) return sendError(reply, 'UNAUTHORIZED', 'Host token required');
+    if (!isHost(db, request, room)) return sendError(reply, 'UNAUTHORIZED', 'Host token required');
     const body = updateRoomInputSchema.safeParse(request.body);
     if (!body.success) return sendValidationError(reply, body.error);
     if ((await updateRoom(db, room, body.data, now())) === 'INVALID_STATE') {
@@ -80,7 +80,7 @@ export function registerRoomRoutes(app: FastifyInstance, deps: RoomRoutesDeps): 
     }
     hub.broadcast(room.code);
     const updated = findRoomByCode(db, room.code) as RoomRow;
-    const snapshot: HostSnapshot = loadHostSnapshot(db, updated, hub.isOnline);
+    const snapshot: HostSnapshot = loadHostSnapshot(db, updated, hub);
     return snapshot;
   });
 
@@ -121,7 +121,7 @@ export function registerRoomRoutes(app: FastifyInstance, deps: RoomRoutesDeps): 
 
     const token = bearerToken(request);
     const hasToken =
-      token !== null && (isHost(request, room) || !!findParticipantByToken(db, room.id, token));
+      token !== null && (isHost(db, request, room) || !!findParticipantByToken(db, room.id, token));
     if (!hasToken) {
       const retryAfter = deps.passwordLimiter.retryAfterMs(limiterKey);
       if (retryAfter > 0) return sendRateLimited(reply, retryAfter);
@@ -165,8 +165,8 @@ export function registerRoomRoutes(app: FastifyInstance, deps: RoomRoutesDeps): 
   app.get<CodeParams>('/api/rooms/:code/snapshot', async (request, reply) => {
     const room = roomFromParams(db, request);
     if (!room) return sendError(reply, 'ROOM_NOT_FOUND', 'Room not found');
-    if (isHost(request, room)) {
-      const snapshot: HostSnapshot = loadHostSnapshot(db, room, hub.isOnline);
+    if (isHost(db, request, room)) {
+      const snapshot: HostSnapshot = loadHostSnapshot(db, room, hub);
       return snapshot;
     }
     const token = bearerToken(request);

@@ -13,6 +13,7 @@ const STATUS: Partial<Record<ErrorCode, number>> = {
   NAME_TAKEN: 409,
   ROOM_FULL: 409,
   ROOM_FINISHED: 409,
+  PAIRING_EXPIRED: 410,
   RATE_LIMITED: 429,
   INTERNAL: 500,
 };
