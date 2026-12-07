@@ -36,6 +36,13 @@
       "when": 1796683763898,
       "tag": "0004_remotes_and_pairing",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1796684662430,
+      "tag": "0005_catalog_beers",
+      "breakpoints": true
     }
   ]
 }

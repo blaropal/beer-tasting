@@ -272,7 +272,17 @@ Manual entry is not a provider. It is always available in the UI and writes a `M
 - When a host adds a catalog beer to a room, its data is **copied** into the room's `beers` table (a snapshot). A running or finished tasting never depends on Vínbúðin or on the catalog. The host can edit any field of the snapshot.
 - Adding a catalog beer already in the room is rejected (unique `room_id + source + external_id`).
 - Manual entry fields: name (required), brewery, style, ABV, volume, country, IBU, description, image URL.
-- First task in that milestone: a **spike** confirming the endpoint still responds as described from the Fly.io region. If it doesn't, ship with manual entry only.
+- **Spike result (2026-12-07):** the endpoint works as described.
+  - It returned 488 beers in one ~700 kB response. Name, producer, ABV, volume and country are filled in for almost all of them.
+  - `ProductShortDescription` is always just the name, so it is stored as null when it repeats the name.
+  - `ProductTasteGroup2` is a style code (e.g. `NEIPA`, `ÁVAXTABJÓR`). The code → English label map lives in `apps/server/src/catalog/vinbudin.ts`, with `ProductTasteGroup` (e.g. `60LL` → Lager) as fallback; 44 beers have no code.
+  - Countries come in Icelandic and lower case ("ísland"); the first letter is capitalised.
+  - Product image URLs resolve. Images are linked from vinbudin.is, not copied.
+  - The same beer often appears once per package (bottle, can, keg). The volume shown in search results tells them apart.
+  - Re-check this from the Fly.io region when deploying (milestone 9).
+- **Running the sync:** `CATALOG_SYNC=on|off` (default on, off in tests). It syncs at startup when the catalog is missing or older than 24 h, and re-checks hourly, so a failed sync retries within the hour. Search queries our `catalog_beers` table only, so it is not rate-limited.
+- **In the create wizard:** the Beers step has a search box (debounced, 2+ characters) above the manual form. Added catalog beers keep `source`, `externalId` and `imageUrl` through Edit setup, and a beer already in the list shows "Added".
+- **Images:** product images are shown on the dashboard's round view, the phone's beer header and the wizard lists. A missing or broken image falls back to a placeholder.
 
 ---
 
@@ -503,7 +513,7 @@ Notes:
 | `POST /rooms/:code/join`    | —                                                           | `{ password, displayName }` → `{ participantToken, participantId }`, or `ROOM_FINISHED`                                          |
 | `POST /rooms/:code/results` | password, or a host/taster token of the room (rate-limited) | `{ password }` (body optional with a token) → `ResultsSnapshot` (only when FINISHED, else 409 `INVALID_STATE`)                   |
 | `POST /pair`                | —                                                           | `{ code }` → `{ roomCode, kind: 'HOST_REMOTE', remoteToken }` or `{ roomCode, kind: 'RELINK', participantToken, participantId }` |
-| `GET /catalog/search?q=`    | — (rate-limited)                                            | `CatalogBeer[]` (max 20) + `{ syncedAt }`                                                                                        |
+| `GET /catalog/search?q=`    | —                                                           | `{ beers: CatalogBeer[] (max 20), syncedAt }`; `syncedAt: null` means no catalog yet                                             |
 | `GET /health`               | —                                                           | `{ ok: true, catalogSyncedAt }`                                                                                                  |
 
 Errors use a uniform shape: `{ error: { code: 'ROOM_NOT_FOUND' | 'BAD_PASSWORD' | 'BAD_CREATOR_PASSCODE' | 'NAME_TAKEN' | 'ROOM_FINISHED' | 'PAIRING_EXPIRED' | 'INVALID_STATE' | 'VALIDATION' | 'RATE_LIMITED' | …, message } }`. The client translates codes; `message` is an English developer hint only.

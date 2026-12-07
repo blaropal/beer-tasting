@@ -281,3 +281,31 @@ export type PairResponse = z.infer<typeof pairResponseSchema>;
 /** Sent before the server drops a socket whose credential no longer works (DESIGN.md §10.2). */
 export const credentialRevokedSchema = z.object({ kind: z.enum(['remote', 'participant']) });
 export type CredentialRevoked = z.infer<typeof credentialRevokedSchema>;
+
+/** A beer from the cached catalog (DESIGN.md §6), as offered when building a lineup. */
+export const catalogBeerSchema = z.object({
+  source: z.literal('VINBUDIN'),
+  externalId: z.string(),
+  name: z.string(),
+  brewery: z.string().nullable(),
+  style: z.string().nullable(),
+  abv: z.number().nullable(),
+  volumeMl: z.number().nullable(),
+  country: z.string().nullable(),
+  description: z.string().nullable(),
+  imageUrl: z.string().nullable(),
+  /** False once the product disappeared from the latest sync. */
+  available: z.boolean(),
+});
+export type CatalogBeer = z.infer<typeof catalogBeerSchema>;
+
+export const CATALOG_QUERY_MIN = 2;
+export const CATALOG_QUERY_MAX = 60;
+export const CATALOG_RESULTS_MAX = 20;
+
+/** `GET /catalog/search?q=` response. `syncedAt` null = no catalog (search unavailable). */
+export const catalogSearchResponseSchema = z.object({
+  beers: z.array(catalogBeerSchema),
+  syncedAt: z.string().nullable(),
+});
+export type CatalogSearchResponse = z.infer<typeof catalogSearchResponseSchema>;

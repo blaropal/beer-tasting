@@ -1,13 +1,18 @@
 import { buildApp } from './app.ts';
 import { loadConfig } from './config.ts';
 import { openDb } from './db/client.ts';
+import { startCatalogSync } from './catalog/sync.ts';
 import { startCleanupJob } from './jobs/cleanup.ts';
 
 const config = loadConfig();
 const db = openDb(config.databasePath, config.migrationsPath);
 const app = await buildApp({ config, db });
 const stopCleanup = startCleanupJob(db, app.log);
-app.addHook('onClose', async () => stopCleanup());
+const stopCatalogSync = config.catalogSync ? startCatalogSync(db, app.log) : () => {};
+app.addHook('onClose', async () => {
+  stopCleanup();
+  stopCatalogSync();
+});
 
 let shuttingDown = false;
 async function shutdown(signal: string): Promise<void> {

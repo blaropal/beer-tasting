@@ -2,6 +2,8 @@ import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MAX_BEERS } from '@beer/shared';
 import { Button, FormError, TextField } from '../../components/form.tsx';
+import { BeerImage } from '../../components/BeerImage.tsx';
+import { CatalogSearch } from './CatalogSearch.tsx';
 import { emptyBeer, parseDecimal, parseWholeNumber, type DraftBeer } from './draft.ts';
 
 type Props = {
@@ -68,6 +70,11 @@ export function BeersStep({ beers, onChange, showErrors }: Props) {
 
   return (
     <div className="flex flex-col gap-8">
+      <CatalogSearch beers={beers} onAdd={(beer) => onChange([...beers, beer])} full={full} />
+
+      <h2 className="-mb-3 border-t border-rule pt-6 font-mono text-sm font-normal text-muted">
+        {editingKey === null ? t('create.beers.manualTitle') : t('create.beers.editTitle')}
+      </h2>
       <form onSubmit={submit} className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
         <TextField
           className="sm:col-span-2"
@@ -140,6 +147,9 @@ export function BeersStep({ beers, onChange, showErrors }: Props) {
                 <span className="w-7 font-mono text-sm text-faint">
                   {String(i + 1).padStart(2, '0')}
                 </span>
+                {beer.imageUrl && (
+                  <BeerImage key={beer.imageUrl} url={beer.imageUrl} alt="" className="h-12 w-8" />
+                )}
                 <div className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate font-medium">{beer.name}</span>
                   {beerMeta(beer) && (

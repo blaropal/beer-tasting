@@ -10,6 +10,7 @@ import { apiError } from '@beer/shared';
 import type { Config } from './config.ts';
 import type { Db } from './db/client.ts';
 import type { CreateRoomDeps } from './domain/rooms.ts';
+import { registerCatalogRoutes } from './http/catalog.ts';
 import { registerCreatorRoutes } from './http/creator.ts';
 import { registerHealthRoutes } from './http/health.ts';
 import { registerPairRoutes } from './http/pair.ts';
@@ -65,6 +66,7 @@ export async function buildApp({
   const hub = new RoomHub(db);
 
   registerHealthRoutes(app, db);
+  registerCatalogRoutes(app, db);
   registerCreatorRoutes(app, { creatorPasscode, passcodeLimiter });
   registerRoomRoutes(app, {
     db,

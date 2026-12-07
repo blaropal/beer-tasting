@@ -10,6 +10,7 @@ import {
   orderModeSchema,
   roomPasswordSchema,
   type BeerView,
+  type CatalogBeer,
   type CreateRoomInput,
   type HostSnapshot,
   type TemplateCriterionKey,
@@ -183,6 +184,24 @@ export function parseDraftUpdate(draft: CreateDraft): UpdateRoomInput | null {
 }
 
 const fromNumber = (n: number | null) => (n === null ? '' : String(n));
+
+/** A catalog search result as a lineup entry; its fields stay editable. */
+export function catalogToDraft(beer: CatalogBeer): DraftBeer {
+  return {
+    key: newKey(),
+    name: beer.name,
+    brewery: beer.brewery ?? '',
+    style: beer.style ?? '',
+    abv: beer.abv === null ? '' : String(beer.abv),
+    volumeMl: beer.volumeMl === null ? '' : String(beer.volumeMl),
+    country: beer.country ?? '',
+    description: beer.description ?? '',
+    source: beer.source,
+    externalId: beer.externalId,
+    imageUrl: beer.imageUrl ?? '',
+    ibu: '',
+  };
+}
 
 export function beerViewToDraft(beer: BeerView): DraftBeer {
   return {

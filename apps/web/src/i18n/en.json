@@ -66,7 +66,19 @@
       "removeLabel": "Remove {{name}}",
       "empty": "No beers yet.",
       "count_one": "{{count}} beer",
-      "count_other": "{{count}} beers"
+      "count_other": "{{count}} beers",
+      "searchLabel": "Search Vínbúðin",
+      "searchPlaceholder": "Name or brewery",
+      "searchUnavailable": "Beer search is unavailable right now. Add beers by hand below.",
+      "noResults": "No beers found.",
+      "results": "Search results",
+      "addShort": "Add",
+      "addLabel": "Add {{name}}",
+      "added": "Added",
+      "notInStores": "not in stores",
+      "source": "Data from Vínbúðin",
+      "manualTitle": "Or add a beer by hand",
+      "editTitle": "Edit beer"
     },
     "scoring": {
       "title": "Scoring",
@@ -270,7 +282,8 @@
     "style": "Style",
     "abv": "ABV",
     "volume": "Volume",
-    "country": "Origin"
+    "country": "Origin",
+    "noImage": "No image"
   },
   "results": {
     "title": "Final standings",

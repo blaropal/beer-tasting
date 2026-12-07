@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { CriterionView, TasterRound as Round, TasterSnapshot } from '@beer/shared';
+import { BeerImage } from '../../components/BeerImage.tsx';
 import { useLocale } from '../../hooks/useLocale.ts';
 import { errorMessage } from '../../lib/errors.ts';
 import { formatNumber, formatScore } from '../../lib/format.ts';
@@ -83,9 +84,16 @@ function BeerHeader({ round }: { round: Round }) {
     beer.volumeMl !== null && `${beer.volumeMl} ml`,
   ].filter(Boolean);
   return (
-    <div className="mt-5 flex flex-col gap-1.5 border-b border-rule pb-4">
-      <h1 className="font-display text-5xl leading-[0.92] font-extrabold uppercase">{beer.name}</h1>
-      {meta.length > 0 && <span className="text-muted">{meta.join(' — ')}</span>}
+    <div className="mt-5 flex items-center gap-4 border-b border-rule pb-4">
+      {beer.imageUrl && (
+        <BeerImage key={beer.imageUrl} url={beer.imageUrl} alt="" className="h-28 w-16" />
+      )}
+      <div className="flex min-w-0 flex-col gap-1.5">
+        <h1 className="font-display text-5xl leading-[0.92] font-extrabold uppercase">
+          {beer.name}
+        </h1>
+        {meta.length > 0 && <span className="text-muted">{meta.join(' — ')}</span>}
+      </div>
     </div>
   );
 }

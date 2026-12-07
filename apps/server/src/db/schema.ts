@@ -208,3 +208,29 @@ export const pairingCodes = sqliteTable(
 
 export type HostRemoteRow = typeof hostRemotes.$inferSelect;
 export type PairingCodeRow = typeof pairingCodes.$inferSelect;
+
+/** Cached beer catalog from Vínbúðin (DESIGN.md §6.3). Not room data. */
+export const catalogBeers = sqliteTable(
+  'catalog_beers',
+  {
+    source: text('source', { enum: BEER_SOURCES }).notNull(),
+    externalId: text('external_id').notNull(),
+    name: text('name').notNull(),
+    brewery: text('brewery'),
+    styleCode: text('style_code'),
+    style: text('style'),
+    abv: real('abv'),
+    volumeMl: integer('volume_ml'),
+    country: text('country'),
+    description: text('description'),
+    imageUrl: text('image_url'),
+    priceIsk: integer('price_isk'),
+    /** Normalised name + producer for accent-insensitive search. */
+    searchText: text('search_text').notNull(),
+    available: integer('available', { mode: 'boolean' }).notNull().default(true),
+    syncedAt: text('synced_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.source, t.externalId] })],
+);
+
+export type CatalogBeerRow = typeof catalogBeers.$inferSelect;

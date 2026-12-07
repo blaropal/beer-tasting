@@ -6,6 +6,7 @@ import type {
   HostSnapshot,
   ParticipantView,
 } from '@beer/shared';
+import { BeerImage } from '../../components/BeerImage.tsx';
 import { ScoreSheetTable } from '../../components/ScoreSheetTable.tsx';
 import { useLocale } from '../../hooks/useLocale.ts';
 import { formatNumber, formatScore, pad2 } from '../../lib/format.ts';
@@ -97,18 +98,26 @@ function RoundOpen({
 
   return (
     <main className="flex flex-1 flex-col gap-10 pt-8 lg:flex-row lg:gap-0">
-      <section className="flex min-w-0 flex-col lg:flex-1 lg:pr-14">
-        <span className="font-mono text-sm text-muted">No. {pad2(position)}</span>
-        <h1 className="mt-2 font-display text-7xl leading-[0.88] font-extrabold uppercase lg:text-[8.25rem]">
-          {beer.name}
-        </h1>
-        {beer.brewery && <span className="mt-4 text-2xl text-text-2">{beer.brewery}</span>}
-        <div className="flex-1" />
-        <div className="mt-8">
-          <BeerSpecs beer={beer} />
-          {beer.description && (
-            <p className="border-t border-rule pt-3 text-lg text-muted">{beer.description}</p>
-          )}
+      <section className="flex min-w-0 gap-10 lg:flex-1 lg:pr-14">
+        <BeerImage
+          key={beer.imageUrl}
+          url={beer.imageUrl}
+          alt={beer.name}
+          className="hidden w-40 self-stretch md:flex lg:w-48"
+        />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <span className="font-mono text-sm text-muted">No. {pad2(position)}</span>
+          <h1 className="mt-2 font-display text-7xl leading-[0.88] font-extrabold uppercase lg:text-[8.25rem]">
+            {beer.name}
+          </h1>
+          {beer.brewery && <span className="mt-4 text-2xl text-text-2">{beer.brewery}</span>}
+          <div className="flex-1" />
+          <div className="mt-8">
+            <BeerSpecs beer={beer} />
+            {beer.description && (
+              <p className="border-t border-rule pt-3 text-lg text-muted">{beer.description}</p>
+            )}
+          </div>
         </div>
       </section>
 

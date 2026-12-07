@@ -16,6 +16,7 @@ describe('loadConfig', () => {
       migrationsPath: path.resolve(cwd, 'drizzle'),
       webDistPath: undefined,
       trustProxy: false,
+      catalogSync: true,
       creatorPasscode: undefined,
     });
   });
