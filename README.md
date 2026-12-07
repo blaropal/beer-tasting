@@ -16,7 +16,7 @@ pnpm install
 pnpm dev        # API on :3000, web on :5173 (also reachable from phones on the LAN)
 ```
 
-Open http://localhost:5173. Vite proxies `/api` and `/socket.io` to the server. In development, the SQLite database is created at `apps/server/data/beer-tasting.db`.
+Open http://localhost:5173. To join from a phone on the same Wi-Fi, open the dashboard using the **Network** address Vite prints (e.g. `http://192.168.x.x:5173`): the join QR code uses whatever address the dashboard was opened with. Vite proxies `/api` and `/socket.io` to the server. In development, the SQLite database is created at `apps/server/data/beer-tasting.db`.
 
 ## Scripts
 

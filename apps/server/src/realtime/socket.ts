@@ -1,0 +1,122 @@
+import type { FastifyInstance } from 'fastify';
+import { Server, type DefaultEventsMap, type Socket } from 'socket.io';
+import {
+  commandSchemas,
+  isHostCommand,
+  roomCodeSchema,
+  socketAuthSchema,
+  type CommandAck,
+  type CommandName,
+} from '@beer/shared';
+import type { Db } from '../db/client.ts';
+import {
+  findParticipant,
+  findParticipantByToken,
+  touchParticipant,
+} from '../domain/participants.ts';
+import { findRoomByCode } from '../domain/rooms.ts';
+import { loadHostSnapshot, loadTasterSnapshot } from '../domain/snapshots.ts';
+import { tokenMatches } from '../security.ts';
+import { fail, reloadRoom, type CommandHandler, type CommandHandlers } from './commands.ts';
+import { hostChannel, participantChannel, type RoomHub } from './hub.ts';
+
+type SocketData = { code: string; isHost: boolean; participantId: string | null };
+type RoomSocket = Socket<DefaultEventsMap, DefaultEventsMap, DefaultEventsMap, SocketData>;
+
+/**
+ * Socket.IO server (DESIGN.md §10.2). The handshake carries the room code
+ * and any tokens this device holds; the socket joins one channel per role
+ * it proves, and receives a snapshot per role on connect.
+ */
+export function attachSockets(
+  app: FastifyInstance,
+  deps: { db: Db; hub: RoomHub; handlers: CommandHandlers; now?: () => number },
+): Server {
+  const { db, hub, handlers } = deps;
+  const clock = () => new Date((deps.now ?? Date.now)());
+  const io = new Server(app.server, { path: '/socket.io', serveClient: false });
+  hub.attach(io);
+
+  app.addHook('onClose', async () => {
+    io.disconnectSockets(true);
+    await new Promise<void>((resolve) => io.close(() => resolve()));
+  });
+
+  io.use((socket, next) => {
+    const auth = socketAuthSchema.safeParse(socket.handshake.auth);
+    const code = auth.success ? roomCodeSchema.safeParse(auth.data.code.toUpperCase()) : null;
+    const room = code?.success ? findRoomByCode(db, code.data) : undefined;
+    if (!auth.success || !room) return next(new Error('ROOM_NOT_FOUND'));
+
+    const { host, participant } = auth.data.tokens;
+    const isHost = host !== undefined && tokenMatches(host, room.hostTokenHash);
+    const me =
+      participant !== undefined ? findParticipantByToken(db, room.id, participant) : undefined;
+    if (!isHost && !me) return next(new Error('UNAUTHORIZED'));
+
+    (socket as RoomSocket).data = { code: room.code, isHost, participantId: me?.id ?? null };
+    next();
+  });
+
+  io.on('connection', (raw) => {
+    const socket = raw as RoomSocket;
+    const { code, isHost, participantId } = socket.data;
+    const room = findRoomByCode(db, code);
+    if (!room) {
+      socket.disconnect(true);
+      return;
+    }
+
+    if (isHost) {
+      void socket.join(hostChannel(code));
+      socket.emit('snapshot', loadHostSnapshot(db, room, hub.isOnline));
+    }
+    if (participantId) {
+      void socket.join(participantChannel(code, participantId));
+      touchParticipant(db, participantId, clock());
+      const cameOnline = hub.connected(participantId);
+      const participant = findParticipant(db, room.id, participantId);
+      if (participant) socket.emit('snapshot', loadTasterSnapshot(db, room, participant));
+      if (cameOnline) hub.broadcastHost(code);
+
+      socket.on('disconnect', () => {
+        touchParticipant(db, participantId, clock());
+        if (hub.disconnected(participantId)) hub.broadcastHost(code);
+      });
+    }
+
+    for (const name of Object.keys(commandSchemas) as CommandName[]) {
+      socket.on(name, async (payload: unknown, ack: unknown) => {
+        if (typeof ack !== 'function') return;
+        const reply = ack as (result: CommandAck) => void;
+        reply(await dispatch(name, payload));
+      });
+    }
+
+    async function dispatch(name: CommandName, payload: unknown): Promise<CommandAck> {
+      if (isHostCommand(name) ? !isHost : !participantId) {
+        return fail('FORBIDDEN', `${name} is not allowed for this connection`);
+      }
+      const parsed = commandSchemas[name].safeParse(payload ?? {});
+      if (!parsed.success) return fail('VALIDATION', parsed.error.message);
+      const handler = handlers[name] as CommandHandler<typeof name> | undefined;
+      if (!handler) return fail('NOT_FOUND', `${name} is not available yet`);
+
+      const current = reloadRoom(db, code);
+      if (!current) return fail('ROOM_NOT_FOUND');
+      try {
+        const result = await handler(
+          { db, room: current, isHost, participantId, now: clock() },
+          parsed.data as never,
+        );
+        if (result.ok && result.changed !== false) hub.broadcast(code);
+        return result.ok ? { ok: true } : { ok: false, error: result.error };
+      } catch (err) {
+        app.log.error({ err, command: name }, 'command failed');
+        return fail('INTERNAL', 'Command failed');
+      }
+    }
+  });
+
+  return io;
+}

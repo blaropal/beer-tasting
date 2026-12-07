@@ -8,6 +8,7 @@ import {
   moveItem,
   parseDecimal,
   parseDraft,
+  parseDraftUpdate,
   parseWholeNumber,
   saveDraft,
   stepIsValid,
@@ -88,6 +89,17 @@ describe('step validation', () => {
       beers: [{ source: 'MANUAL', name: 'Lava', abv: 9.4, volumeMl: 330, brewery: null }],
     });
     expect(stepIsValid('order', validDraft())).toBe(true);
+  });
+});
+
+describe('editing', () => {
+  it('keeps the current password when the field is empty', () => {
+    const draft = validDraft();
+    expect(parseDraftUpdate({ ...draft, password: '' })).not.toHaveProperty('password');
+    expect(parseDraftUpdate({ ...draft, password: 'nytt' })).toMatchObject({ password: 'nytt' });
+    expect(parseDraftUpdate({ ...draft, password: 'abc' })).toBeNull();
+    expect(stepIsValid('details', { ...draft, password: '' }, 'edit')).toBe(true);
+    expect(stepIsValid('details', { ...draft, password: '' }, 'create')).toBe(false);
   });
 });
 

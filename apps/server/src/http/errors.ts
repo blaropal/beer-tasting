@@ -11,6 +11,7 @@ const STATUS: Partial<Record<ErrorCode, number>> = {
   NOT_FOUND: 404,
   ROOM_NOT_FOUND: 404,
   NAME_TAKEN: 409,
+  ROOM_FULL: 409,
   ROOM_FINISHED: 409,
   RATE_LIMITED: 429,
   INTERNAL: 500,

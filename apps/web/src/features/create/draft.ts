@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import {
+  BEER_SOURCES,
   beerInputSchema,
   createRoomInputSchema,
   criteriaInputSchema,
@@ -8,8 +9,11 @@ import {
   MAX_CRITERIA,
   orderModeSchema,
   roomPasswordSchema,
+  type BeerView,
   type CreateRoomInput,
+  type HostSnapshot,
   type TemplateCriterionKey,
+  type UpdateRoomInput,
 } from '@beer/shared';
 import { loadJson, saveJson } from '../../lib/storage.ts';
 
@@ -28,6 +32,11 @@ const draftBeerSchema = z.object({
   volumeMl: z.string(),
   country: z.string(),
   description: z.string(),
+  // Kept so editing a catalog beer (milestone 8) doesn't lose where it came from.
+  source: z.enum(BEER_SOURCES).default('MANUAL'),
+  externalId: z.string().default(''),
+  imageUrl: z.string().default(''),
+  ibu: z.string().default(''),
 });
 export type DraftBeer = z.infer<typeof draftBeerSchema>;
 
@@ -59,6 +68,10 @@ export const emptyBeer = (): DraftBeer => ({
   volumeMl: '',
   country: '',
   description: '',
+  source: 'MANUAL',
+  externalId: '',
+  imageUrl: '',
+  ibu: '',
 });
 
 export function templateCriteria(name: (key: TemplateCriterionKey) => string): DraftCriterion[] {
@@ -118,17 +131,17 @@ export function weightTotal(criteria: readonly DraftCriterion[]): number {
 
 export function toBeerInput(beer: DraftBeer) {
   return {
-    source: 'MANUAL' as const,
-    externalId: null,
+    source: beer.source,
+    externalId: beer.externalId || null,
     name: beer.name,
     brewery: beer.brewery,
     style: beer.style,
     abv: parseDecimal(beer.abv),
     volumeMl: parseWholeNumber(beer.volumeMl),
     country: beer.country,
-    ibu: null,
+    ibu: parseWholeNumber(beer.ibu),
     description: beer.description,
-    imageUrl: null,
+    imageUrl: beer.imageUrl || null,
   };
 }
 
@@ -155,21 +168,68 @@ export function parseDraft(draft: CreateDraft): CreateRoomInput | null {
   return result.success ? result.data : null;
 }
 
+/** Placeholder that satisfies the password rule when editing without a new password. */
+const KEEP_PASSWORD = '••••';
+
+/**
+ * For "Edit setup": every list is sent in full; the password only when the
+ * host typed a new one (an empty field keeps the current one).
+ */
+export function parseDraftUpdate(draft: CreateDraft): UpdateRoomInput | null {
+  const input = parseDraft({ ...draft, password: draft.password || KEEP_PASSWORD });
+  if (!input) return null;
+  const { password, ...rest } = input;
+  return draft.password ? { ...rest, password } : rest;
+}
+
+const fromNumber = (n: number | null) => (n === null ? '' : String(n));
+
+export function beerViewToDraft(beer: BeerView): DraftBeer {
+  return {
+    key: beer.id,
+    name: beer.name,
+    brewery: beer.brewery ?? '',
+    style: beer.style ?? '',
+    abv: fromNumber(beer.abv),
+    volumeMl: fromNumber(beer.volumeMl),
+    country: beer.country ?? '',
+    description: beer.description ?? '',
+    source: beer.source,
+    externalId: beer.externalId ?? '',
+    imageUrl: beer.imageUrl ?? '',
+    ibu: fromNumber(beer.ibu),
+  };
+}
+
+/** The current setup as a draft; the password field starts empty (= keep). */
+export function snapshotToDraft(snapshot: HostSnapshot): CreateDraft {
+  return {
+    name: snapshot.room.name,
+    password: '',
+    orderMode: snapshot.room.orderMode,
+    beers: snapshot.beers.map(beerViewToDraft),
+    criteria: snapshot.criteria.map((c) => ({ key: c.id, name: c.name, weight: String(c.weight) })),
+  };
+}
+
 // --- Per-step validity ----------------------------------------------------------
 
-export function stepIsValid(step: Step, draft: CreateDraft): boolean {
+export type WizardMode = 'create' | 'edit';
+
+export function stepIsValid(step: Step, draft: CreateDraft, mode: WizardMode = 'create'): boolean {
   switch (step) {
     case 'details':
       return (
         createRoomInputSchema.shape.name.safeParse(draft.name).success &&
-        roomPasswordSchema.safeParse(draft.password).success
+        ((mode === 'edit' && draft.password === '') ||
+          roomPasswordSchema.safeParse(draft.password).success)
       );
     case 'beers':
       return draft.beers.length > 0 && draft.beers.every(beerIsValid);
     case 'scoring':
       return criteriaInputSchema.safeParse(toCriteriaInput(draft.criteria)).success;
     case 'order':
-      return parseDraft(draft) !== null;
+      return mode === 'edit' ? parseDraftUpdate(draft) !== null : parseDraft(draft) !== null;
   }
 }
 

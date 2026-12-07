@@ -1,7 +1,6 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { HostSnapshot } from '@beer/shared';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { setLocale } from '../../i18n/index.ts';
 import {
   getCreatorPasscode,
@@ -10,27 +9,13 @@ import {
   listMyTastings,
   setCreatorPasscode,
 } from '../../lib/storage.ts';
+import { fakeSockets, lastSocket } from '../../test/fakeSocket.ts';
+import { hostSnapshot, room } from '../../test/fixtures.ts';
 import { mockApi, renderRoute } from '../../test/render.tsx';
 import { emptyBeer, emptyDraft, loadDraft, saveDraft } from './draft.ts';
 
-const snapshot: HostSnapshot = {
-  role: 'host',
-  room: {
-    code: 'K7QF2M',
-    name: 'Christmas beers',
-    status: 'LOBBY',
-    orderMode: 'RANDOM',
-    createdAt: '2026-12-07T18:00:00.000Z',
-  },
-  criteria: [],
-  beers: [],
-};
-
 beforeEach(async () => {
   await setLocale('en');
-});
-afterEach(() => {
-  vi.unstubAllGlobals();
 });
 
 const next = (name: string) => userEvent.click(screen.getByRole('button', { name }));
@@ -47,7 +32,6 @@ describe('create wizard', () => {
     const { calls } = mockApi({
       'GET /creator': { status: 200, body: { passcodeRequired: false } },
       'POST /rooms': { status: 201, body: { code: 'K7QF2M', hostToken: 'tok' } },
-      'GET /rooms/K7QF2M/snapshot': { status: 200, body: snapshot },
     });
     const { router } = renderRoute('/create');
 
@@ -113,8 +97,10 @@ describe('create wizard', () => {
     });
 
     // Afterwards: on the dashboard, with credentials remembered and the draft gone.
+    await waitFor(() => expect(router.state.location.pathname).toBe('/room/K7QF2M/host'));
+    await waitFor(() => expect(fakeSockets).toHaveLength(1));
+    lastSocket().serverSnapshot(hostSnapshot({ room: room({ name: 'Christmas beers' }) }));
     expect(await screen.findByText('K7QF2M')).toBeInTheDocument();
-    expect(router.state.location.pathname).toBe('/room/K7QF2M/host');
     expect(getCredentials('K7QF2M')).toEqual({ host: 'tok' });
     expect(getRoomPassword('K7QF2M')).toBe('skal26');
     expect(listMyTastings()).toMatchObject([{ code: 'K7QF2M', roles: ['host'], status: 'LOBBY' }]);

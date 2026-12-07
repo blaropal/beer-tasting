@@ -1,73 +1,90 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { HostSnapshot } from '@beer/shared';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { setLocale } from '../../i18n/index.ts';
 import { getCredentials, getRoomPassword, setCredential } from '../../lib/storage.ts';
-import { mockApi, renderRoute } from '../../test/render.tsx';
-
-const snapshot: HostSnapshot = {
-  role: 'host',
-  room: {
-    code: 'K7QF2M',
-    name: 'Jólabjórsmökkun 2026',
-    status: 'LOBBY',
-    orderMode: 'MANUAL',
-    createdAt: '2026-12-07T18:00:00.000Z',
-  },
-  criteria: [{ id: 'c1', name: 'Bragð', weight: 100, position: 0 }],
-  beers: [
-    {
-      id: 'b1',
-      source: 'MANUAL',
-      externalId: null,
-      name: 'Lava',
-      brewery: null,
-      style: null,
-      abv: null,
-      volumeMl: null,
-      country: null,
-      ibu: null,
-      description: null,
-      imageUrl: null,
-      configPosition: 0,
-      tastingPosition: null,
-      skipped: false,
-    },
-  ],
-};
+import { fakeSockets, lastSocket } from '../../test/fakeSocket.ts';
+import { hostSnapshot, participant, room } from '../../test/fixtures.ts';
+import { renderRoute } from '../../test/render.tsx';
 
 beforeEach(async () => {
   await setLocale('en');
 });
-afterEach(() => {
-  vi.unstubAllGlobals();
-});
+
+async function openDashboard(path = '/room/K7QF2M/host') {
+  const view = renderRoute(path);
+  await waitFor(() => expect(fakeSockets.length).toBeGreaterThan(0));
+  return view;
+}
 
 describe('host dashboard', () => {
-  it('takes credentials from a host link and removes them from the URL', async () => {
-    const { calls } = mockApi({ 'GET /rooms/K7QF2M/snapshot': { status: 200, body: snapshot } });
-    const { router } = renderRoute('/room/k7qf2m/host#t=tok&p=skal26');
-
-    expect(await screen.findByText('K7QF2M')).toBeInTheDocument();
-    expect(calls[0]?.headers.authorization).toBe('Bearer tok');
+  it('takes credentials from a host link and connects with them', async () => {
+    const { router } = await openDashboard('/room/k7qf2m/host#t=tok&p=skal26');
+    expect(lastSocket().options.auth).toEqual({ code: 'K7QF2M', tokens: { host: 'tok' } });
     expect(getCredentials('K7QF2M')).toEqual({ host: 'tok' });
     expect(getRoomPassword('K7QF2M')).toBe('skal26');
     expect(router.state.location.hash).toBe('');
 
-    expect(screen.getByText('1 beer, fixed order, 1 criterion')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Start tasting/ })).toBeDisabled();
+    lastSocket().serverSnapshot(hostSnapshot());
+    expect(await screen.findByText('K7QF2M')).toBeInTheDocument();
+    expect(screen.getByText('2 beers, fixed order, 5 criteria')).toBeInTheDocument();
+    expect(
+      screen.getByRole('img', { name: 'QR code linking to the join page' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(`${window.location.origin}/join/K7QF2M`)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Edit setup' })).toHaveAttribute(
+      'href',
+      '/room/K7QF2M/edit',
+    );
 
     expect(screen.queryByText('skal26')).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'show' }));
     expect(screen.getByText('skal26')).toBeInTheDocument();
   });
 
+  it('lists active tasters live, marking who is offline', async () => {
+    setCredential('K7QF2M', 'host', 'tok');
+    await openDashboard();
+    lastSocket().serverSnapshot(hostSnapshot());
+    expect(await screen.findByText('Tasters appear here as they join.')).toBeInTheDocument();
+
+    lastSocket().serverSnapshot(
+      hostSnapshot({
+        participants: [
+          participant(),
+          participant({ id: 'p-vedis', displayName: 'Védís', online: false }),
+          participant({ id: 'p-gone', displayName: 'Gone', removed: true }),
+        ],
+      }),
+    );
+    const list = screen.getAllByRole('list').at(0)!;
+    const rows = within(list).getAllByRole('listitem');
+    expect(rows.map((r) => r.textContent)).toEqual([
+      expect.stringContaining('Jón'),
+      expect.stringMatching(/Védís.*offline/),
+    ]);
+    expect(screen.getByText('2 joined')).toBeInTheDocument();
+    expect(screen.queryByText('Gone')).not.toBeInTheDocument();
+  });
+
+  it('removes a taster after confirmation', async () => {
+    setCredential('K7QF2M', 'host', 'tok');
+    await openDashboard();
+    lastSocket().serverSnapshot(hostSnapshot({ participants: [participant()] }));
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Remove Jón' }));
+    expect(screen.getByText('Remove Jón?')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Yes, remove' }));
+    expect(lastSocket().sent).toEqual([
+      { name: 'host:removeParticipant', payload: { participantId: 'p-jon' } },
+    ]);
+  });
+
   it('copies a host link containing the token and password', async () => {
-    mockApi({ 'GET /rooms/K7QF2M/snapshot': { status: 200, body: snapshot } });
     const writeText = vi.fn(async () => {});
     vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
-    renderRoute('/room/K7QF2M/host#t=tok&p=skal26');
+    await openDashboard('/room/K7QF2M/host#t=tok&p=skal26');
+    lastSocket().serverSnapshot(hostSnapshot());
 
     await userEvent.click(await screen.findByRole('button', { name: 'Copy host link' }));
     expect(writeText).toHaveBeenCalledWith(
@@ -76,29 +93,39 @@ describe('host dashboard', () => {
     expect(screen.getByRole('button', { name: 'Copied' })).toBeInTheDocument();
   });
 
+  it('shows when the connection drops', async () => {
+    setCredential('K7QF2M', 'host', 'tok');
+    await openDashboard();
+    lastSocket().serverSnapshot(hostSnapshot());
+    await screen.findByText('K7QF2M');
+    lastSocket().serverDisconnect();
+    expect(screen.getByRole('status')).toHaveTextContent('Reconnecting…');
+  });
+
   it('explains when this device has no host access', async () => {
-    const { calls } = mockApi({});
     renderRoute('/room/K7QF2M/host');
     expect(await screen.findByText(/does not have host access/)).toBeInTheDocument();
-    expect(calls).toEqual([]);
+    expect(fakeSockets).toEqual([]);
   });
 
   it('treats a rejected token as no access', async () => {
     setCredential('K7QF2M', 'host', 'stale');
-    mockApi({
-      'GET /rooms/K7QF2M/snapshot': {
-        status: 401,
-        body: { error: { code: 'UNAUTHORIZED', message: 'no' } },
-      },
-    });
-    renderRoute('/room/K7QF2M/host');
+    await openDashboard();
+    lastSocket().serverReject('UNAUTHORIZED');
     expect(await screen.findByText(/does not have host access/)).toBeInTheDocument();
   });
 
   it('says when the password was set on another device', async () => {
     setCredential('K7QF2M', 'host', 'tok');
-    mockApi({ 'GET /rooms/K7QF2M/snapshot': { status: 200, body: snapshot } });
-    renderRoute('/room/K7QF2M/host');
+    await openDashboard();
+    lastSocket().serverSnapshot(hostSnapshot());
     expect(await screen.findByText(/only visible on the device that created/)).toBeInTheDocument();
+  });
+
+  it('leaves the lobby once the tasting has started', async () => {
+    setCredential('K7QF2M', 'host', 'tok');
+    await openDashboard();
+    lastSocket().serverSnapshot(hostSnapshot({ room: room({ status: 'IN_PROGRESS' }) }));
+    expect(await screen.findByText('The tasting has started.')).toBeInTheDocument();
   });
 });

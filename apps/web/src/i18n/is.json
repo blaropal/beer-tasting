@@ -127,17 +127,42 @@
     "copied": "Afritað",
     "hostLinkHint": "Opnaðu hlekkinn á öðru tæki til að stjórna smökkuninni þaðan. Deildu honum ekki.",
     "noAccess": "Þetta tæki hefur ekki stjórnandaaðgang að þessari smökkun.",
-    "loading": "Hleð…"
+    "loading": "Hleð…",
+    "scanToJoin": "Skannaðu til að taka þátt, eða farðu á",
+    "tastingToo": "Stjórnar þú og smakkar líka? Taktu þátt úr símanum. Þessi skjár er áfram stjórnborðið.",
+    "joinedCount_one": "{{count}} kominn",
+    "joinedCount_other": "{{count}} komnir",
+    "offline": "ótengdur",
+    "remove": "Fjarlægja",
+    "removeConfirm": "Fjarlægja {{name}}?",
+    "removeYes": "Já, fjarlægja",
+    "cancel": "Hætta við",
+    "editSetup": "Breyta uppsetningu",
+    "reconnecting": "Tengist aftur…",
+    "inProgress": "Smökkunin er hafin.",
+    "qrLabel": "QR-kóði sem vísar á síðuna til að taka þátt"
   },
   "join": {
-    "title": "Taka þátt"
+    "title": "Taka þátt",
+    "intro": "Kóðinn og lykilorðið eru á stóra skjánum.",
+    "code": "Kóði",
+    "password": "Lykilorð",
+    "name": "Nafnið þitt",
+    "nameHint": "Birtist á stóra skjánum.",
+    "submit": "Taka þátt",
+    "joining": "Tengist…"
   },
   "errors": {
     "generic": "Eitthvað fór úrskeiðis. Reyndu aftur.",
     "network": "Næ ekki sambandi við netþjóninn.",
     "RATE_LIMITED": "Of margar tilraunir. Bíddu aðeins og reyndu aftur.",
     "BAD_CREATOR_PASSCODE": "Rangur aðgangskóði.",
-    "ROOM_NOT_FOUND": "Smökkunin fannst ekki."
+    "ROOM_NOT_FOUND": "Smökkunin fannst ekki.",
+    "BAD_PASSWORD": "Rangt lykilorð.",
+    "NAME_TAKEN": "Þetta nafn er þegar í notkun í smökkuninni. Veldu annað.",
+    "ROOM_FULL": "Smökkunin er full.",
+    "ROOM_FINISHED": "Smökkuninni er lokið.",
+    "INVALID_STATE": "Það er ekki hægt núna."
   },
   "validation": {
     "required": "Þarf að fylla út.",
@@ -149,11 +174,27 @@
     "DUPLICATE_CATALOG_BEER": "Þessi bjór er þegar á listanum."
   },
   "common": {
-    "comingSoon": "Kemur bráðlega.",
     "back": "Til baka"
   },
   "notFound": {
     "title": "Síða fannst ekki",
     "home": "Á forsíðu"
+  },
+  "taster": {
+    "youreIn": "Þú ert með",
+    "waiting": "Bíður eftir að stjórnandinn hefji smökkunina.",
+    "criteriaIntro": "Þú gefur hverjum bjór einkunn fyrir:",
+    "removed": "Stjórnandinn fjarlægði þig úr smökkuninni.",
+    "lostAccess": "Þetta tæki er ekki lengur með í smökkuninni.",
+    "rejoin": "Taka þátt aftur",
+    "inProgress": "Smökkunin er hafin.",
+    "loading": "Tengist…"
+  },
+  "edit": {
+    "save": "Vista breytingar",
+    "saving": "Vista…",
+    "newPassword": "Nýtt lykilorð",
+    "passwordHint": "Skildu eftir autt til að halda núverandi lykilorði.",
+    "locked": "Smökkunin er hafin og ekki er lengur hægt að breyta uppsetningunni."
   }
 }

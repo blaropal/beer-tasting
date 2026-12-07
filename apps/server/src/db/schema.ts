@@ -79,3 +79,30 @@ export const beers = sqliteTable(
 export type RoomRow = typeof rooms.$inferSelect;
 export type CriterionRow = typeof criteria.$inferSelect;
 export type BeerRow = typeof beers.$inferSelect;
+
+export const participants = sqliteTable(
+  'participants',
+  {
+    id: text('id').primaryKey(),
+    roomId: text('room_id')
+      .notNull()
+      .references(() => rooms.id, { onDelete: 'cascade' }),
+    displayName: text('display_name').notNull(),
+    /** Lower-cased name for the case-insensitive uniqueness check. */
+    displayNameKey: text('display_name_key').notNull(),
+    tokenHash: text('token_hash').notNull().unique(),
+    joinedAt: text('joined_at').notNull(),
+    lastSeenAt: text('last_seen_at'),
+    /** Removed tasters are not waited for; their submitted sheets still count. */
+    removedAt: text('removed_at'),
+  },
+  (t) => [
+    index('participants_room').on(t.roomId),
+    // Names are unique among active participants; a removed taster's name can be reused.
+    uniqueIndex('participants_room_name')
+      .on(t.roomId, t.displayNameKey)
+      .where(sql`${t.removedAt} IS NULL`),
+  ],
+);
+
+export type ParticipantRow = typeof participants.$inferSelect;

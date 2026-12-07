@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { ErrorCode } from './errors.ts';
 import { roomStatusSchema } from './room.ts';
 import { beerSourceSchema, orderModeSchema } from './schemas.ts';
 
@@ -57,9 +58,18 @@ export const roomInfoSchema = z.object({
 });
 export type RoomInfo = z.infer<typeof roomInfoSchema>;
 
+export const participantViewSchema = z.object({
+  id: z.string(),
+  displayName: z.string(),
+  online: z.boolean(),
+  removed: z.boolean(),
+  joinedAt: z.string(),
+});
+export type ParticipantView = z.infer<typeof participantViewSchema>;
+
 /**
- * What the host sees (DESIGN.md §7.2). Milestone 3 covers the room setup;
- * participants, rounds and scores are added as those features land.
+ * What the host sees (DESIGN.md §7.2). Room setup and participants;
+ * rounds, scores and results are added as those features land.
  */
 export const hostSnapshotSchema = z.object({
   role: z.literal('host'),
@@ -67,5 +77,46 @@ export const hostSnapshotSchema = z.object({
   criteria: z.array(criterionViewSchema),
   /** Configured order in LOBBY; tasting order once started. */
   beers: z.array(beerViewSchema),
+  /** In join order, removed ones included (flagged). */
+  participants: z.array(participantViewSchema),
 });
 export type HostSnapshot = z.infer<typeof hostSnapshotSchema>;
+
+/**
+ * What a taster's phone sees (DESIGN.md §7.2). Never contains other
+ * tasters' scores or notes, nor upcoming beers.
+ */
+export const tasterSnapshotSchema = z.object({
+  role: z.literal('taster'),
+  room: roomInfoSchema,
+  me: z.object({ id: z.string(), displayName: z.string(), removed: z.boolean() }),
+  criteria: z.array(criterionViewSchema),
+});
+export type TasterSnapshot = z.infer<typeof tasterSnapshotSchema>;
+
+/** The `snapshot` socket event payload (DESIGN.md §10.2). */
+export const snapshotEventSchema = z.discriminatedUnion('role', [
+  hostSnapshotSchema,
+  tasterSnapshotSchema,
+]);
+export type SnapshotEvent = z.infer<typeof snapshotEventSchema>;
+
+export const joinResponseSchema = z.object({
+  participantId: z.string(),
+  participantToken: z.string(),
+  room: z.object({ name: z.string(), status: roomStatusSchema }),
+});
+export type JoinResponse = z.infer<typeof joinResponseSchema>;
+
+/** Socket.IO handshake `auth` (DESIGN.md §10.2). */
+export const socketAuthSchema = z.object({
+  code: z.string(),
+  tokens: z.object({
+    host: z.string().optional(),
+    participant: z.string().optional(),
+  }),
+});
+export type SocketAuth = z.infer<typeof socketAuthSchema>;
+
+/** Acknowledgement for every socket command. */
+export type CommandAck = { ok: true } | { ok: false; error: { code: ErrorCode; message: string } };

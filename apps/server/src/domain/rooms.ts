@@ -1,7 +1,7 @@
-import { asc, eq } from 'drizzle-orm';
-import type { BeerView, CreateRoomInput, HostSnapshot } from '@beer/shared';
+import { eq } from 'drizzle-orm';
+import type { BeerInput, CreateRoomInput, CriterionInput, UpdateRoomInput } from '@beer/shared';
 import type { Db } from '../db/client.ts';
-import { beers, criteria, rooms, type BeerRow, type RoomRow } from '../db/schema.ts';
+import { beers, criteria, rooms, type RoomRow } from '../db/schema.ts';
 import { newId } from '../ids.ts';
 import { generateRoomCode, hashPassword, randomToken, sha256 } from '../security.ts';
 
@@ -11,6 +11,8 @@ export type CreateRoomDeps = {
   now?: () => Date;
   generateCode?: () => string;
 };
+
+type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
 
 /** True for a UNIQUE violation on rooms.code, also when wrapped by Drizzle. */
 function isCodeCollision(err: unknown): boolean {
@@ -25,6 +27,28 @@ function isCodeCollision(err: unknown): boolean {
     }
   }
   return false;
+}
+
+function insertCriteria(tx: Tx, roomId: string, list: CriterionInput[], now: Date) {
+  tx.insert(criteria)
+    .values(
+      list.map((c, position) => ({
+        id: newId(now.getTime()),
+        roomId,
+        name: c.name,
+        weight: c.weight,
+        position,
+      })),
+    )
+    .run();
+}
+
+function insertBeers(tx: Tx, roomId: string, list: BeerInput[], now: Date) {
+  tx.insert(beers)
+    .values(
+      list.map((b, configPosition) => ({ id: newId(now.getTime()), roomId, ...b, configPosition })),
+    )
+    .run();
 }
 
 /**
@@ -58,27 +82,8 @@ export async function createRoom(
             createdAt: now.toISOString(),
           })
           .run();
-        tx.insert(criteria)
-          .values(
-            input.criteria.map((c, position) => ({
-              id: newId(now.getTime()),
-              roomId,
-              name: c.name,
-              weight: c.weight,
-              position,
-            })),
-          )
-          .run();
-        tx.insert(beers)
-          .values(
-            input.beers.map((b, configPosition) => ({
-              id: newId(now.getTime()),
-              roomId,
-              ...b,
-              configPosition,
-            })),
-          )
-          .run();
+        insertCriteria(tx, roomId, input.criteria, now);
+        insertBeers(tx, roomId, input.beers, now);
       });
       return { code, hostToken };
     } catch (err) {
@@ -90,63 +95,46 @@ export async function createRoom(
   throw new Error('unreachable');
 }
 
+/**
+ * Edits a room's setup while in LOBBY (DESIGN.md §3.1). Criteria and beer
+ * lists are replaced wholesale; the password only changes when given.
+ */
+export async function updateRoom(
+  db: Db,
+  room: RoomRow,
+  input: UpdateRoomInput,
+  now: Date = new Date(),
+): Promise<'INVALID_STATE' | 'OK'> {
+  if (room.status !== 'LOBBY') return 'INVALID_STATE';
+  const passwordHash =
+    input.password === undefined ? undefined : await hashPassword(input.password);
+  db.transaction((tx) => {
+    const current = tx
+      .select({ status: rooms.status })
+      .from(rooms)
+      .where(eq(rooms.id, room.id))
+      .get();
+    if (current?.status !== 'LOBBY') throw new Error('room left LOBBY during update');
+    tx.update(rooms)
+      .set({
+        ...(input.name !== undefined && { name: input.name }),
+        ...(input.orderMode !== undefined && { orderMode: input.orderMode }),
+        ...(passwordHash !== undefined && { passwordHash }),
+      })
+      .where(eq(rooms.id, room.id))
+      .run();
+    if (input.criteria) {
+      tx.delete(criteria).where(eq(criteria.roomId, room.id)).run();
+      insertCriteria(tx, room.id, input.criteria, now);
+    }
+    if (input.beers) {
+      tx.delete(beers).where(eq(beers.roomId, room.id)).run();
+      insertBeers(tx, room.id, input.beers, now);
+    }
+  });
+  return 'OK';
+}
+
 export function findRoomByCode(db: Db, code: string): RoomRow | undefined {
   return db.select().from(rooms).where(eq(rooms.code, code)).get();
-}
-
-function toBeerView(row: BeerRow): BeerView {
-  return {
-    id: row.id,
-    source: row.source,
-    externalId: row.externalId,
-    name: row.name,
-    brewery: row.brewery,
-    style: row.style,
-    abv: row.abv,
-    volumeMl: row.volumeMl,
-    country: row.country,
-    ibu: row.ibu,
-    description: row.description,
-    imageUrl: row.imageUrl,
-    configPosition: row.configPosition,
-    tastingPosition: row.tastingPosition,
-    skipped: row.skipped,
-  };
-}
-
-export function loadHostSnapshot(db: Db, room: RoomRow): HostSnapshot {
-  const criteriaRows = db
-    .select()
-    .from(criteria)
-    .where(eq(criteria.roomId, room.id))
-    .orderBy(asc(criteria.position))
-    .all();
-  const beerRows = db
-    .select()
-    .from(beers)
-    .where(eq(beers.roomId, room.id))
-    .orderBy(asc(beers.configPosition))
-    .all();
-  const started = room.status !== 'LOBBY';
-  const ordered = started
-    ? [...beerRows].sort((a, b) => (a.tastingPosition ?? 0) - (b.tastingPosition ?? 0))
-    : beerRows;
-
-  return {
-    role: 'host',
-    room: {
-      code: room.code,
-      name: room.name,
-      status: room.status,
-      orderMode: room.orderMode,
-      createdAt: room.createdAt,
-    },
-    criteria: criteriaRows.map(({ id, name, weight, position }) => ({
-      id,
-      name,
-      weight,
-      position,
-    })),
-    beers: ordered.map(toBeerView),
-  };
 }

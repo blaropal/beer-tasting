@@ -280,20 +280,20 @@ Manual entry is not a provider. It is always available in the UI and writes a `M
 
 ### 7.1 Stack [DECISION — revisit only with good reason]
 
-| Concern          | Choice                                                                                     | Why                                                                       |
-| ---------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
-| Language         | TypeScript everywhere (strict)                                                             | Shared types/validation between client and server.                        |
-| Monorepo         | pnpm workspaces: `apps/web`, `apps/server`, `packages/shared`                              | Single source of truth for schemas, state machine, scoring math.          |
-| Frontend         | React + Vite, React Router, Tailwind CSS                                                   | Simple SPA. Dashboard, taster portal, remote and results are in one app.  |
-| i18n             | i18next + react-i18next; `Intl.NumberFormat` / `Intl.DateTimeFormat` for numbers and dates | Icelandic (default) + English from day one.                               |
-| Client state     | TanStack Query for REST + a small store (Zustand) fed by the socket                        | The socket pushes snapshots. TanStack Query handles the initial load.     |
-| Backend          | Node.js + Fastify                                                                          | Lightweight, good TS support.                                             |
-| Realtime         | Socket.IO                                                                                  | Rooms, auto-reconnect, fallbacks for flaky phone networks.                |
-| DB               | SQLite via Drizzle ORM (Postgres-compatible schema)                                        | Single-node app, easy to host. Can move to Postgres if we ever scale out. |
-| Validation       | zod (in `packages/shared`)                                                                 | Same schemas for client forms and server endpoints.                       |
-| Password hashing | argon2id                                                                                   | Room passwords are secrets. Random tokens are stored as sha256 hashes.    |
-| Testing          | Vitest (unit/integration), Playwright (E2E, multi-context)                                 |                                                                           |
-| Deploy artifact  | Single Docker image (server serves the built SPA)                                          | Runs on Fly.io; see [§13](#13-hosting).                                   |
+| Concern          | Choice                                                                                                      | Why                                                                             |
+| ---------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Language         | TypeScript everywhere (strict)                                                                              | Shared types/validation between client and server.                              |
+| Monorepo         | pnpm workspaces: `apps/web`, `apps/server`, `packages/shared`                                               | Single source of truth for schemas, state machine, scoring math.                |
+| Frontend         | React + Vite, React Router, Tailwind CSS                                                                    | Simple SPA. Dashboard, taster portal, remote and results are in one app.        |
+| i18n             | i18next + react-i18next; `Intl.NumberFormat` / `Intl.DateTimeFormat` for numbers and dates                  | Icelandic (default) + English from day one.                                     |
+| Client state     | TanStack Query for REST; the live room is one `useRoomConnection` hook holding the latest snapshot per role | The socket pushes whole snapshots, so plain React state is enough (no Zustand). |
+| Backend          | Node.js + Fastify                                                                                           | Lightweight, good TS support.                                                   |
+| Realtime         | Socket.IO                                                                                                   | Rooms, auto-reconnect, fallbacks for flaky phone networks.                      |
+| DB               | SQLite via Drizzle ORM (Postgres-compatible schema)                                                         | Single-node app, easy to host. Can move to Postgres if we ever scale out.       |
+| Validation       | zod (in `packages/shared`)                                                                                  | Same schemas for client forms and server endpoints.                             |
+| Password hashing | argon2id                                                                                                    | Room passwords are secrets. Random tokens are stored as sha256 hashes.          |
+| Testing          | Vitest (unit/integration), Playwright (E2E, multi-context)                                                  |                                                                                 |
+| Deploy artifact  | Single Docker image (server serves the built SPA)                                                           | Runs on Fly.io; see [§13](#13-hosting).                                         |
 
 #### 7.1.1 Tooling notes (from milestone 1)
 
@@ -308,6 +308,7 @@ Manual entry is not a provider. It is always available in the UI and writes a `M
   - Generate with `pnpm db:generate --name <change>` after editing `apps/server/src/db/schema.ts`.
   - Commit the generated `apps/server/drizzle/` files.
   - They are applied automatically on server startup.
+- **Socket.IO in web tests:** `socket.io-client` is replaced globally by a `FakeSocket` (`apps/web/src/test/fakeSocket.ts`), so tests push snapshots and inspect sent commands. Server socket tests use a real listening server with real clients (`apps/server/src/test/sockets.ts`).
 - **SQLite runs in-process.** It is a file at `apps/server/data/` in development and a Fly volume in production. There is no separate database server or container.
 
 ### 7.2 Communication model

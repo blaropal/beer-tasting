@@ -1,7 +1,16 @@
 import type { TFunction } from 'i18next';
 import { ApiRequestError } from './api.ts';
 
-const TRANSLATED = ['RATE_LIMITED', 'BAD_CREATOR_PASSCODE', 'ROOM_NOT_FOUND'] as const;
+const TRANSLATED = [
+  'RATE_LIMITED',
+  'BAD_CREATOR_PASSCODE',
+  'ROOM_NOT_FOUND',
+  'BAD_PASSWORD',
+  'NAME_TAKEN',
+  'ROOM_FULL',
+  'ROOM_FINISHED',
+  'INVALID_STATE',
+] as const;
 type TranslatedCode = (typeof TRANSLATED)[number];
 
 function isTranslated(code: string | null): code is TranslatedCode {

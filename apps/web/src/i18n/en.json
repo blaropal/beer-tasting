@@ -127,17 +127,42 @@
     "copied": "Copied",
     "hostLinkHint": "Open this link on another device to run the tasting from there. Don't share it.",
     "noAccess": "This device does not have host access to this tasting.",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "scanToJoin": "Scan to join, or go to",
+    "tastingToo": "Hosting and tasting? Join from your phone too. This screen stays the dashboard.",
+    "joinedCount_one": "{{count}} joined",
+    "joinedCount_other": "{{count}} joined",
+    "offline": "offline",
+    "remove": "Remove",
+    "removeConfirm": "Remove {{name}}?",
+    "removeYes": "Yes, remove",
+    "cancel": "Cancel",
+    "editSetup": "Edit setup",
+    "reconnecting": "Reconnecting…",
+    "inProgress": "The tasting has started.",
+    "qrLabel": "QR code linking to the join page"
   },
   "join": {
-    "title": "Join tasting"
+    "title": "Join tasting",
+    "intro": "The code and password are on the big screen.",
+    "code": "Room code",
+    "password": "Password",
+    "name": "Your name",
+    "nameHint": "Shown on the big screen.",
+    "submit": "Join",
+    "joining": "Joining…"
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
     "network": "Can't reach the server.",
     "RATE_LIMITED": "Too many attempts. Wait a moment and try again.",
     "BAD_CREATOR_PASSCODE": "Wrong passcode.",
-    "ROOM_NOT_FOUND": "Tasting not found."
+    "ROOM_NOT_FOUND": "Tasting not found.",
+    "BAD_PASSWORD": "Wrong password.",
+    "NAME_TAKEN": "That name is already taken in this tasting. Pick another.",
+    "ROOM_FULL": "The tasting is full.",
+    "ROOM_FINISHED": "This tasting has finished.",
+    "INVALID_STATE": "That can't be done right now."
   },
   "validation": {
     "required": "Required.",
@@ -149,11 +174,27 @@
     "DUPLICATE_CATALOG_BEER": "This beer is already on the list."
   },
   "common": {
-    "comingSoon": "Coming soon.",
     "back": "Back"
   },
   "notFound": {
     "title": "Page not found",
     "home": "Go home"
+  },
+  "taster": {
+    "youreIn": "You're in",
+    "waiting": "Waiting for the host to start the tasting.",
+    "criteriaIntro": "You'll score each beer on:",
+    "removed": "The host removed you from this tasting.",
+    "lostAccess": "This device is no longer part of the tasting.",
+    "rejoin": "Join again",
+    "inProgress": "The tasting has started.",
+    "loading": "Connecting…"
+  },
+  "edit": {
+    "save": "Save changes",
+    "saving": "Saving…",
+    "newPassword": "New password",
+    "passwordHint": "Leave empty to keep the current password.",
+    "locked": "The tasting has started, so the setup can no longer be changed."
   }
 }

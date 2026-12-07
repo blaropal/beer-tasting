@@ -14,6 +14,9 @@ import { registerCreatorRoutes } from './http/creator.ts';
 import { registerHealthRoutes } from './http/health.ts';
 import { registerRoomRoutes } from './http/rooms.ts';
 import { FailureLimiter } from './rateLimit.ts';
+import { commandHandlers, type CommandHandlers } from './realtime/commands.ts';
+import { RoomHub } from './realtime/hub.ts';
+import { attachSockets } from './realtime/socket.ts';
 
 export type AppDeps = {
   config: Config;
@@ -21,6 +24,7 @@ export type AppDeps = {
   /** Test seams; production uses the defaults. */
   now?: () => number;
   createRoomDeps?: CreateRoomDeps;
+  handlers?: CommandHandlers;
 };
 
 function loggerOptions(config: Config): FastifyServerOptions['logger'] {
@@ -36,6 +40,7 @@ export async function buildApp({
   db,
   now,
   createRoomDeps,
+  handlers = commandHandlers,
 }: AppDeps): Promise<FastifyInstance> {
   const app = Fastify({ logger: loggerOptions(config), trustProxy: config.trustProxy });
 
@@ -51,16 +56,23 @@ export async function buildApp({
 
   // Wrong creator passcodes: 5 per minute per IP (DESIGN.md §9.1).
   const passcodeLimiter = new FailureLimiter({ max: 5, windowMs: 60_000, ...(now && { now }) });
+  // Wrong room passwords: 10 per minute per IP and room (DESIGN.md §9.3).
+  const passwordLimiter = new FailureLimiter({ max: 10, windowMs: 60_000, ...(now && { now }) });
   const { creatorPasscode } = config;
+  const hub = new RoomHub(db);
 
   registerHealthRoutes(app, db);
   registerCreatorRoutes(app, { creatorPasscode, passcodeLimiter });
   registerRoomRoutes(app, {
     db,
+    hub,
     creatorPasscode,
     passcodeLimiter,
+    passwordLimiter,
     ...(createRoomDeps && { createRoomDeps }),
+    ...(now && { now }),
   });
+  attachSockets(app, { db, hub, handlers, ...(now && { now }) });
 
   const webDist = config.webDistPath;
   const serveSpa = webDist !== undefined && fs.existsSync(path.join(webDist, 'index.html'));
