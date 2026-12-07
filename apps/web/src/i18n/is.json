@@ -1,0 +1,42 @@
+{
+  "app": {
+    "name": "Bjórsmökkun"
+  },
+  "language": {
+    "label": "Tungumál",
+    "is": "IS",
+    "en": "EN"
+  },
+  "home": {
+    "title": "Bjórsmökkun",
+    "intro": "Smakkið saman, gefið einkunnir í símanum og sjáið niðurstöðurnar á stóra skjánum.",
+    "create": "Stofna smökkun",
+    "join": "Taka þátt",
+    "myTastings": "Mínar smakkanir",
+    "noTastings": "Smakkanir sem þú stofnar eða tekur þátt í birtast hér.",
+    "status": {
+      "LOBBY": "ekki hafin",
+      "IN_PROGRESS": "í gangi",
+      "FINISHED": "lokið"
+    },
+    "role": {
+      "host": "stjórnandi",
+      "remote": "fjarstýring",
+      "taster": "smakkari"
+    }
+  },
+  "create": {
+    "title": "Stofna smökkun"
+  },
+  "join": {
+    "title": "Taka þátt"
+  },
+  "common": {
+    "comingSoon": "Kemur bráðlega.",
+    "back": "Til baka"
+  },
+  "notFound": {
+    "title": "Síða fannst ekki",
+    "home": "Á forsíðu"
+  }
+}

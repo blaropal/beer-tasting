@@ -1,0 +1,42 @@
+{
+  "app": {
+    "name": "Beer Tasting"
+  },
+  "language": {
+    "label": "Language",
+    "is": "IS",
+    "en": "EN"
+  },
+  "home": {
+    "title": "Beer Tasting",
+    "intro": "Taste together, score on your phone and see the results on the big screen.",
+    "create": "Create tasting",
+    "join": "Join tasting",
+    "myTastings": "My tastings",
+    "noTastings": "Tastings you create or join will appear here.",
+    "status": {
+      "LOBBY": "not started",
+      "IN_PROGRESS": "in progress",
+      "FINISHED": "finished"
+    },
+    "role": {
+      "host": "host",
+      "remote": "remote",
+      "taster": "taster"
+    }
+  },
+  "create": {
+    "title": "Create tasting"
+  },
+  "join": {
+    "title": "Join tasting"
+  },
+  "common": {
+    "comingSoon": "Coming soon.",
+    "back": "Back"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "home": "Go home"
+  }
+}
