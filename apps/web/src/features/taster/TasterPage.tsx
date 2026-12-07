@@ -60,7 +60,7 @@ export function TasterPage() {
     <div className="mx-auto flex min-h-dvh max-w-lg flex-col px-5 pt-3 pb-8">
       <header className="flex min-h-11 items-center justify-between gap-4 font-mono text-sm text-muted">
         <span className="truncate">
-          {snapshot?.progress
+          {snapshot?.room.status === 'IN_PROGRESS' && snapshot.progress
             ? t('taster.beerOf', {
                 position: String(snapshot.progress.position).padStart(2, '0'),
                 total: String(snapshot.progress.total).padStart(2, '0'),
@@ -82,6 +82,13 @@ export function TasterPage() {
           <HostControls snapshot={connection.host} command={connection.command} />
         </div>
       )}
+      <p className="sr-only" aria-live="polite">
+        {snapshot?.round
+          ? snapshot.round.status === 'REVEALED'
+            ? t('taster.announceRevealed', { name: snapshot.round.beer.name })
+            : t('taster.announceBeer', { name: snapshot.round.beer.name })
+          : ''}
+      </p>
       <main className="flex flex-1 flex-col">
         {relinkedAway !== null ? (
           <Message text={t('taster.relinkedAway', { name: relinkedAway })} />

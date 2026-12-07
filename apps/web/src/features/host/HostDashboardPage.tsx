@@ -69,7 +69,7 @@ export function HostDashboardPage() {
         {snapshot?.room.status === 'LOBBY' && (
           <span className="font-mono text-sm text-muted">{t('host.waiting')}</span>
         )}
-        {snapshot?.tasting?.progress && (
+        {snapshot?.room.status === 'IN_PROGRESS' && snapshot.tasting?.progress && (
           <span className="font-mono text-sm text-muted">
             {t('host.beerOf', {
               position: String(snapshot.tasting.progress.position).padStart(2, '0'),

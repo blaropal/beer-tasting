@@ -269,7 +269,9 @@
     "favourite": "Your favourite was {{name}}.",
     "favouriteWon": "Your favourite, {{name}}, also won the group vote.",
     "tapForNote": "Tap a beer to see your scores and note.",
-    "relinkedAway": "This device is no longer linked to {{name}}."
+    "relinkedAway": "This device is no longer linked to {{name}}.",
+    "announceBeer": "Now tasting: {{name}}",
+    "announceRevealed": "Results for {{name}} are in"
   },
   "edit": {
     "save": "Save changes",

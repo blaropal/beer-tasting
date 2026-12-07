@@ -17,6 +17,7 @@ describe('loadConfig', () => {
       webDistPath: undefined,
       trustProxy: false,
       catalogSync: true,
+      backupDir: undefined,
       creatorPasscode: undefined,
     });
   });

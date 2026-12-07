@@ -269,7 +269,9 @@
     "favourite": "Uppáhaldið þitt var {{name}}.",
     "favouriteWon": "Uppáhaldið þitt, {{name}}, vann líka hjá hópnum.",
     "tapForNote": "Ýttu á bjór til að sjá einkunnirnar þínar og athugasemd.",
-    "relinkedAway": "Þetta tæki er ekki lengur tengt {{name}}."
+    "relinkedAway": "Þetta tæki er ekki lengur tengt {{name}}.",
+    "announceBeer": "Næsti bjór: {{name}}",
+    "announceRevealed": "Niðurstöður fyrir {{name}} eru komnar"
   },
   "edit": {
     "save": "Vista breytingar",

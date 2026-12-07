@@ -17,6 +17,8 @@ const envSchema = z.object({
     .transform((v) => v === 'true' || v === '1'),
   /** Download the Vínbúðin catalog daily (DESIGN.md §6.3). Off: manual entry only. */
   CATALOG_SYNC: z.enum(['on', 'off']).optional(),
+  /** Where nightly database copies go (DESIGN.md §13.2). Unset = no backups. */
+  BACKUP_DIR: z.string().min(1).optional(),
   /** Gate for room creation (DESIGN.md §9.1). Unset = open. */
   CREATOR_PASSCODE: z.string().min(1).optional(),
 });
@@ -31,6 +33,7 @@ export type Config = {
   webDistPath: string | undefined;
   trustProxy: boolean;
   catalogSync: boolean;
+  backupDir: string | undefined;
   creatorPasscode: string | undefined;
 };
 
@@ -56,6 +59,7 @@ export function loadConfig(
     trustProxy: e.TRUST_PROXY,
     // Tests never reach out to Vínbúðin unless explicitly asked to.
     catalogSync: (e.CATALOG_SYNC ?? (e.NODE_ENV === 'test' ? 'off' : 'on')) === 'on',
+    backupDir: e.BACKUP_DIR === undefined ? undefined : resolve(e.BACKUP_DIR),
     creatorPasscode: e.CREATOR_PASSCODE,
   };
 }

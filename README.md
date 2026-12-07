@@ -54,3 +54,38 @@ Configuration comes from environment variables (see `apps/server/src/config.ts`)
 | `CATALOG_SYNC`     | `on`                     | `off` to skip the Vínbúðin download |
 | `CREATOR_PASSCODE` | unset                    | When set, required to create rooms  |
 | `LOG_LEVEL`        | `info`                   |                                     |
+
+## End-to-end tests
+
+```sh
+pnpm exec playwright install chromium   # once
+pnpm e2e                                # builds the web app, starts the server on :4173, runs e2e/
+E2E_SCREENSHOTS=some/folder pnpm e2e    # also saves a screenshot of every screen
+```
+
+## Docker
+
+```sh
+docker build -t beer-tasting .
+docker run -p 8080:8080 -v beer-data:/data -e CREATOR_PASSCODE=secret beer-tasting
+```
+
+The image serves the web app and the API on port 8080. It stores the database in `/data/beer-tasting.db` and nightly copies in `/data/backups` (the last 7).
+
+## Deploying to Fly.io
+
+One-time setup (requires the [Fly CLI](https://fly.io/docs/flyctl/install/) and a Fly account):
+
+```sh
+fly launch --no-deploy --copy-config     # pick an app name; keeps fly.toml (region arn, 1 machine)
+fly volumes create data --size 1 --region arn
+fly secrets set CREATOR_PASSCODE=...      # omit to let anyone create tastings
+fly deploy
+fly scale count 1                         # exactly one machine: sockets + SQLite live in one process
+```
+
+Afterwards:
+
+- **Automatic deploys:** add a `FLY_API_TOKEN` repository secret (`fly tokens create deploy`). `.github/workflows/deploy.yml` then deploys every green push to `main`.
+- **Avoid deploying during a tasting.** A deploy restarts the server. Phones reconnect by themselves, but everyone sees "Reconnecting…" for a moment.
+- **Backups:** check that Fly's daily volume snapshots are on (`fly volumes list`, then `fly volumes snapshots list <id>`). The in-app backups in `/data/backups` live on the same volume, so they don't protect against losing the volume itself.

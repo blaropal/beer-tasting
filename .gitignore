@@ -15,3 +15,8 @@ data/
 
 .DS_Store
 Thumbs.db
+
+# Playwright
+e2e/.data/
+playwright-report/
+test-results/

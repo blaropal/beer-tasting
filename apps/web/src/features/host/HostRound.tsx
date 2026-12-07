@@ -99,12 +99,14 @@ function RoundOpen({
   return (
     <main className="flex flex-1 flex-col gap-10 pt-8 lg:flex-row lg:gap-0">
       <section className="flex min-w-0 gap-10 lg:flex-1 lg:pr-14">
-        <BeerImage
-          key={beer.imageUrl}
-          url={beer.imageUrl}
-          alt={beer.name}
-          className="hidden w-40 self-stretch md:flex lg:w-48"
-        />
+        {beer.imageUrl && (
+          <BeerImage
+            key={beer.imageUrl}
+            url={beer.imageUrl}
+            alt={beer.name}
+            className="hidden w-40 self-stretch md:flex lg:w-48"
+          />
+        )}
         <div className="flex min-w-0 flex-1 flex-col">
           <span className="font-mono text-sm text-muted">No. {pad2(position)}</span>
           <h1 className="mt-2 font-display text-7xl leading-[0.88] font-extrabold uppercase lg:text-[8.25rem]">

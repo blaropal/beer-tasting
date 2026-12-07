@@ -81,12 +81,15 @@ describe('pairing a host remote', () => {
     expect(socket.sent).toHaveLength(2);
   });
 
-  it('closes with Escape', async () => {
+  it('takes focus, closes with Escape and gives focus back', async () => {
     await show(hostSnapshot());
-    await userEvent.click(await screen.findByRole('button', { name: 'Pair host remote' }));
+    const opener = await screen.findByRole('button', { name: 'Pair host remote' });
+    await userEvent.click(opener);
     await screen.findByRole('dialog');
+    expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus();
     await userEvent.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(opener).toHaveFocus();
   });
 });
 

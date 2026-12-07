@@ -57,6 +57,14 @@ export function PairingDialog({ command, target, remotes, onClose }: Props) {
     if (target.purpose === 'HOST_REMOTE' && remotes.length > remotesAtOpen.current) onClose();
   }, [remotes.length, target.purpose, onClose]);
 
+  // Move focus into the dialog, and give it back to whatever opened it on close.
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    closeRef.current?.focus();
+    return () => opener?.focus();
+  }, []);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
@@ -81,7 +89,12 @@ export function PairingDialog({ command, target, remotes, onClose }: Props) {
               ? t('pairing.remoteTitle')
               : t('pairing.relinkTitle', { name: target.name })}
           </h2>
-          <button type="button" onClick={onClose} className="min-h-11 text-muted hover:text-text">
+          <button
+            ref={closeRef}
+            type="button"
+            onClick={onClose}
+            className="min-h-11 text-muted hover:text-text"
+          >
             {t('pairing.close')}
           </button>
         </div>

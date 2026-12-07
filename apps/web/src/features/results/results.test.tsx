@@ -152,7 +152,7 @@ describe('results page', () => {
     });
     renderRoute('/room/k7qf2m/results');
 
-    await userEvent.type(screen.getByLabelText('Password'), 'nope');
+    await userEvent.type(await screen.findByLabelText('Password'), 'nope');
     await userEvent.click(screen.getByRole('button', { name: /Show results/ }));
     expect(await screen.findByText('Wrong password.')).toBeInTheDocument();
 

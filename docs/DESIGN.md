@@ -686,7 +686,7 @@ The concept is a **tap-list board / printed score sheet**: dark, flat, typograph
   - **Snapshot privacy:** a taster snapshot never contains other tasters' scores or notes; host/results snapshots never contain notes or open-round values.
 - **Catalog:** the Vínbúðin client is tested against a recorded fixture (including malformed/extra fields). Search normalisation is tested with Icelandic names. CI never hits vinbudin.is.
 - **i18n:** a test asserting `is.json` and `en.json` have identical key sets.
-- **E2E (Playwright):** one dashboard context + two mobile-emulated taster contexts (one also paired as a host remote) running a full 2-beer tasting. Also a reconnect test (reload a taster mid-round) and a re-link test.
+- **E2E (Playwright, `e2e/`):** one desktop host + two phone-sized tasters run a full 2-beer tasting against the built SPA and the real server: create, join, score with a note, reveal, a phone reloading mid-round and keeping its draft, final podium and ranking, and the results page. `E2E_SCREENSHOTS=<dir>` saves every screen for visual review. Pairing and re-link are covered by component tests plus real-socket server tests.
 
 ---
 
@@ -712,24 +712,28 @@ Alternatives considered: Railway, Render, a self-managed VPS (Hetzner + Caddy), 
 
 ### 13.2 Setup
 
-- **Exactly one machine.** Socket.IO state and SQLite both live in that one process. Never scale horizontally without first adding a shared store and sticky sessions (out of scope).
-- **Never auto-stop.** In `fly.toml`, set `auto_stop_machines = "off"` and `min_machines_running = 1`.
-- **Region:** the nearest available EU region to Iceland (e.g. `arn` Stockholm or `ams` Amsterdam). Check `fly platform regions` at setup time.
-- **Size:** smallest shared-CPU machine (`shared-cpu-1x`, 256–512 MB RAM). Increase only if measurements show a need.
-- **Volume:** 1 GB volume mounted at `/data`. `DATABASE_PATH=/data/beer-tasting.db`. Run SQLite in WAL mode.
-- **Migrations:** run automatically on server startup, before the server starts accepting connections.
-- **Health check:** HTTP check on `GET /api/health`.
-- **Secrets:** `CREATOR_PASSCODE` (via `fly secrets set`; unset = open creation). Future Untappd keys go here too. Non-secret config goes in `[env]` in `fly.toml`.
-- **Backups:** finished rooms are kept indefinitely, so backups matter.
-  - Fly's automatic daily volume snapshots (verify they are enabled and what the retention is).
-  - A nightly in-app `VACUUM INTO /data/backups/…` keeping the last 7 copies.
-  - Consider an off-machine copy (e.g. Litestream to object storage) if the data becomes valuable. Not required for v1.
-- **Deploys:**
-  - `fly deploy` from a GitHub Actions workflow on push to `main`, after tests pass, using a `FLY_API_TOKEN` repo secret.
-  - A deploy restarts the machine and drops sockets briefly. Clients reconnect and resync from the snapshot, but **avoid deploying during a tasting**.
-- **Domain:** the default `<app>.fly.dev` hostname for now. A custom domain can be added later with `fly certs add`.
+Files: `Dockerfile`, `.dockerignore`, `fly.toml`, `.github/workflows/{ci,deploy}.yml`. Step-by-step deploy instructions are in the README.
 
----
+- **Image:** a multi-stage build, ~415 MB.
+  - It builds the SPA, installs only the server's production dependencies, and runs `node src/index.ts` (no build step for the server).
+  - It runs as root, because Fly volumes are mounted root-owned.
+- **Exactly one machine.** Socket.IO state and SQLite live in one process. `auto_stop_machines = "off"`, `min_machines_running = 1`.
+- **Region:** `arn` (Stockholm). Check with `fly platform regions`. Size `shared-cpu-1x`, 512 MB RAM.
+- **Port:** 8080, with `force_https`. HTTPS is needed for the Wake Lock API and to protect passwords and tokens.
+- **Environment (set in the image and `fly.toml`):** `TRUST_PROXY=true`, `DATABASE_PATH=/data/beer-tasting.db`, `BACKUP_DIR=/data/backups`. Migrations run at startup.
+- **Secrets:** `CREATOR_PASSCODE` (unset means open creation).
+- **Volume:** `data`, 1 GB, mounted at `/data`.
+- **Health check:** `GET /api/health` every 30 s.
+- **Backups:**
+  - Fly's daily volume snapshots (verify they are enabled and the retention).
+  - In-app: `jobs/backup.ts` checks hourly and writes one `VACUUM INTO` copy per UTC day to `/data/backups`, keeping 7.
+  - Both live on the same volume. For an off-machine copy, consider Litestream later.
+- **CI and deploys:**
+  - The `CI` workflow runs `pnpm check` and the build, the Playwright suite, and a Docker build.
+  - The `Deploy` workflow runs `flyctl deploy --remote-only` after CI succeeds on `main`, using the `FLY_API_TOKEN` secret, and can also be started by hand.
+  - **Avoid deploying during a tasting:** clients reconnect and resync, but there is a brief interruption.
+- **Domain:** `<app>.fly.dev` for now; `fly certs add` for a custom domain later.
+- **Before the first real tasting:** confirm the Vínbúðin catalog sync works from the Fly region (`/api/health` shows `catalogSyncedAt`).
 
 ## 14. Future features
 
