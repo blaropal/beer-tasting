@@ -116,11 +116,11 @@ function SheetTable({
           <th scope="col" className="pb-2 text-left font-normal">
             {t('taster.criterion')}
           </th>
-          <th scope="col" className="w-16 pb-2 text-right font-normal">
+          <th scope="col" className="w-px pb-2 pl-6 text-right font-normal whitespace-nowrap">
             {t('taster.you')}
           </th>
           {group && (
-            <th scope="col" className="w-16 pb-2 text-right font-normal">
+            <th scope="col" className="w-px pb-2 pl-6 text-right font-normal whitespace-nowrap">
               {t('taster.group')}
             </th>
           )}
@@ -134,11 +134,11 @@ function SheetTable({
               <th scope="row" className="text-left font-normal">
                 {c.name}
               </th>
-              <td className="text-right font-mono font-semibold text-accent">
+              <td className="pl-6 text-right font-mono font-semibold text-accent">
                 {mine[c.id] === undefined ? '–' : formatNumber(mine[c.id]!, locale)}
               </td>
               {group && (
-                <td className="text-right font-mono text-text-2">
+                <td className="pl-6 text-right font-mono text-text-2">
                   {g === null || g === undefined ? '–' : formatNumber(g, locale)}
                 </td>
               )}
@@ -195,7 +195,7 @@ function RoundResultView({ round, criteria }: { round: Round; criteria: Criterio
       <div className="flex border-y border-rule">
         <div className="flex flex-1 flex-col gap-0.5 py-3.5">
           <span className="font-mono text-sm text-muted">{t('taster.you')}</span>
-          <span className="font-display text-7xl leading-[0.9] font-extrabold text-accent">
+          <span className="mt-auto font-display text-7xl leading-[0.9] font-extrabold text-accent">
             {sheet ? formatScore(sheet.total, locale) : '–'}
           </span>
         </div>
@@ -203,7 +203,7 @@ function RoundResultView({ round, criteria }: { round: Round; criteria: Criterio
           <span className="font-mono text-sm text-muted">
             {t('taster.groupCount', { count: result.sheetCount })}
           </span>
-          <span className="font-display text-7xl leading-[0.9] font-extrabold">
+          <span className="mt-auto font-display text-7xl leading-[0.9] font-extrabold">
             {result.score === null ? '–' : formatScore(result.score, locale)}
           </span>
         </div>
