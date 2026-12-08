@@ -48,7 +48,7 @@ describe('catalog search in the create wizard', () => {
     expect(
       await screen.findByText('Ölvisholt ehf. — Imperial Stout — 9.4% — 330 ml'),
     ).toBeInTheDocument();
-    expect(screen.getByText('Data from Vínbúðin')).toBeInTheDocument();
+    expect(screen.queryByText('Data from Vínbúðin')).not.toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: `Add ${lava.name}` }));
     expect(screen.getByText('1 beer')).toBeInTheDocument();
