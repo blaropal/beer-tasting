@@ -98,6 +98,8 @@ export const AWARD_RULES = {
   /** GROUP_FAVOURITE_STYLE needs this many different styles to compare. */
   minStylesForFavourite: 3,
   generous: 0.25,
+  /** IN_TUNE only when someone is really close to the group on average. */
+  inTune: 1,
   styleFan: 0.5,
   maxStyleFans: 2,
   fenceSitter: 0.6,
@@ -300,7 +302,7 @@ export function computeAwards(input: AwardsInput): Award[] {
     const inTune = best(meanAbsD, true);
     if (contrarian && inTune && contrarian.score - inTune.score > EPS) {
       add('CONTRARIAN', contrarian.items, contrarian.score);
-      add('IN_TUNE', inTune.items, inTune.score);
+      if (inTune.score < AWARD_RULES.inTune) add('IN_TUNE', inTune.items, inTune.score);
     }
   }
 

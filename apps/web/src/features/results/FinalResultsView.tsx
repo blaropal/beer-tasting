@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { CriterionView, FinalResults } from '@beer/shared';
 import { ScoreSheetTable } from '../../components/ScoreSheetTable.tsx';
+import { useLocale } from '../../hooks/useLocale.ts';
+import { formatScore } from '../../lib/format.ts';
 import { Awards } from './Awards.tsx';
 import { Podium } from './Podium.tsx';
 import { revealTimes } from './reveal.ts';
@@ -26,6 +28,7 @@ export function FinalResultsView({
   actions,
 }: Props) {
   const { t } = useTranslation();
+  const locale = useLocale();
   const nameOf = (id: string) => participants.find((p) => p.id === id)?.displayName ?? '—';
   // The ranking would give the winner away, so it waits for the podium.
   const { rankingMs, awardsMs } = revealTimes(results.ranking);
@@ -72,9 +75,19 @@ export function FinalResultsView({
           {results.ranking.map((entry) => {
             const sheets = results.sheets.find((s) => s.beerId === entry.beerId)?.sheets ?? [];
             return (
-              <details key={entry.beerId} className="border-t border-rule">
-                <summary className="flex min-h-12 cursor-pointer items-center gap-3 font-medium">
-                  {entry.name}
+              <details key={entry.beerId} className="group border-t border-rule">
+                <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 font-medium hover:text-accent [&::-webkit-details-marker]:hidden">
+                  <span
+                    aria-hidden="true"
+                    className="w-5 font-mono text-xl leading-none text-accent"
+                  >
+                    <span className="group-open:hidden">+</span>
+                    <span className="hidden group-open:inline">−</span>
+                  </span>
+                  <span className="flex-1">{entry.name}</span>
+                  <span className="font-mono text-text-2">
+                    {entry.score === null ? '–' : formatScore(entry.score, locale)}
+                  </span>
                 </summary>
                 <div className="overflow-x-auto pb-5">
                   <ScoreSheetTable

@@ -125,6 +125,18 @@ describe('computeAwards', () => {
     expect(computeAwards(tied).map((a) => a.kind)).not.toContain('GROUP_FAVOURITE_STYLE');
   });
 
+  it('only calls someone in tune when they are within a point of the group', () => {
+    // Everyone is far apart: the closest taster is still 2.3 away on average.
+    const scattered = tasting([
+      [10, 1, 7, 3],
+      [10, 1, 7, 3],
+      [10, 1, 7, 3],
+    ]);
+    const kinds = computeAwards(scattered).map((a) => a.kind);
+    expect(kinds).toContain('CONTRARIAN');
+    expect(kinds).not.toContain('IN_TUNE');
+  });
+
   it('gives nothing when there is too little to compare', () => {
     expect(computeAwards(tasting([[8, 6]]))).toEqual([]);
     // One taster: nobody to compare with.
