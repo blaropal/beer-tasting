@@ -53,15 +53,6 @@ describe('scoring', () => {
     ]);
   });
 
-  it('keeps the private note in rooms from before shared comments', async () => {
-    const open = tasterRoundOpen();
-    await show({ ...open, room: { ...open.room, sharedComments: false } });
-    expect(await screen.findByLabelText(/^Note — only you see this/)).toHaveAttribute(
-      'maxLength',
-      '500',
-    );
-  });
-
   it('counts a tap on the untouched thumb as a score', async () => {
     await show(tasterRoundOpen());
     fireEvent.click(await screen.findByRole('slider', { name: 'Útlit' }));

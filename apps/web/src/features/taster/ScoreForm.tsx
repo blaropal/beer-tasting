@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import {
   isValidScore,
   COMMENT_MAX,
-  NOTE_MAX,
   SCORE_MAX,
   SCORE_MIN,
   SCORE_STEP,
@@ -23,8 +22,6 @@ type Props = {
   round: TasterRound;
   criteria: CriterionView[];
   submitting: boolean;
-  /** The note is a shared one-line comment (DESIGN.md §11.4), else a private note. */
-  sharedComments: boolean;
   onSubmit: (scores: Record<string, number>, note: string | null) => void;
 };
 
@@ -32,7 +29,7 @@ type Props = {
  * One slider per criterion, no default value: untouched means unscored
  * (DESIGN.md §11.4). Unsent input survives a refresh.
  */
-export function ScoreForm({ code, round, criteria, submitting, sharedComments, onSubmit }: Props) {
+export function ScoreForm({ code, round, criteria, submitting, onSubmit }: Props) {
   const { t } = useTranslation();
   const locale = useLocale();
   const [draft, setDraft] = useState(() => {
@@ -78,11 +75,7 @@ export function ScoreForm({ code, round, criteria, submitting, sharedComments, o
       ))}
 
       <div className="mt-5 flex flex-col gap-2">
-        {sharedComments ? (
-          <CommentField value={draft.note} onChange={(note) => setDraft((d) => ({ ...d, note }))} />
-        ) : (
-          <NoteField value={draft.note} onChange={(note) => setDraft((d) => ({ ...d, note }))} />
-        )}
+        <CommentField value={draft.note} onChange={(note) => setDraft((d) => ({ ...d, note }))} />
       </div>
 
       <div className="mt-4 flex items-baseline justify-between font-mono text-sm text-muted">
@@ -154,27 +147,6 @@ function ScoreSlider({
         className={`h-8 w-full accent-accent ${unscored ? 'opacity-30' : ''}`}
       />
     </div>
-  );
-}
-
-function NoteField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
-  const { t } = useTranslation();
-  const id = useId();
-  return (
-    <>
-      <label htmlFor={id} className="font-medium">
-        {t('taster.note')} <span className="font-normal text-muted">— {t('taster.noteHint')}</span>
-      </label>
-      <textarea
-        id={id}
-        value={value}
-        maxLength={NOTE_MAX}
-        rows={3}
-        placeholder={t('taster.notePlaceholder')}
-        onChange={(e) => onChange(e.target.value)}
-        className="resize-none rounded-sm border border-border bg-transparent px-3 py-2.5 text-base text-text placeholder:text-faint focus:border-accent focus-visible:outline-none"
-      />
-    </>
   );
 }
 

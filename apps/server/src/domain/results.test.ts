@@ -1,4 +1,3 @@
-import { eq } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   resultsSnapshotSchema,
@@ -6,7 +5,7 @@ import {
   type CommandPayload,
   type CreateRoomInput,
 } from '@beer/shared';
-import { rooms, type ParticipantRow, type RoomRow } from '../db/schema.ts';
+import type { ParticipantRow, RoomRow } from '../db/schema.ts';
 import { commandHandlers } from '../realtime/commands.ts';
 import { RoomHub } from '../realtime/hub.ts';
 import { createTestApp, type TestApp } from '../test/helpers.ts';
@@ -132,28 +131,6 @@ describe('final results', () => {
       'Jón on 0',
       'Sigga on 0',
     ]);
-  });
-
-  it('limits shared comments to one line', async () => {
-    await run('host:start', {});
-    await expect(score(jon, 0, 8, 'x'.repeat(81))).rejects.toThrow('VALIDATION');
-    await score(jon, 0, 8, 'x'.repeat(80));
-  });
-
-  it('keeps notes private in rooms from before shared comments', async () => {
-    t.db.update(rooms).set({ sharedComments: false }).where(eq(rooms.code, code)).run();
-    await playToTheEnd();
-    const host = loadHostSnapshot(t.db, room());
-    expect(host.room.sharedComments).toBe(false);
-    expect(JSON.stringify(host)).not.toContain(' on ');
-    const res = await t.app.inject({
-      method: 'POST',
-      url: `/api/rooms/${code}/results`,
-      payload: { password: 'skal26' },
-    });
-    expect(res.body).not.toContain(' on ');
-    // The taster still sees their own note.
-    expect(loadTasterSnapshot(t.db, room(), jon).final?.mine[0]?.note).toBe('Jón on 0');
   });
 
   it('gives a taster the group ranking and only their own sheets and notes', async () => {

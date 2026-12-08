@@ -225,14 +225,7 @@ export function exportSheets(db: Reader, room: RoomRow, locale: Locale): SheetDa
 
   const scoresSheet: SheetData = {
     name: l.scores,
-    // Shared comments only; private notes (older rooms) are never exported.
-    header: [
-      l.beer,
-      l.taster,
-      ...criterionCols,
-      l.total,
-      ...(room.sharedComments ? [l.comment] : []),
-    ],
+    header: [l.beer, l.taster, ...criterionCols, l.total, l.comment],
     decimals: [2 + criteria.length],
     rows: tasted.flatMap((beer) =>
       sheetsOf(beer.id).map((s) => [
@@ -240,7 +233,7 @@ export function exportSheets(db: Reader, room: RoomRow, locale: Locale): SheetDa
         nameOf.get(s.participantId) ?? '',
         ...criteria.map((c) => s.scores[c.id] ?? null),
         s.total,
-        ...(room.sharedComments ? [s.comment] : []),
+        s.comment,
       ]),
     ),
   };

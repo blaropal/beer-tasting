@@ -39,8 +39,6 @@ export const rooms = sqliteTable('rooms', {
   finishedAt: text('finished_at'),
   /** Last host command or sheet submit; drives the 30-day IN_PROGRESS clean-up (DESIGN.md §9.5). */
   lastActivityAt: text('last_activity_at'),
-  /** Sheet notes are shared comments, shown after the reveal (DESIGN.md §11.4). */
-  sharedComments: integer('shared_comments', { mode: 'boolean' }).notNull().default(false),
 });
 
 export const criteria = sqliteTable(

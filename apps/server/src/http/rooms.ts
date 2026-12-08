@@ -188,7 +188,6 @@ export function registerRoomRoutes(app: FastifyInstance, deps: RoomRoutesDeps): 
         status: room.status,
         orderMode: room.orderMode,
         createdAt: room.createdAt,
-        sharedComments: room.sharedComments,
       },
       criteria: loadCriteria(db, room.id).map(({ id, name, weight, position }) => ({
         id,

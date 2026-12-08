@@ -168,7 +168,7 @@ describe('scoreSheetInputSchema', () => {
       false,
     );
     expect(
-      scoreSheetInputSchema.safeParse({ roundIndex: 0, scores: {}, note: 'x'.repeat(501) }).success,
+      scoreSheetInputSchema.safeParse({ roundIndex: 0, scores: {}, note: 'x'.repeat(81) }).success,
     ).toBe(false);
   });
 });

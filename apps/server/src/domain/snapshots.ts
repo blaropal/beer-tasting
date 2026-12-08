@@ -22,7 +22,7 @@ import type { BeerRow, CriterionRow, ParticipantRow, RoomRow, RoundRow } from '.
 import { loadMachineState } from './machine.ts';
 import { listRemotes } from './pairing.ts';
 import { listParticipants } from './participants.ts';
-import { computeResults, sharedComment } from './results.ts';
+import { computeResults } from './results.ts';
 import {
   loadCriteria,
   loadLineup,
@@ -67,7 +67,6 @@ function roomInfo(room: RoomRow): RoomInfo {
     status: room.status,
     orderMode: room.orderMode,
     createdAt: room.createdAt,
-    sharedComments: room.sharedComments,
   };
 }
 
@@ -80,12 +79,7 @@ const criterionView = ({ id, name, weight, position }: CriterionRow) => ({
 
 const num = (f: Fraction | null) => (f === null ? null : toNumber(f));
 
-function roundResult(
-  room: RoomRow,
-  round: RoundRow,
-  sheets: LoadedSheet[],
-  criteria: CriterionRow[],
-) {
+function roundResult(round: RoundRow, sheets: LoadedSheet[], criteria: CriterionRow[]) {
   const result = beerResult(round.beerId, sheets, criteria);
   return {
     score: num(result.score),
@@ -97,7 +91,7 @@ function roundResult(
       participantId: s.participantId,
       scores: s.scores,
       total: toNumber(result.totals[i]!.total),
-      comment: sharedComment(room, s.note),
+      comment: s.note,
     })),
   };
 }
@@ -131,7 +125,7 @@ function loadFacts(db: Reader, room: RoomRow): RoomFacts {
   return { machine, criteria, lineup, current, currentSheets };
 }
 
-function hostTasting(room: RoomRow, facts: RoomFacts): HostTasting | null {
+function hostTasting(facts: RoomFacts): HostTasting | null {
   const { machine, current, currentSheets, criteria } = facts;
   if (machine.status === 'LOBBY') return null;
   return {
@@ -142,8 +136,7 @@ function hostTasting(room: RoomRow, facts: RoomFacts): HostTasting | null {
       submittedBy: currentSheets.map((s) => s.participantId),
       reopened: current.status === 'OPEN' && current.reopenedCount > 0,
       // Values are only revealed with the round (DESIGN.md §7.2).
-      result:
-        current.status === 'REVEALED' ? roundResult(room, current, currentSheets, criteria) : null,
+      result: current.status === 'REVEALED' ? roundResult(current, currentSheets, criteria) : null,
     },
     progress: progressOf(machine),
     nextUpBeerId: nextUpBeer(machine)?.id ?? null,
@@ -178,7 +171,7 @@ export function loadHostSnapshot(
       removed: p.removedAt !== null,
       joinedAt: p.joinedAt,
     })),
-    tasting: hostTasting(room, facts),
+    tasting: hostTasting(facts),
     results: room.status === 'FINISHED' ? publicResults(db, room) : null,
     remotes: listRemotes(db, room.id).map((r) => ({
       id: r.id,
@@ -225,12 +218,7 @@ export function loadTasterSnapshot(db: Reader, room: RoomRow, me: ParticipantRow
   let result: RoundResult | null = null;
   if (current?.status === 'REVEALED') {
     // Group aggregates only: never other tasters' sheets.
-    const { score, criterionAverages, sheetCount } = roundResult(
-      room,
-      current,
-      currentSheets,
-      criteria,
-    );
+    const { score, criterionAverages, sheetCount } = roundResult(current, currentSheets, criteria);
     result = { score, criterionAverages, sheetCount };
   }
 

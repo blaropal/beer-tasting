@@ -30,7 +30,6 @@ export const PASSWORD_MAX = 100;
 export const MIN_BEERS = 1;
 export const MAX_BEERS = 30;
 export const DISPLAY_NAME_MAX = 24;
-export const NOTE_MAX = 500;
 /** Shared comments are one-liners for the big screen (DESIGN.md §11.4). */
 export const COMMENT_MAX = 80;
 export const MAX_PARTICIPANTS = 50;
@@ -180,7 +179,7 @@ export const scoreValueSchema = z.number().refine(isValidScore, {
   message: VALIDATION_CODES.invalidScore,
 });
 
-export const tastingNoteSchema = optionalText(NOTE_MAX);
+export const tastingNoteSchema = optionalText(COMMENT_MAX);
 
 export const scoreSheetInputSchema = z.object({
   roundIndex: z.number().int().min(0),

@@ -1,8 +1,6 @@
-import { eq } from 'drizzle-orm';
 import ExcelJS from 'exceljs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { CreateRoomInput } from '@beer/shared';
-import { rooms } from '../db/schema.ts';
 import { createTestApp, type TestApp } from '../test/helpers.ts';
 import { createRoom } from '../test/sockets.ts';
 import { manualBeer, playTasting } from '../test/tasting.ts';
@@ -122,20 +120,6 @@ describe('GET /api/rooms/:code/export.xlsx', () => {
       ['Lava', 8, 7.8, 7.9],
       ['Úlfur', 6, undefined, 6],
     ]);
-  });
-
-  it('never exports private notes from rooms before shared comments', async () => {
-    const played = await playTasting(t, input, ['Anna'], [[8], [6]], { comments: true });
-    t.db.update(rooms).set({ sharedComments: false }).where(eq(rooms.code, played.code)).run();
-    const workbook = await open((await download(played.code, played.hostToken)).rawPayload);
-    expect(values(workbook.getWorksheet('Scores')!)[0]).toEqual([
-      'Beer',
-      'Taster',
-      'Bragð',
-      'Ilmur',
-      'Weighted total',
-    ]);
-    expect(JSON.stringify(workbook.worksheets.map(values))).not.toContain('Comment by');
   });
 
   it('uses Icelandic labels by default', async () => {

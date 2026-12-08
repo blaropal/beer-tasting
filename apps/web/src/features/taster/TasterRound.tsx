@@ -51,11 +51,7 @@ export function TasterRound({ snapshot, command }: Props) {
       )}
 
       {round.status === 'REVEALED' ? (
-        <RoundResultView
-          round={round}
-          criteria={snapshot.criteria}
-          shared={snapshot.room.sharedComments}
-        />
+        <RoundResultView round={round} criteria={snapshot.criteria} />
       ) : round.mySheet && !editing ? (
         <Submitted round={round} criteria={snapshot.criteria} onEdit={() => setEditing(true)} />
       ) : (
@@ -65,7 +61,6 @@ export function TasterRound({ snapshot, command }: Props) {
           round={round}
           criteria={snapshot.criteria}
           submitting={runner.pending !== null}
-          sharedComments={snapshot.room.sharedComments}
           onSubmit={(scores, note) => void submit(scores, note)}
         />
       )}
@@ -190,15 +185,7 @@ function Submitted({
   );
 }
 
-function RoundResultView({
-  round,
-  criteria,
-  shared,
-}: {
-  round: Round;
-  criteria: CriterionView[];
-  shared: boolean;
-}) {
+function RoundResultView({ round, criteria }: { round: Round; criteria: CriterionView[] }) {
   const { t } = useTranslation();
   const locale = useLocale();
   const result = round.result!;
@@ -226,9 +213,7 @@ function RoundResultView({
       )}
       {sheet?.note && (
         <div className="border-t border-rule pt-3">
-          <span className="font-mono text-sm text-muted">
-            {shared ? t('taster.yourComment') : t('taster.yourNote')}
-          </span>
+          <span className="font-mono text-sm text-muted">{t('taster.yourComment')}</span>
           <p className="mt-1">{sheet.note}</p>
         </div>
       )}

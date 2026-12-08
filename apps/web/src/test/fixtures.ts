@@ -13,7 +13,6 @@ export const room = (overrides: Partial<RoomInfo> = {}): RoomInfo => ({
   status: 'LOBBY',
   orderMode: 'MANUAL',
   createdAt: '2026-12-07T18:00:00.000Z',
-  sharedComments: true,
   ...overrides,
 });
 

@@ -1,1 +1,0 @@
-ALTER TABLE `rooms` ADD `shared_comments` integer DEFAULT false NOT NULL;
