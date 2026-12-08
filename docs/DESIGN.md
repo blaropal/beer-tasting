@@ -245,13 +245,11 @@ criterionAvg(beer, c)  = mean(sheet.score[c] for submitted sheets of beer)
 
 Filled in using the host's UI language at creation time. Only the names differ.
 
-| Icelandic  | English            | Weight |
-| ---------- | ------------------ | ------ |
-| Útlit      | Appearance         | 10     |
-| Ilmur      | Aroma              | 25     |
-| Bragð      | Taste              | 40     |
-| Munnáferð  | Mouthfeel          | 10     |
-| Heildarmat | Overall impression | 15     |
+| Icelandic | English    | Weight |
+| --------- | ---------- | ------ |
+| Útlit     | Appearance | 25     |
+| Lykt      | Aroma      | 25     |
+| Bragð     | Taste      | 50     |
 
 ### 5.4 Awards
 

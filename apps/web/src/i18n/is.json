@@ -79,7 +79,7 @@
     },
     "beers": {
       "title": "Bjórar",
-      "intro": "Bættu við bjórunum sem verða smakkaðir.",
+      "intro": "Veldu bjórana sem verða smakkaðir.",
       "name": "Heiti",
       "brewery": "Brugghús",
       "style": "Tegund",
@@ -128,10 +128,8 @@
     },
     "template": {
       "appearance": "Útlit",
-      "aroma": "Ilmur",
-      "taste": "Bragð",
-      "mouthfeel": "Munnáferð",
-      "overall": "Heildarmat"
+      "aroma": "Lykt",
+      "taste": "Bragð"
     },
     "order": {
       "title": "Röð",

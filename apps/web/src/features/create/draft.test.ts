@@ -63,11 +63,9 @@ describe('step validation', () => {
   it('starts with the template, which is already a valid scoring scheme', () => {
     const draft = emptyDraft(names);
     expect(draft.criteria.map((c) => [c.name, c.weight])).toEqual([
-      ['APPEARANCE', '10'],
+      ['APPEARANCE', '25'],
       ['AROMA', '25'],
-      ['TASTE', '40'],
-      ['MOUTHFEEL', '10'],
-      ['OVERALL', '15'],
+      ['TASTE', '50'],
     ]);
     expect(stepIsValid('scoring', draft)).toBe(true);
     expect(stepIsValid('details', draft)).toBe(false);
@@ -76,7 +74,7 @@ describe('step validation', () => {
 
   it('reports shared-schema issues for criteria', () => {
     const draft = emptyDraft(names);
-    draft.criteria[4]!.weight = '10';
+    draft.criteria[2]!.weight = '10';
     expect(stepIsValid('scoring', draft)).toBe(false);
     expect(criteriaIssues(draft.criteria)).toEqual([VALIDATION_CODES.weightsMustSumTo100]);
   });

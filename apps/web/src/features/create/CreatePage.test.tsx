@@ -56,16 +56,16 @@ describe('create wizard', () => {
 
     // Scoring: the template is prefilled; break and fix the total.
     expect(screen.getByText('Adds up to 100%')).toBeInTheDocument();
-    const overall = screen.getByLabelText('Weight of criterion 5 in percent');
-    await userEvent.clear(overall);
-    await userEvent.type(overall, '10');
-    expect(screen.getByText('5% left to assign')).toBeInTheDocument();
+    const taste = screen.getByLabelText('Weight of criterion 3 in percent');
+    await userEvent.clear(taste);
+    await userEvent.type(taste, '10');
+    expect(screen.getByText('40% left to assign')).toBeInTheDocument();
     await next('Order');
     expect(screen.getByText('The weights must add up to 100%.')).toBeInTheDocument();
-    await userEvent.type(overall, '0'); // "100" → 185 total, 85% too much
-    expect(screen.getByText('85% too much')).toBeInTheDocument();
-    await userEvent.clear(overall);
-    await userEvent.type(overall, '15');
+    await userEvent.type(taste, '0'); // "100" → 150 total, 50% too much
+    expect(screen.getByText('50% too much')).toBeInTheDocument();
+    await userEvent.clear(taste);
+    await userEvent.type(taste, '50');
     await next('Order');
 
     // Order: put Úlfur first, then switch to random.
@@ -91,11 +91,9 @@ describe('create wizard', () => {
         { name: 'Lava', brewery: 'Ölvisholt', abv: 9.4 },
       ],
       criteria: [
-        { name: 'Appearance', weight: 10 },
+        { name: 'Appearance', weight: 25 },
         { name: 'Aroma', weight: 25 },
-        { name: 'Taste', weight: 40 },
-        { name: 'Mouthfeel', weight: 10 },
-        { name: 'Overall impression', weight: 15 },
+        { name: 'Taste', weight: 50 },
       ],
     });
 

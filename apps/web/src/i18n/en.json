@@ -79,7 +79,7 @@
     },
     "beers": {
       "title": "Beers",
-      "intro": "Add the beers you will be tasting.",
+      "intro": "Select the beers you will be tasting.",
       "name": "Name",
       "brewery": "Brewery",
       "style": "Style",
@@ -129,9 +129,7 @@
     "template": {
       "appearance": "Appearance",
       "aroma": "Aroma",
-      "taste": "Taste",
-      "mouthfeel": "Mouthfeel",
-      "overall": "Overall impression"
+      "taste": "Taste"
     },
     "order": {
       "title": "Order",

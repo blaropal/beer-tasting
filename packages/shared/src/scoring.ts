@@ -23,11 +23,9 @@ export const WEIGHT_TOTAL = 100;
  * client (`create.template.<key>`); only weights live here.
  */
 export const DEFAULT_TEMPLATE = [
-  { key: 'appearance', weight: 10 },
+  { key: 'appearance', weight: 25 },
   { key: 'aroma', weight: 25 },
-  { key: 'taste', weight: 40 },
-  { key: 'mouthfeel', weight: 10 },
-  { key: 'overall', weight: 15 },
+  { key: 'taste', weight: 50 },
 ] as const;
 export type TemplateCriterionKey = (typeof DEFAULT_TEMPLATE)[number]['key'];
 
