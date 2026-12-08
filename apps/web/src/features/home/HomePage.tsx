@@ -52,10 +52,6 @@ export function HomePage() {
           ))}
         </ol>
       </section>
-
-      <footer className="mt-auto pt-16">
-        <p className="border-t border-rule pt-4 font-mono text-xs text-faint">{t('home.credit')}</p>
-      </footer>
     </div>
   );
 }
