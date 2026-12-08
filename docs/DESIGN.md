@@ -120,6 +120,16 @@ All host actions above are available both on the dashboard and on any paired hos
 - **Kept indefinitely** [DECISION]: finished rooms are never deleted, and they are read-only.
   - Anyone with **room code + password** can open the read-only results page (`/room/:code/results`), which matches the final dashboard: podium, ranking, per-taster table, no notes.
   - Tasters who still hold their token see their personal view, including their notes.
+- **Awards** (milestone 13, [§5.4](#54-awards)): below the ranking, the dashboard shows up to 6 light-hearted awards, such as "Most generous: Anna" or "Biggest IPA fan: Siggi". The results page shows them too. Phones show the awards plus a few personal stats ("Your favourite style: Stout"). **[DECISION]** Teasing awards (Toughest critic, Fence sitter, Polar opposites) are shown on the shared screen too; the tone is friendly.
+- **Excel export** (milestone 12) **[DECISION: host only]**: the host can download the room's score data as an `.xlsx` file from the final dashboard, from the host remote, and from the results page when the device holds a host or remote token. The file is in the requesting device's language. Sheets:
+  1. **Summary:** room name, dates, number of tasters and beers, criteria and weights.
+  2. **Ranking:** rank, beer, producer, style, ABV, volume, country, Vínbúðin product number, beer score, per-criterion averages, number of scores.
+  3. **Scores:** one row per beer × taster: each criterion and the weighted total. Header row frozen, with autofilter, so it is ready for pivot tables.
+  4. **Matrix:** beers down, tasters across, weighted totals, with the beer score at the end.
+  5. **Awards:** the awards and the number behind each one.
+  - Numbers are stored as numbers (format `0.00`), not text.
+  - **Notes are never exported** (they are private to each taster). Skipped beers are not listed.
+  - File name: `<room name slug>-<YYYY-MM-DD>.xlsx`.
 
 ### 3.5 Host remote and re-link
 
@@ -138,6 +148,27 @@ All host actions above are available both on the dashboard and on any paired hos
 ### 3.6 My tastings
 
 [DECISION] The home page shows a device-local **"My tastings"** list: every room this device hosted, joined, or paired a remote for, with its name, date, status and role. It is stored in `localStorage` alongside the tokens. Clearing the browser loses the list, not the rooms, which code + password can still open.
+
+**Keeping the list current** (milestone 11): when the home page opens, it sends the stored codes and tokens to `POST /api/rooms/status`. That returns each room's current status, or `GONE` when the room no longer exists. Statuses are updated, and `GONE` entries are dropped with their tokens. Without this, a tasting the device last saw "In progress" stays that way forever.
+
+**Removing entries** (milestone 11): every row has a **Remove from list** action. It only forgets the entry and its tokens on this device; the room itself is untouched. For a host row of an unfinished tasting, the confirmation warns that the host link is lost and suggests **Cancel tasting** instead.
+
+### 3.7 Cancel a tasting (milestone 11)
+
+For abandoned or test tastings. **[DECISION]** Cancelling **deletes the room** and everything in it (no CANCELLED status is kept), using the same cascading delete as the 7-day LOBBY clean-up.
+
+- **Who:** the host token or a host remote token.
+- **When:** in `LOBBY` and `IN_PROGRESS`. **[DECISION]** Finished rooms can't be cancelled: they are kept indefinitely ([§9.5](#95-data-retention-decision)) and can only be removed from a device's list.
+- **Where:**
+  - On the **home page**, in the **My tastings** row of an unfinished tasting this device hosts or holds a remote for.
+  - On the **dashboard**: in the lobby next to "Edit setup", and during the tasting in the lineup panel next to "End tasting now".
+  - In the host remote's menu.
+- **Confirmation:** a dialog naming the room: "Cancel '<name>'? Everyone's scores are deleted. This can't be undone." Destructive styling, with focus on the safe button.
+- **Effect:**
+  1. `DELETE /api/rooms/:code` deletes the room in one transaction.
+  2. The server sends `roomCancelled` to every socket in the room, then disconnects them.
+  3. Phones and remotes show "This tasting was cancelled by the host", with a link home. They forget the room and its tokens.
+  4. Later requests for the code get `ROOM_NOT_FOUND`. A command already in flight fails the same way.
 
 ---
 
@@ -221,6 +252,70 @@ Filled in using the host's UI language at creation time. Only the names differ.
 | Bragð      | Taste              | 40     |
 | Munnfylli  | Mouthfeel          | 10     |
 | Heildarmat | Overall impression | 15     |
+
+### 5.4 Awards
+
+Milestone 13. Light-hearted superlatives on the final screen, computed from data the app already stores: weighted totals, beer style and ABV, round `opened_at`, and sheet `submitted_at`, which keeps the first submit and is not changed by edits.
+
+**Method.**
+
+- A pure module, `packages/shared/src/awards.ts`: `computeAwards(input) → Award[]`. It is unit-tested like the scoring code.
+- The server computes awards in `results.ts` and adds them to the host `results`, the `ResultsSnapshot` and the taster `final`. Clients only translate `kind` and format the numbers. Award texts should be playful, never harsh. Timestamps never leave the server.
+- `Award = { kind, participantIds: string[], beerId?: string, style?: string, value: number, detail?: number }`. A tie lists every tied taster ("Anna & Siggi").
+
+**Base numbers.**
+
+- `t(p, b)`: taster `p`'s weighted total for beer `b`.
+- `others(p, b)`: the mean of the **other** tasters' totals for `b`. Leaving `p` out makes "compared with the others" honest in small groups.
+- `d(p, b) = t(p, b) − others(p, b)`, defined only when at least one other taster scored `b`. This is fair to late joiners, because it only compares beers the taster actually scored.
+
+**Eligibility.**
+
+- A taster qualifies for taster awards with **at least 3** `d` values, covering at least half of the revealed beers.
+- Taster awards need **2 or more** eligible tasters; pair awards need 3 or more.
+- Beer awards need **3 or more** sheets on the beer.
+- An award whose condition isn't met is simply left out. A 1-beer tasting has no awards.
+
+**Candidate awards.** Thresholds are starting values, to tune after a real tasting.
+
+| Kind                 | Shown as (en)                             | Rule                                                                                                                                                                                      |
+| -------------------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `MOST_GENEROUS`      | Most generous: +1.2 vs the others         | Highest mean `d`, if above +0.25                                                                                                                                                          |
+| `TOUGHEST_CRITIC`    | Toughest critic: −0.9 vs the others       | Lowest mean `d`, if below −0.25                                                                                                                                                           |
+| `STYLE_FAN`          | Biggest IPA fan                           | For each style family with ≥ 2 revealed beers: the taster with the highest mean `d` on that family (≥ 2 of its beers scored), if ≥ +0.5. Shows at most the 2 families with the most beers |
+| `CONTRARIAN`         | The contrarian                            | Highest mean \|`d`\|                                                                                                                                                                      |
+| `IN_TUNE`            | In tune with the group                    | Lowest mean \|`d`\|                                                                                                                                                                       |
+| `FULL_RANGE`         | Uses the whole scale                      | Largest standard deviation of own totals                                                                                                                                                  |
+| `FENCE_SITTER`       | Fence sitter                              | Smallest standard deviation of own totals, if below 0.6                                                                                                                                   |
+| `TASTE_TWINS`        | Taste twins: Anna & Siggi                 | Pair with the lowest mean \|`t(p,b) − t(q,b)`\| over ≥ 3 shared beers                                                                                                                     |
+| `POLAR_OPPOSITES`    | Polar opposites                           | Pair with the highest such difference                                                                                                                                                     |
+| `LONE_CHAMPION`      | Lone champion: gave Lava 9.1 (others 6.2) | The single largest positive `d(p, b)`, if ≥ 1.5                                                                                                                                           |
+| `LIKES_IT_STRONG`    | Likes it strong                           | Highest Pearson correlation between own totals and ABV, if ≥ 0.6, over ≥ 4 beers whose ABV spans ≥ 2 percentage points. `LIKES_IT_LIGHT` for ≤ −0.6                                       |
+| `QUICK_DRAW`         | Quickest verdict: 48 s                    | Lowest median time from round open to first submit                                                                                                                                        |
+| `MOST_DIVISIVE_BEER` | Most divisive beer                        | Beer with the highest standard deviation of totals                                                                                                                                        |
+| `CONSENSUS_BEER`     | Everyone agreed on                        | Beer with the lowest standard deviation of totals                                                                                                                                         |
+
+**Style families.** Style labels are only grouped for `STYLE_FAN` and the personal "favourite style":
+
+- They are mapped by keyword to: IPA (incl. pale ale), Lager & pilsner, Stout & porter, Sour, Wheat, Belgian and Dark lager.
+- Otherwise the label is used as-is. Beers without a style don't count.
+
+**Selection for the dashboard.**
+
+- Walk the table above in order and keep up to **6** awards that qualify.
+- A taster is named in at most 2 of them, so the awards spread across the room.
+- The rest are still in the Excel file.
+
+**Phones.**
+
+- The same group awards.
+- Personal stats: "Compared with the others: +0.8 on average", "Your favourite style: Stout" (the family with your highest mean `d`), and "Your taste twin: Siggi".
+- They are only shown when the eligibility rules above are met.
+
+**Presentation.**
+
+- Below the ranking table, following the B style: hairline-separated rows, the award name in mono caps, the taster or beer in the display font, and a one-line evidence figure.
+- A short staggered fade-in after the podium. No cards or badges.
 
 ---
 
@@ -507,8 +602,9 @@ Notes:
 
 - `FINISHED` rooms: kept indefinitely, read-only.
 - `LOBBY` rooms never started: deleted 7 days after creation.
-- `IN_PROGRESS` rooms with no activity for 7 days: kept as-is (no automatic finish). Revisit if it becomes a problem.
+- `IN_PROGRESS` rooms with no activity for **30 days**: deleted by the hourly clean-up job (milestone 11). Activity means any host command or sheet submit. It is tracked in a new `rooms.last_activity_at` column, which the migration backfills with the latest of `started_at`, round `opened_at` and sheet `updated_at`.
 - Expired `pairing_codes` are purged daily.
+- Cancelled rooms ([§3.7](#37-cancel-a-tasting-milestone-11)): deleted immediately.
 
 ---
 
@@ -516,18 +612,21 @@ Notes:
 
 ### 10.1 REST (`/api`)
 
-| Method & path               | Auth                                                        | Body / result                                                                                                                    |
-| --------------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /creator`              | —                                                           | `{ passcodeRequired }` — the create page uses it to decide whether to ask for the passcode                                       |
-| `POST /creator/verify`      | — (rate-limited)                                            | `{ passcode }` → 204, or 401 `BAD_CREATOR_PASSCODE`. Lets the create page check the passcode before the wizard                   |
-| `POST /rooms`               | creator passcode (if gated)                                 | `CreateRoomInput` → `{ code, hostToken }`                                                                                        |
-| `PATCH /rooms/:code`        | host                                                        | partial config (only in LOBBY) → `HostSnapshot`                                                                                  |
-| `GET /rooms/:code/snapshot` | host, remote or taster                                      | role-filtered snapshot(s)                                                                                                        |
-| `POST /rooms/:code/join`    | —                                                           | `{ password, displayName }` → `{ participantToken, participantId }`, or `ROOM_FINISHED`                                          |
-| `POST /rooms/:code/results` | password, or a host/taster token of the room (rate-limited) | `{ password }` (body optional with a token) → `ResultsSnapshot` (only when FINISHED, else 409 `INVALID_STATE`)                   |
-| `POST /pair`                | —                                                           | `{ code }` → `{ roomCode, kind: 'HOST_REMOTE', remoteToken }` or `{ roomCode, kind: 'RELINK', participantToken, participantId }` |
-| `GET /catalog/search?q=`    | —                                                           | `{ beers: CatalogBeer[] (max 20), syncedAt }`; `syncedAt: null` means no catalog yet                                             |
-| `GET /health`               | —                                                           | `{ ok: true, catalogSyncedAt }`                                                                                                  |
+| Method & path                        | Auth                                                        | Body / result                                                                                                                                 |
+| ------------------------------------ | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /creator`                       | —                                                           | `{ passcodeRequired }` — the create page uses it to decide whether to ask for the passcode                                                    |
+| `POST /creator/verify`               | — (rate-limited)                                            | `{ passcode }` → 204, or 401 `BAD_CREATOR_PASSCODE`. Lets the create page check the passcode before the wizard                                |
+| `POST /rooms`                        | creator passcode (if gated)                                 | `CreateRoomInput` → `{ code, hostToken }`                                                                                                     |
+| `PATCH /rooms/:code`                 | host                                                        | partial config (only in LOBBY) → `HostSnapshot`                                                                                               |
+| `GET /rooms/:code/snapshot`          | host, remote or taster                                      | role-filtered snapshot(s)                                                                                                                     |
+| `POST /rooms/:code/join`             | —                                                           | `{ password, displayName }` → `{ participantToken, participantId }`, or `ROOM_FINISHED`                                                       |
+| `POST /rooms/:code/results`          | password, or a host/taster token of the room (rate-limited) | `{ password }` (body optional with a token) → `ResultsSnapshot` (only when FINISHED, else 409 `INVALID_STATE`)                                |
+| `DELETE /rooms/:code`                | host or remote                                              | 204; only in LOBBY / IN_PROGRESS, else 409 `INVALID_STATE` (milestone 11)                                                                     |
+| `POST /rooms/status`                 | a token per code                                            | `{ rooms: [{ code, token }] }` (max 50) → `{ rooms: [{ code, status \| 'GONE' }] }`; a bad token counts as `GONE` (milestone 11)              |
+| `GET /rooms/:code/export.xlsx?lang=` | host or remote                                              | The Excel file ([§3.4](#34-final-results)); only when FINISHED. The client fetches it with the bearer token and saves the blob (milestone 12) |
+| `POST /pair`                         | —                                                           | `{ code }` → `{ roomCode, kind: 'HOST_REMOTE', remoteToken }` or `{ roomCode, kind: 'RELINK', participantToken, participantId }`              |
+| `GET /catalog/search?q=`             | —                                                           | `{ beers: CatalogBeer[] (max 20), syncedAt }`; `syncedAt: null` means no catalog yet                                                          |
+| `GET /health`                        | —                                                           | `{ ok: true, catalogSyncedAt }`                                                                                                               |
 
 Errors use a uniform shape: `{ error: { code: 'ROOM_NOT_FOUND' | 'BAD_PASSWORD' | 'BAD_CREATOR_PASSCODE' | 'NAME_TAKEN' | 'ROOM_FINISHED' | 'PAIRING_EXPIRED' | 'INVALID_STATE' | 'VALIDATION' | 'RATE_LIMITED' | …, message } }`. The client translates codes; `message` is an English developer hint only.
 
@@ -578,11 +677,12 @@ Namespace `/`. Handshake auth: `{ code, tokens: { host?, remote?, participant? }
 
 **Server → client:**
 
-| Event               | Payload                                                                               |
-| ------------------- | ------------------------------------------------------------------------------------- |
-| `snapshot`          | `{ role: 'host'                                                                       | 'taster', data }` (sent on connect and after every mutation) |
-| `presence`          | `{ participantId, online }` (a cheap update; also reflected in the next snapshot)     |
-| `credentialRevoked` | `{}` (remote revoked or participant re-linked elsewhere; the client drops that token) |
+| Event               | Payload                                                                                          |
+| ------------------- | ------------------------------------------------------------------------------------------------ |
+| `snapshot`          | `{ role: 'host'                                                                                  | 'taster', data }` (sent on connect and after every mutation) |
+| `presence`          | `{ participantId, online }` (a cheap update; also reflected in the next snapshot)                |
+| `credentialRevoked` | `{}` (remote revoked or participant re-linked elsewhere; the client drops that token)            |
+| `roomCancelled`     | `{}` (the room was deleted; the client forgets it and shows the cancelled screen) (milestone 11) |
 
 ---
 
@@ -758,7 +858,8 @@ Not in v1. Kept here so v1 design choices don't block them.
 - **More catalog categories** (cider, mead, etc.) from Vínbúðin.
 - **Configurable score scale** per room.
 - **Notes on the dashboard:** opt-in sharing of tasting notes with the group.
-- **Export results** (CSV/image) at the end of a tasting.
+- **Export results as an image** (a shareable podium card). The Excel export is planned for milestone 12.
+- **Awards revealed one by one** by the host, like the podium, if a plain list turns out to be too quiet.
 
 ---
 
@@ -784,3 +885,6 @@ Each milestone should end in a working, tested slice.
 8. **Beer catalog:** endpoint spike, Vínbúðin client + daily sync (beer only), `catalog_beers`, search API + search UI in `/create`, duplicate prevention, image fallback. (Can be pulled earlier, since it is independent of milestones 4–7.)
 9. **Polish & deploy:** big-screen styling, accessibility pass, Dockerfile, `fly.toml`, E2E suite in CI, GitHub Actions deploy to Fly.io, backup job.
 10. **Nice-to-have:** skip current beer ([§3.3](#33-running-the-tasting) step 10). Can be dropped without affecting anything else.
+11. **Cancel & tidy tastings** ([§3.6](#36-my-tastings), [§3.7](#37-cancel-a-tasting-milestone-11)): `DELETE /rooms/:code`, the `roomCancelled` event and the cancelled screen, cancel actions on the dashboard, the remote and My tastings, `POST /rooms/status` to refresh the list, Remove from list, and the 30-day clean-up of inactive IN_PROGRESS rooms (`rooms.last_activity_at` + migration).
+12. **Excel export** ([§3.4](#34-final-results)): `exceljs` on the server (lazy-loaded so startup stays fast), `GET /rooms/:code/export.xlsx` with the five sheets, and download buttons on the final dashboard, the remote and the results page. Tests open the generated file and check its sheets, numbers, and that no notes are included.
+13. **Awards** ([§5.4](#54-awards)): `awards.ts` with unit tests for each rule, eligibility and ties; awards in the host, results and taster snapshots; the dashboard and results-page section; personal stats on phones; and the Awards sheet in the export (so 12 before 13, or the sheet is added in 13).
