@@ -129,9 +129,9 @@ describe('final results on the dashboard', () => {
 
     const awards = within(screen.getByRole('region', { name: 'Awards' })).getAllByRole('listitem');
     expect(awards.map((a) => a.textContent)).toEqual([
-      '01Most generousJón+1.3 above the others on average',
-      '02Stout & porter: biggest fanSigga+0.8 above the others on this style',
-      '03Lone championSiggaGave Lava 9.5, the others 6.3',
+      '01Most generousJón+1.3 above the group average',
+      '02Stout & porter: biggest fanSigga+0.8 above the group average on this style',
+      '03Lone championSiggaGave Lava 9.5, the group 6.3',
     ]);
   });
 
@@ -192,7 +192,7 @@ describe('final results on the phone', () => {
 
     // Personal facts; the awards are for the big screen only.
     expect(screen.getByRole('heading', { name: 'About your taste' })).toBeInTheDocument();
-    expect(screen.getByText('Compared with the others: −0.5 on average')).toBeInTheDocument();
+    expect(screen.getByText('Compared with the group: −0.5 on average')).toBeInTheDocument();
     expect(screen.getByText('Your favourite style: IPA')).toBeInTheDocument();
     expect(screen.getByText('Your taste twin: Sigga')).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Awards' })).not.toBeInTheDocument();

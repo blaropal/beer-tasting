@@ -380,16 +380,16 @@
       "CONSENSUS_BEER": "Allir sammála um"
     },
     "evidence": {
-      "MOST_GENEROUS": "{{value}} yfir hinum að meðaltali",
-      "TOUGHEST_CRITIC": "{{value}} undir hinum að meðaltali",
-      "STYLE_FAN": "{{value}} yfir hinum í þessum stíl",
-      "CONTRARIAN": "{{value}} frá hinum að meðaltali",
-      "IN_TUNE": "Aðeins {{value}} frá hinum að meðaltali",
+      "MOST_GENEROUS": "{{value}} yfir meðaltali hópsins",
+      "TOUGHEST_CRITIC": "{{value}} undir meðaltali hópsins",
+      "STYLE_FAN": "{{value}} yfir meðaltali hópsins í þessum stíl",
+      "CONTRARIAN": "Að jafnaði {{value}} frá meðaltali hópsins",
+      "IN_TUNE": "Að jafnaði aðeins {{value}} frá meðaltali hópsins",
       "FULL_RANGE": "Einkunnir sveiflast um ±{{value}}",
       "FENCE_SITTER": "Einkunnir sveiflast aðeins um ±{{value}}",
       "TASTE_TWINS": "Aðeins {{value}} á milli að meðaltali",
       "POLAR_OPPOSITES": "{{value}} á milli að meðaltali",
-      "LONE_CHAMPION": "Gaf {{beer}} {{value}}, hinir {{detail}}",
+      "LONE_CHAMPION": "Gaf {{beer}} {{value}}, hópurinn {{detail}}",
       "LIKES_IT_STRONG": "Einkunnir hækka með áfengismagni",
       "LIKES_IT_LIGHT": "Einkunnir lækka eftir því sem áfengismagn eykst",
       "QUICK_DRAW": "{{value}} sekúndur á bjór",
@@ -398,7 +398,7 @@
     },
     "and": "{{a}} og {{b}}",
     "yourStats": "Um smekkinn þinn",
-    "vsOthers": "Miðað við hina: {{value}} að meðaltali",
+    "vsOthers": "Miðað við hópinn: {{value}} að meðaltali",
     "favouriteStyle": "Uppáhaldsstíllinn þinn: {{style}}",
     "tasteTwin": "Smakktvíburinn þinn: {{name}}"
   }

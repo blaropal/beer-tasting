@@ -380,16 +380,16 @@
       "CONSENSUS_BEER": "Everyone agreed on"
     },
     "evidence": {
-      "MOST_GENEROUS": "{{value}} above the others on average",
-      "TOUGHEST_CRITIC": "{{value}} below the others on average",
-      "STYLE_FAN": "{{value}} above the others on this style",
-      "CONTRARIAN": "{{value}} away from the others on average",
-      "IN_TUNE": "Only {{value}} away from the others on average",
+      "MOST_GENEROUS": "{{value}} above the group average",
+      "TOUGHEST_CRITIC": "{{value}} below the group average",
+      "STYLE_FAN": "{{value}} above the group average on this style",
+      "CONTRARIAN": "Typically {{value}} from the group average",
+      "IN_TUNE": "Typically only {{value}} from the group average",
       "FULL_RANGE": "Scores swing by ±{{value}}",
       "FENCE_SITTER": "Scores swing by only ±{{value}}",
       "TASTE_TWINS": "Only {{value}} apart on average",
       "POLAR_OPPOSITES": "{{value}} apart on average",
-      "LONE_CHAMPION": "Gave {{beer}} {{value}}, the others {{detail}}",
+      "LONE_CHAMPION": "Gave {{beer}} {{value}}, the group {{detail}}",
       "LIKES_IT_STRONG": "Scores rise with the ABV",
       "LIKES_IT_LIGHT": "Scores drop as the ABV rises",
       "QUICK_DRAW": "{{value}} seconds per beer",
@@ -398,7 +398,7 @@
     },
     "and": "{{a}} & {{b}}",
     "yourStats": "About your taste",
-    "vsOthers": "Compared with the others: {{value}} on average",
+    "vsOthers": "Compared with the group: {{value}} on average",
     "favouriteStyle": "Your favourite style: {{style}}",
     "tasteTwin": "Your taste twin: {{name}}"
   }

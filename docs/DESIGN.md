@@ -280,8 +280,8 @@ Milestone 13. Light-hearted superlatives on the final screen, computed from data
 
 | Kind                 | Shown as (en)                             | Rule                                                                                                                                                                                      |
 | -------------------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `MOST_GENEROUS`      | Most generous: +1.2 vs the others         | Highest mean `d`, if above +0.25                                                                                                                                                          |
-| `TOUGHEST_CRITIC`    | Toughest critic: −0.9 vs the others       | Lowest mean `d`, if below −0.25                                                                                                                                                           |
+| `MOST_GENEROUS`      | Most generous: +1.2 vs the group          | Highest mean `d`, if above +0.25                                                                                                                                                          |
+| `TOUGHEST_CRITIC`    | Toughest critic: −0.9 vs the group        | Lowest mean `d`, if below −0.25                                                                                                                                                           |
 | `STYLE_FAN`          | Biggest IPA fan                           | For each style family with ≥ 2 revealed beers: the taster with the highest mean `d` on that family (≥ 2 of its beers scored), if ≥ +0.5. Shows at most the 2 families with the most beers |
 | `CONTRARIAN`         | The contrarian                            | Highest mean \|`d`\|                                                                                                                                                                      |
 | `IN_TUNE`            | In tune with the group                    | Lowest mean \|`d`\|                                                                                                                                                                       |
@@ -300,6 +300,8 @@ Milestone 13. Light-hearted superlatives on the final screen, computed from data
 - They are mapped by keyword to: IPA (incl. pale ale), Lager & pilsner, Stout & porter, Sour, Wheat, Belgian and Dark lager.
 - Otherwise the label is used as-is. Beers without a style don't count.
 
+**Wording** [DECISION]: on screen the comparison is phrased against **the group** ("+1.2 above the group average", "yfir meðaltali hópsins"), which reads better than "the others". The number is still `d`, measured against the other tasters only; the Excel file keeps that exact meaning.
+
 **Selection for the dashboard.**
 
 - Walk the table above in order and keep up to **6** awards that qualify.
@@ -309,7 +311,7 @@ Milestone 13. Light-hearted superlatives on the final screen, computed from data
 **Phones.**
 
 - **No awards** [DECISION]: they belong to the shared moment on the big screen, and a phone never receives another taster's scores ([§9.4](#94-authorization)).
-- Personal facts, under "About your taste" ("Um smekkinn þinn"): "Compared with the others: +0.8 on average", "Your favourite style: Stout" (the family with your highest mean `d`, if at least 2 of its beers were scored and it beats your beers of other styles), and "Your taste twin: Siggi" ("Smakktvíburinn þinn"; needs 3 or more eligible tasters and a single closest one).
+- Personal facts, under "About your taste" ("Um smekkinn þinn"): "Compared with the group: +0.8 on average", "Your favourite style: Stout" (the family with your highest mean `d`, if at least 2 of its beers were scored and it beats your beers of other styles), and "Your taste twin: Siggi" ("Smakktvíburinn þinn"; needs 3 or more eligible tasters and a single closest one).
 - They are only shown when the eligibility rules above are met.
 
 **Presentation.**
