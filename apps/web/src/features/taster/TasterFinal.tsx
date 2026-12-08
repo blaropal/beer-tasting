@@ -2,6 +2,8 @@ import { useTranslation } from 'react-i18next';
 import type { TasterSnapshot } from '@beer/shared';
 import { useLocale } from '../../hooks/useLocale.ts';
 import { formatNumber, formatScore, pad2 } from '../../lib/format.ts';
+import { Awards } from '../results/Awards.tsx';
+import { styleName } from '../results/awardText.ts';
 
 /**
  * Final results on the phone (DESIGN.md §3.4): the group ranking next to
@@ -89,6 +91,40 @@ export function TasterFinal({ snapshot }: { snapshot: TasterSnapshot }) {
           <p className="mt-4 text-sm text-muted">{t('taster.tapForNote')}</p>
         </div>
       )}
+      <PersonalStats final={final} />
+      <div className="mt-10">
+        <Awards awards={final.awards} size="phone" />
+      </div>
     </div>
+  );
+}
+
+/** This taster's own figures (DESIGN.md §5.4); left out when data is thin. */
+function PersonalStats({ final }: { final: NonNullable<TasterSnapshot['final']> }) {
+  const { t } = useTranslation();
+  const locale = useLocale();
+  const { vsOthers, favouriteStyle, tasteTwin } = final.personal;
+  const lines = [
+    vsOthers !== null &&
+      t('awards.vsOthers', {
+        value: `${vsOthers > 0 ? '+' : vsOthers < 0 ? '−' : ''}${formatNumber(Math.abs(vsOthers), locale)}`,
+      }),
+    favouriteStyle && t('awards.favouriteStyle', { style: styleName(t, favouriteStyle) }),
+    tasteTwin && t('awards.tasteTwin', { name: tasteTwin.name }),
+  ].filter((line): line is string => typeof line === 'string');
+  if (lines.length === 0) return null;
+  return (
+    <section aria-labelledby="stats-heading" className="mt-10">
+      <h2 id="stats-heading" className="pb-2 font-mono text-sm font-normal text-muted">
+        {t('awards.yourStats')}
+      </h2>
+      <ul className="border-b border-rule">
+        {lines.map((line) => (
+          <li key={line} className="flex min-h-12 items-center border-t border-rule">
+            {line}
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

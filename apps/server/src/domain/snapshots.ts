@@ -3,9 +3,11 @@ import {
   beerResult,
   canRevealFinal,
   nextUpBeer,
+  personalStats,
   remainingBeers,
   toNumber,
   weightedTotal,
+  withoutNumbers,
   type BeerView,
   type Fraction,
   type HostSnapshot,
@@ -181,8 +183,8 @@ export function loadHostSnapshot(
 
 /** Results without the raw sheets (which carry notes). */
 function publicResults(db: Reader, room: RoomRow) {
-  const { ranking, sheets } = computeResults(db, room);
-  return { ranking, sheets };
+  const { ranking, sheets, awards } = computeResults(db, room);
+  return { ranking, sheets, awards };
 }
 
 function tasterFinal(db: Reader, room: RoomRow, me: ParticipantRow, criteria: CriterionRow[]) {
@@ -200,6 +202,9 @@ function tasterFinal(db: Reader, room: RoomRow, me: ParticipantRow, criteria: Cr
           note: s.note,
         })),
     ),
+    // Other tasters' figures stay on the big screen (DESIGN.md §9.4).
+    awards: withoutNumbers(results.awards),
+    personal: personalStats(results.awardsInput, me.id),
   };
 }
 

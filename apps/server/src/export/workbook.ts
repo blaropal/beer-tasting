@@ -1,4 +1,5 @@
-import type { Locale } from '@beer/shared';
+import type { STYLE_FAMILIES } from '@beer/shared';
+import { type AwardKind, type Locale } from '@beer/shared';
 import type { RoomRow } from '../db/schema.ts';
 import { normalizeSearch } from '../catalog/catalog.ts';
 import { listParticipants } from '../domain/participants.ts';
@@ -32,6 +33,12 @@ const LABELS = {
     scoreCount: 'Scores',
     taster: 'Taster',
     total: 'Weighted total',
+    awards: 'Awards',
+    award: 'Award',
+    winner: 'Winner',
+    figure: 'Figure',
+    othersAverage: 'Others’ average',
+    note: 'Meaning of the figure',
   },
   is: {
     summary: 'Yfirlit',
@@ -58,8 +65,73 @@ const LABELS = {
     scoreCount: 'Fjöldi einkunna',
     taster: 'Smakkari',
     total: 'Vegin heild',
+    awards: 'Verðlaun',
+    award: 'Verðlaun',
+    winner: 'Hlýtur',
+    figure: 'Tala',
+    othersAverage: 'Meðaltal hinna',
+    note: 'Hvað talan þýðir',
   },
 } satisfies Record<Locale, Record<string, string>>;
+
+/** Award names and what their number means (DESIGN.md §5.4), per language. */
+const AWARD_LABELS: Record<Locale, Record<AwardKind, [title: string, figure: string]>> = {
+  en: {
+    MOST_GENEROUS: ['Most generous', 'Average difference from the others'],
+    TOUGHEST_CRITIC: ['Toughest critic', 'Average difference from the others'],
+    STYLE_FAN: ['Biggest fan', 'Average difference from the others on this style'],
+    CONTRARIAN: ['The contrarian', 'Average distance from the others'],
+    IN_TUNE: ['In tune with the group', 'Average distance from the others'],
+    FULL_RANGE: ['Uses the whole scale', 'Standard deviation of own scores'],
+    FENCE_SITTER: ['Fence sitter', 'Standard deviation of own scores'],
+    TASTE_TWINS: ['Taste twins', 'Average distance between the two'],
+    POLAR_OPPOSITES: ['Polar opposites', 'Average distance between the two'],
+    LONE_CHAMPION: ['Lone champion', 'Their score; the others’ average beside it'],
+    LIKES_IT_STRONG: ['Likes it strong', 'Correlation between score and ABV'],
+    LIKES_IT_LIGHT: ['Likes it light', 'Correlation between score and ABV'],
+    QUICK_DRAW: ['Quickest verdict', 'Median seconds to submit'],
+    MOST_DIVISIVE_BEER: ['Most divisive beer', 'Standard deviation of scores'],
+    CONSENSUS_BEER: ['Everyone agreed on', 'Standard deviation of scores'],
+  },
+  is: {
+    MOST_GENEROUS: ['Örlátasti smakkarinn', 'Meðalmunur miðað við hina'],
+    TOUGHEST_CRITIC: ['Harðasti gagnrýnandinn', 'Meðalmunur miðað við hina'],
+    STYLE_FAN: ['Mesti aðdáandinn', 'Meðalmunur miðað við hina í þessum stíl'],
+    CONTRARIAN: ['Á móti straumnum', 'Meðalfjarlægð frá hinum'],
+    IN_TUNE: ['Í takt við hópinn', 'Meðalfjarlægð frá hinum'],
+    FULL_RANGE: ['Notar allan skalann', 'Staðalfrávik eigin einkunna'],
+    FENCE_SITTER: ['Situr á girðingunni', 'Staðalfrávik eigin einkunna'],
+    TASTE_TWINS: ['Bragðtvíburar', 'Meðalfjarlægð milli þeirra'],
+    POLAR_OPPOSITES: ['Algjörar andstæður', 'Meðalfjarlægð milli þeirra'],
+    LONE_CHAMPION: ['Eini aðdáandinn', 'Einkunn smakkarans; meðaltal hinna við hliðina'],
+    LIKES_IT_STRONG: ['Vill hafa hann sterkan', 'Fylgni einkunnar og áfengismagns'],
+    LIKES_IT_LIGHT: ['Vill hafa hann léttan', 'Fylgni einkunnar og áfengismagns'],
+    QUICK_DRAW: ['Snöggasti dómurinn', 'Miðgildi sekúndna að skila'],
+    MOST_DIVISIVE_BEER: ['Umdeildasti bjórinn', 'Staðalfrávik einkunna'],
+    CONSENSUS_BEER: ['Allir sammála um', 'Staðalfrávik einkunna'],
+  },
+};
+
+const STYLE_NAMES: Record<Locale, Record<(typeof STYLE_FAMILIES)[number], string>> = {
+  en: {
+    IPA: 'IPA',
+    STOUT_PORTER: 'Stout & porter',
+    SOUR: 'Sour',
+    WHEAT: 'Wheat beer',
+    BELGIAN: 'Belgian',
+    DARK_LAGER: 'Dark lager',
+    LAGER: 'Lager',
+  },
+  is: {
+    IPA: 'IPA',
+    STOUT_PORTER: 'Stout og porter',
+    SOUR: 'Súrbjór',
+    WHEAT: 'Hveitibjór',
+    BELGIAN: 'Belgískur bjór',
+    DARK_LAGER: 'Dökkur lager',
+    LAGER: 'Lager',
+  },
+};
 
 type Cell = string | number | Date | null;
 
@@ -85,7 +157,7 @@ export function exportSheets(db: Reader, room: RoomRow, locale: Locale): SheetDa
   const criteria = loadCriteria(db, room.id);
   const lineup = loadLineup(db, room);
   const participants = listParticipants(db, room.id);
-  const { ranking, sheets } = computeResults(db, room);
+  const { ranking, sheets, awards } = computeResults(db, room);
   const beerById = new Map(lineup.map((b) => [b.id, b]));
   const nameOf = new Map(participants.map((p) => [p.id, p.displayName]));
   // Tasters who scored anything, in join order.
@@ -177,7 +249,30 @@ export function exportSheets(db: Reader, room: RoomRow, locale: Locale): SheetDa
     }),
   };
 
-  return [summary, rankingSheet, scoresSheet, matrix];
+  // Every award that qualified, not just the dashboard's pick.
+  const awardsSheet: SheetData = {
+    name: l.awards,
+    header: [l.award, l.style, l.winner, l.beer, l.figure, l.othersAverage, l.note],
+    decimals: [4, 5],
+    rows: awards.map((award) => {
+      const [title, figure] = AWARD_LABELS[locale][award.kind];
+      const style =
+        award.style && award.style in STYLE_NAMES[locale]
+          ? STYLE_NAMES[locale][award.style as keyof (typeof STYLE_NAMES)['en']]
+          : award.style;
+      return [
+        title,
+        style,
+        award.tasters.map((t) => t.name).join(' & ') || null,
+        award.beer?.name ?? null,
+        award.value,
+        award.detail,
+        figure,
+      ];
+    }),
+  };
+
+  return [summary, rankingSheet, scoresSheet, matrix, awardsSheet];
 }
 
 /** File name: the room name in plain ASCII, plus the finish date. */

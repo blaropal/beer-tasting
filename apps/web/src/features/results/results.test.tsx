@@ -1,7 +1,12 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { FinalResults, RankingEntry, ResultsSnapshot } from '@beer/shared';
+import {
+  withoutNumbers,
+  type FinalResults,
+  type RankingEntry,
+  type ResultsSnapshot,
+} from '@beer/shared';
 import { setLocale } from '../../i18n/index.ts';
 import { setCredential } from '../../lib/storage.ts';
 import { fakeSockets, lastSocket } from '../../test/fakeSocket.ts';
@@ -44,6 +49,32 @@ const results: FinalResults = {
         { participantId: 'p-jon', scores: allScores(8.5), total: 8.5 },
         { participantId: 'p-sigga', scores: allScores(8), total: 8 },
       ],
+    },
+  ],
+  awards: [
+    {
+      kind: 'MOST_GENEROUS',
+      tasters: [{ id: 'p-jon', name: 'Jón' }],
+      beer: null,
+      style: null,
+      value: 1.25,
+      detail: null,
+    },
+    {
+      kind: 'STYLE_FAN',
+      tasters: [{ id: 'p-sigga', name: 'Sigga' }],
+      beer: null,
+      style: 'STOUT_PORTER',
+      value: 0.8,
+      detail: null,
+    },
+    {
+      kind: 'LONE_CHAMPION',
+      tasters: [{ id: 'p-sigga', name: 'Sigga' }],
+      beer: { id: 'a', name: 'Lava' },
+      style: null,
+      value: 9.5,
+      detail: 6.25,
     },
   ],
 };
@@ -100,6 +131,13 @@ describe('final results on the dashboard', () => {
       expect.stringMatching(/^03Einstök.*7\.61/),
     ]);
     expect(screen.queryByRole('heading', { name: 'Score sheets' })).not.toBeInTheDocument();
+
+    const awards = within(screen.getByRole('region', { name: 'Awards' })).getAllByRole('listitem');
+    expect(awards.map((a) => a.textContent)).toEqual([
+      '01Most generousJón+1.3 above the others on average',
+      '02Stout & porter: biggest fanSigga+0.8 above the others on this style',
+      '03Lone championSiggaGave Lava 9.5, the others 6.3',
+    ]);
   });
 
   it('lets the host download the scores as Excel', async () => {
@@ -137,6 +175,12 @@ describe('final results on the phone', () => {
             { beerId: 'a', scores: allScores(9), total: 9, note: 'Smoky' },
             { beerId: 'b', scores: allScores(6), total: 6, note: null },
           ],
+          awards: withoutNumbers(results.awards),
+          personal: {
+            vsOthers: -0.5,
+            favouriteStyle: 'IPA',
+            tasteTwin: { id: 'p-sigga', name: 'Sigga' },
+          },
         },
       }),
     );
@@ -148,6 +192,17 @@ describe('final results on the phone', () => {
     await userEvent.click(screen.getByText('Lava'));
     expect(screen.getByText('Smoky')).toBeVisible();
     expect(screen.getAllByText('9.0').length).toBe(criteria.length);
+
+    // Personal stats, and the awards without anyone's numbers.
+    expect(screen.getByText('Compared with the others: −0.5 on average')).toBeInTheDocument();
+    expect(screen.getByText('Your favourite style: IPA')).toBeInTheDocument();
+    expect(screen.getByText('Your taste twin: Sigga')).toBeInTheDocument();
+    const awards = within(screen.getByRole('region', { name: 'Awards' })).getAllByRole('listitem');
+    expect(awards.map((a) => a.textContent)).toEqual([
+      '01Most generousJón',
+      '02Stout & porter: biggest fanSigga',
+      '03Lone championSiggaStood up for Lava',
+    ]);
   });
 });
 

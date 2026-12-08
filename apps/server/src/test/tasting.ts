@@ -31,6 +31,8 @@ export type PlayedTasting = {
   hostToken: string;
   room: () => RoomRow;
   tasters: ParticipantRow[];
+  /** Participant tokens, in the same order as `tasters`. */
+  tokens: string[];
 };
 
 /**
@@ -49,11 +51,12 @@ export async function playTasting(
   const { code, hostToken } = await createRoom(t, input);
   const room = () => findRoomByCode(t.db, code)!;
   const clock = options.clock ?? (() => new Date());
-  const tasters = tasterNames.map((displayName) => {
+  const joins = tasterNames.map((displayName) => {
     const joined = joinRoom(t.db, room(), { password: input.password, displayName }, clock());
     if (!joined.ok) throw new Error(joined.error);
-    return joined.participant;
+    return joined;
   });
+  const tasters = joins.map((j) => j.participant);
 
   async function run<N extends CommandName>(
     name: N,
@@ -94,5 +97,5 @@ export async function playTasting(
     if (roundIndex < scores.length - 1) await run('host:nextBeer', { roundIndex });
   }
   await run('host:revealFinal', {});
-  return { code, hostToken, room, tasters };
+  return { code, hostToken, room, tasters, tokens: joins.map((j) => j.token) };
 }

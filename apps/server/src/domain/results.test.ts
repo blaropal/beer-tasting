@@ -143,7 +143,11 @@ describe('final results', () => {
       [7, 'Jón on 1'],
       [6, 'Jón on 2'],
     ]);
-    expect(JSON.stringify(mine)).not.toContain('Sigga');
+    // Awards may name other tasters, but carry none of their numbers.
+    const { awards, ...rest } = mine.final!;
+    expect(awards.length).toBeGreaterThan(0);
+    expect(awards.every((a) => a.value === null && a.detail === null)).toBe(true);
+    expect(JSON.stringify({ ...mine, final: rest })).not.toContain('Sigga');
   });
 
   it('has no results before the tasting finishes', async () => {

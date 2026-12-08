@@ -80,6 +80,7 @@ describe('GET /api/rooms/:code/export.xlsx', () => {
       'Ranking',
       'Scores',
       'Matrix',
+      'Awards',
     ]);
 
     const summary = values(workbook.getWorksheet('Summary')!);
@@ -131,7 +132,43 @@ describe('GET /api/rooms/:code/export.xlsx', () => {
       'Röðun',
       'Einkunnir',
       'Tafla',
+      'Verðlaun',
     ]);
+  });
+
+  it('lists every award that qualified', async () => {
+    const three = { ...input, beers: [...input.beers, manualBeer('Gull', { style: 'Lager' })] };
+    const played = await playTasting(
+      t,
+      three,
+      ['Anna', 'Bjarni', 'Cecilía'],
+      [
+        [9, 5, 7],
+        [9, 4, 6],
+        [10, 5, 7],
+      ],
+    );
+    const workbook = await open((await download(played.code, played.hostToken)).rawPayload);
+    const rows = values(workbook.getWorksheet('Awards')!);
+    expect(rows[0]).toEqual([
+      'Award',
+      'Style',
+      'Winner',
+      'Beer',
+      'Figure',
+      'Others’ average',
+      'Meaning of the figure',
+    ]);
+    expect(rows[1]).toEqual([
+      'Most generous',
+      undefined,
+      'Anna',
+      undefined,
+      expect.closeTo(11 / 3, 6), // 9 − 6, 9 − 5, 10 − 6
+      undefined,
+      'Average difference from the others',
+    ]);
+    expect(rows.map((r) => r[0])).toContain('Toughest critic');
   });
 
   it('is for the host of a finished tasting only', async () => {

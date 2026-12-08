@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { CriterionView, FinalResults } from '@beer/shared';
 import { ScoreSheetTable } from '../../components/ScoreSheetTable.tsx';
+import { Awards } from './Awards.tsx';
 import { Podium } from './Podium.tsx';
 import { RankingTable } from './RankingTable.tsx';
 
@@ -50,6 +51,7 @@ export function FinalResultsView({
         </h2>
         <RankingTable ranking={results.ranking} criteria={criteria} />
       </section>
+      <Awards awards={results.awards} />
 
       {showSheets && (
         <section aria-labelledby="sheets-heading" className="flex flex-col">

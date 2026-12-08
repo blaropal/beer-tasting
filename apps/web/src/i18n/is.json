@@ -350,5 +350,59 @@
   "remote": {
     "title": "Fjarstýring",
     "noAccess": "Þetta tæki er ekki parað sem fjarstýring fyrir þessa smökkun."
+  },
+  "awards": {
+    "title": "Verðlaun",
+    "styles": {
+      "IPA": "IPA",
+      "STOUT_PORTER": "Stout og porter",
+      "SOUR": "Súrbjór",
+      "WHEAT": "Hveitibjór",
+      "BELGIAN": "Belgískur bjór",
+      "DARK_LAGER": "Dökkur lager",
+      "LAGER": "Lager"
+    },
+    "kind": {
+      "MOST_GENEROUS": "Örlátasti smakkarinn",
+      "TOUGHEST_CRITIC": "Harðasti gagnrýnandinn",
+      "STYLE_FAN": "{{style}}: mesti aðdáandinn",
+      "CONTRARIAN": "Á móti straumnum",
+      "IN_TUNE": "Í takt við hópinn",
+      "FULL_RANGE": "Notar allan skalann",
+      "FENCE_SITTER": "Situr á girðingunni",
+      "TASTE_TWINS": "Bragðtvíburar",
+      "POLAR_OPPOSITES": "Algjörar andstæður",
+      "LONE_CHAMPION": "Eini aðdáandinn",
+      "LIKES_IT_STRONG": "Vill hafa hann sterkan",
+      "LIKES_IT_LIGHT": "Vill hafa hann léttan",
+      "QUICK_DRAW": "Snöggasti dómurinn",
+      "MOST_DIVISIVE_BEER": "Umdeildasti bjórinn",
+      "CONSENSUS_BEER": "Allir sammála um"
+    },
+    "evidence": {
+      "MOST_GENEROUS": "{{value}} yfir hinum að meðaltali",
+      "TOUGHEST_CRITIC": "{{value}} undir hinum að meðaltali",
+      "STYLE_FAN": "{{value}} yfir hinum í þessum stíl",
+      "CONTRARIAN": "{{value}} frá hinum að meðaltali",
+      "IN_TUNE": "Aðeins {{value}} frá hinum að meðaltali",
+      "FULL_RANGE": "Einkunnir sveiflast um ±{{value}}",
+      "FENCE_SITTER": "Einkunnir sveiflast aðeins um ±{{value}}",
+      "TASTE_TWINS": "Aðeins {{value}} á milli að meðaltali",
+      "POLAR_OPPOSITES": "{{value}} á milli að meðaltali",
+      "LONE_CHAMPION": "Gaf {{beer}} {{value}}, hinir {{detail}}",
+      "LIKES_IT_STRONG": "Einkunnir hækka með áfengismagni",
+      "LIKES_IT_LIGHT": "Einkunnir lækka eftir því sem áfengismagn eykst",
+      "QUICK_DRAW": "{{value}} sekúndur á bjór",
+      "MOST_DIVISIVE_BEER": "Einkunnir dreifðust um ±{{value}}",
+      "CONSENSUS_BEER": "Einkunnir dreifðust aðeins um ±{{value}}"
+    },
+    "plain": {
+      "LONE_CHAMPION": "Stóð með {{beer}}"
+    },
+    "and": "{{a}} og {{b}}",
+    "yourStats": "Þín tölfræði",
+    "vsOthers": "Miðað við hina: {{value}} að meðaltali",
+    "favouriteStyle": "Uppáhaldsstíllinn þinn: {{style}}",
+    "tasteTwin": "Bragðtvíburinn þinn: {{name}}"
   }
 }

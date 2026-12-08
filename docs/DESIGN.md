@@ -308,8 +308,8 @@ Milestone 13. Light-hearted superlatives on the final screen, computed from data
 
 **Phones.**
 
-- The same group awards.
-- Personal stats: "Compared with the others: +0.8 on average", "Your favourite style: Stout" (the family with your highest mean `d`), and "Your taste twin: Siggi".
+- The same group awards, **without their numbers** (`value` and `detail` are null), because a phone never receives another taster's scores ([§9.4](#94-authorization)). "Lone champion" then reads "Stood up for Lava".
+- Personal stats: "Compared with the others: +0.8 on average", "Your favourite style: Stout" (the family with your highest mean `d`, if at least 2 of its beers were scored and it beats your beers of other styles), and "Your taste twin: Siggi" (needs 3 or more eligible tasters and a single closest one).
 - They are only shown when the eligibility rules above are met.
 
 **Presentation.**
@@ -664,6 +664,13 @@ Namespace `/`. Handshake auth: `{ code, tokens: { host?, remote?, participant? }
 - The taster snapshot carries `final`: the ranking without per-criterion averages, plus that taster's own sheets and notes.
 - Ties keep tasting order within a shared rank.
 
+**Cancel, export and awards (milestones 11–13):**
+
+- `results.awards` (host and results snapshots) lists every award that qualified, with its numbers; clients pick the 6 to show with `selectAwards`. The taster `final` carries `awards` without numbers plus `personal` stats.
+- Contrarian / In tune and Taste twins / Polar opposites are only given in pairs, so they never name the same thing twice. Fence sitter is skipped if it would go to the Full range winner. Lone champion and the taster awards need 2 or more eligible tasters.
+- The Excel file is built with `exceljs`, loaded on first use. Award names and the meaning of each number are translated on the server (`export/workbook.ts`).
+- Every socket also joins `room:<code>`, which `roomCancelled` is sent to.
+
 **Pairing and revocation (from milestone 7):**
 
 - `host:createPairingCode` returns `{ code, expiresAt }` as ack `data`.
@@ -888,3 +895,5 @@ Each milestone should end in a working, tested slice.
 11. **Cancel & tidy tastings** ([§3.6](#36-my-tastings), [§3.7](#37-cancel-a-tasting-milestone-11)): `DELETE /rooms/:code`, the `roomCancelled` event and the cancelled screen, cancel actions on the dashboard, the remote and My tastings, `POST /rooms/status` to refresh the list, Remove from list, and the 30-day clean-up of inactive IN_PROGRESS rooms (`rooms.last_activity_at` + migration).
 12. **Excel export** ([§3.4](#34-final-results)): `exceljs` on the server (lazy-loaded so startup stays fast), `GET /rooms/:code/export.xlsx` with the five sheets, and download buttons on the final dashboard, the remote and the results page. Tests open the generated file and check its sheets, numbers, and that no notes are included.
 13. **Awards** ([§5.4](#54-awards)): `awards.ts` with unit tests for each rule, eligibility and ties; awards in the host, results and taster snapshots; the dashboard and results-page section; personal stats on phones; and the Awards sheet in the export (so 12 before 13, or the sheet is added in 13).
+
+Milestones 1–9, 8b and 11–13 are done. Milestone 10 is still open.

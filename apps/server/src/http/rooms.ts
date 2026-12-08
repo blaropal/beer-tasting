@@ -179,7 +179,7 @@ export function registerRoomRoutes(app: FastifyInstance, deps: RoomRoutesDeps): 
       return sendError(reply, 'INVALID_STATE', 'The tasting has not finished yet');
     }
 
-    const { ranking, sheets } = computeResults(db, room);
+    const { ranking, sheets, awards } = computeResults(db, room);
     const snapshot: ResultsSnapshot = {
       role: 'results',
       room: {
@@ -199,7 +199,7 @@ export function registerRoomRoutes(app: FastifyInstance, deps: RoomRoutesDeps): 
         id: p.id,
         displayName: p.displayName,
       })),
-      results: { ranking, sheets },
+      results: { ranking, sheets, awards },
     };
     return snapshot;
   });

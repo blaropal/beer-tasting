@@ -350,5 +350,59 @@
   "remote": {
     "title": "Host remote",
     "noAccess": "This device is not paired as a remote for this tasting."
+  },
+  "awards": {
+    "title": "Awards",
+    "styles": {
+      "IPA": "IPA",
+      "STOUT_PORTER": "Stout & porter",
+      "SOUR": "Sour",
+      "WHEAT": "Wheat beer",
+      "BELGIAN": "Belgian",
+      "DARK_LAGER": "Dark lager",
+      "LAGER": "Lager"
+    },
+    "kind": {
+      "MOST_GENEROUS": "Most generous",
+      "TOUGHEST_CRITIC": "Toughest critic",
+      "STYLE_FAN": "{{style}}: biggest fan",
+      "CONTRARIAN": "The contrarian",
+      "IN_TUNE": "In tune with the group",
+      "FULL_RANGE": "Uses the whole scale",
+      "FENCE_SITTER": "Fence sitter",
+      "TASTE_TWINS": "Taste twins",
+      "POLAR_OPPOSITES": "Polar opposites",
+      "LONE_CHAMPION": "Lone champion",
+      "LIKES_IT_STRONG": "Likes it strong",
+      "LIKES_IT_LIGHT": "Likes it light",
+      "QUICK_DRAW": "Quickest verdict",
+      "MOST_DIVISIVE_BEER": "Most divisive beer",
+      "CONSENSUS_BEER": "Everyone agreed on"
+    },
+    "evidence": {
+      "MOST_GENEROUS": "{{value}} above the others on average",
+      "TOUGHEST_CRITIC": "{{value}} below the others on average",
+      "STYLE_FAN": "{{value}} above the others on this style",
+      "CONTRARIAN": "{{value}} away from the others on average",
+      "IN_TUNE": "Only {{value}} away from the others on average",
+      "FULL_RANGE": "Scores swing by ±{{value}}",
+      "FENCE_SITTER": "Scores swing by only ±{{value}}",
+      "TASTE_TWINS": "Only {{value}} apart on average",
+      "POLAR_OPPOSITES": "{{value}} apart on average",
+      "LONE_CHAMPION": "Gave {{beer}} {{value}}, the others {{detail}}",
+      "LIKES_IT_STRONG": "Scores rise with the ABV",
+      "LIKES_IT_LIGHT": "Scores drop as the ABV rises",
+      "QUICK_DRAW": "{{value}} seconds per beer",
+      "MOST_DIVISIVE_BEER": "Scores spread by ±{{value}}",
+      "CONSENSUS_BEER": "Scores spread by only ±{{value}}"
+    },
+    "plain": {
+      "LONE_CHAMPION": "Stood up for {{beer}}"
+    },
+    "and": "{{a}} & {{b}}",
+    "yourStats": "Your stats",
+    "vsOthers": "Compared with the others: {{value}} on average",
+    "favouriteStyle": "Your favourite style: {{style}}",
+    "tasteTwin": "Your taste twin: {{name}}"
   }
 }

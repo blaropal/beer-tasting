@@ -1,5 +1,7 @@
 import {
   beerResult,
+  computeAwards,
+  type AwardsInput,
   rankByScore,
   toNumber,
   type Fraction,
@@ -7,6 +9,7 @@ import {
   type RankingEntry,
 } from '@beer/shared';
 import type { RoomRow } from '../db/schema.ts';
+import { listParticipants } from './participants.ts';
 import {
   loadCriteria,
   loadLineup,
@@ -21,6 +24,8 @@ const num = (f: Fraction | null) => (f === null ? null : toNumber(f));
 export type ComputedResults = FinalResults & {
   /** Raw sheets per beer, for building a taster's personal results (with notes). */
   rawSheets: { beerId: string; sheets: LoadedSheet[] }[];
+  /** What the awards were computed from, for a taster's personal stats. */
+  awardsInput: AwardsInput;
 };
 
 /**
@@ -56,16 +61,42 @@ export function computeResults(db: Reader, room: RoomRow): ComputedResults {
     sheetCount: entry.result.sheetCount,
   }));
 
+  const sheetViews = perBeer.map(({ round, sheets, result }) => ({
+    beerId: round.beerId,
+    sheets: sheets.map((s, i) => ({
+      participantId: s.participantId,
+      scores: s.scores,
+      total: toNumber(result.totals[i]!.total),
+    })),
+  }));
+
+  // Awards (DESIGN.md §5.4): revealed beers in tasting order, first-submit times.
+  const awardsInput: AwardsInput = {
+    beers: perBeer.map(({ round, beer }) => ({
+      id: round.beerId,
+      name: beer?.name ?? '',
+      style: beer?.style ?? null,
+      abv: beer?.abv ?? null,
+    })),
+    tasters: listParticipants(db, room.id).map((p) => ({ id: p.id, name: p.displayName })),
+    sheets: perBeer.flatMap(({ round, sheets }, b) =>
+      sheets.map((s, i) => ({
+        beerId: round.beerId,
+        participantId: s.participantId,
+        total: sheetViews[b]!.sheets[i]!.total,
+        secondsToSubmit: Math.max(
+          0,
+          (Date.parse(s.submittedAt) - Date.parse(round.openedAt)) / 1000,
+        ),
+      })),
+    ),
+  };
+
   return {
     ranking,
-    sheets: perBeer.map(({ round, sheets, result }) => ({
-      beerId: round.beerId,
-      sheets: sheets.map((s, i) => ({
-        participantId: s.participantId,
-        scores: s.scores,
-        total: toNumber(result.totals[i]!.total),
-      })),
-    })),
+    sheets: sheetViews,
+    awards: computeAwards(awardsInput),
+    awardsInput,
     rawSheets: perBeer.map(({ round, sheets }) => ({ beerId: round.beerId, sheets })),
   };
 }

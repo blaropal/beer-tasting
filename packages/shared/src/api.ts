@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { ErrorCode } from './errors.ts';
+import { awardSchema, personalStatsSchema } from './awards.ts';
 import { roomStatusSchema } from './room.ts';
 import { ROUND_STATUSES } from './stateMachine.ts';
 import { beerSourceSchema, orderModeSchema } from './schemas.ts';
@@ -135,10 +136,14 @@ export const rankingEntrySchema = z.object({
 });
 export type RankingEntry = z.infer<typeof rankingEntrySchema>;
 
-/** Full results: ranking plus every taster's sheet per beer (no notes). */
+/**
+ * Full results: ranking plus every taster's sheet per beer (no notes), and
+ * every award that qualified, in priority order (DESIGN.md §5.4).
+ */
 export const finalResultsSchema = z.object({
   ranking: z.array(rankingEntrySchema),
   sheets: z.array(z.object({ beerId: z.string(), sheets: z.array(sheetViewSchema) })),
+  awards: z.array(awardSchema),
 });
 export type FinalResults = z.infer<typeof finalResultsSchema>;
 
@@ -207,6 +212,8 @@ export const tasterSnapshotSchema = z.object({
           note: z.string().nullable(),
         }),
       ),
+      awards: z.array(awardSchema),
+      personal: personalStatsSchema,
     })
     .nullable(),
 });
