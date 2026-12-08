@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   isValidScore,
@@ -121,6 +121,7 @@ function ScoreSlider({
   const id = useId();
   const unscored = value === null;
   const middle = (SCORE_MIN + SCORE_MAX) / 2;
+  const fill = unscored ? 0 : ((value - SCORE_MIN) / (SCORE_MAX - SCORE_MIN)) * 100;
 
   return (
     <div className="flex flex-col gap-1 border-b border-rule pt-3.5 pb-2.5">
@@ -147,7 +148,10 @@ function ScoreSlider({
         onChange={(e) => onChange(Number(e.target.value))}
         // A tap exactly on the resting thumb fires no change event; count it as a score.
         onClick={(e) => unscored && onChange(Number(e.currentTarget.value))}
-        className={`h-8 w-full accent-accent ${unscored ? 'opacity-30' : ''}`}
+        // Unscored: an empty track with no thumb, so nothing looks pre-selected.
+        data-unscored={unscored || undefined}
+        style={{ '--fill': `${fill}%` } as CSSProperties}
+        className="score-range w-full"
       />
     </div>
   );

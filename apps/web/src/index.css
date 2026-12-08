@@ -84,3 +84,59 @@
     animation: none;
   }
 }
+
+/*
+ * Score sliders (DESIGN.md §11.4): a flat track filled in the accent colour
+ * up to the value. An unscored slider shows an empty track and no thumb, so
+ * it never looks as if a score were already chosen.
+ */
+.score-range {
+  appearance: none;
+  height: 2rem;
+  background: transparent;
+  cursor: pointer;
+}
+.score-range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(
+    to right,
+    var(--color-accent) var(--fill),
+    var(--color-border) var(--fill)
+  );
+}
+.score-range::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(
+    to right,
+    var(--color-accent) var(--fill),
+    var(--color-border) var(--fill)
+  );
+}
+.score-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  margin-top: -9px;
+  border: none;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+.score-range::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+.score-range[data-unscored]::-webkit-slider-thumb {
+  opacity: 0;
+}
+.score-range[data-unscored]::-moz-range-thumb {
+  opacity: 0;
+}
+.score-range:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 4px;
+}
