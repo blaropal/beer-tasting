@@ -120,5 +120,5 @@ test('a full tasting: create, join, score, reveal, reconnect and final results',
   await visitor.goto(`/room/${code}/results`);
   await visitor.getByLabel('Password').fill('skal26');
   await visitor.getByRole('button', { name: /Show results/ }).click();
-  await expect(visitor.getByRole('heading', { name: 'Score sheets' })).toBeVisible();
+  await expect(visitor.getByRole('heading', { name: 'Scores by beer' })).toBeVisible();
 });
