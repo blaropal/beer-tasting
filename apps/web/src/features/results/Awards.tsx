@@ -42,7 +42,7 @@ export function Awards({ awards, startMs = 0 }: Props) {
                 <span className="font-mono text-xs tracking-wide text-accent uppercase">
                   {title}
                 </span>
-                <span className="font-display text-3xl leading-[1.02] font-extrabold uppercase lg:text-4xl">
+                <span className="pt-[0.2em] font-display text-3xl leading-[1.02] font-extrabold uppercase lg:text-4xl">
                   {awardWinner(t, award)}
                 </span>
                 {evidence && <span className="text-sm text-muted">{evidence}</span>}
