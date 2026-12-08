@@ -112,9 +112,6 @@ export function CatalogSearch({ beers, onAdd, full, onManual }: Props) {
           })}
         </ul>
       )}
-      {search.data && search.data.syncedAt !== null && (
-        <p className="font-mono text-xs text-faint">{t('create.beers.source')}</p>
-      )}
     </section>
   );
 }
