@@ -81,6 +81,7 @@ export async function createRoom(
             orderMode: input.orderMode,
             createdAt: now.toISOString(),
             lastActivityAt: now.toISOString(),
+            sharedComments: true,
           })
           .run();
         insertCriteria(tx, roomId, input.criteria, now);

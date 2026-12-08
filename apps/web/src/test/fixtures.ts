@@ -13,6 +13,7 @@ export const room = (overrides: Partial<RoomInfo> = {}): RoomInfo => ({
   status: 'LOBBY',
   orderMode: 'MANUAL',
   createdAt: '2026-12-07T18:00:00.000Z',
+  sharedComments: true,
   ...overrides,
 });
 
@@ -139,8 +140,8 @@ export const hostRoundRevealed = (overrides: Partial<NonNullable<HostSnapshot['t
         criterionAverages: all(7.5),
         sheetCount: 2,
         sheets: [
-          { participantId: 'p-jon', scores: all(8), total: 8 },
-          { participantId: 'p-sigga', scores: all(7), total: 7 },
+          { participantId: 'p-jon', scores: all(8), total: 8, comment: 'Christmas in a glass' },
+          { participantId: 'p-sigga', scores: all(7), total: 7, comment: null },
         ],
       },
     },

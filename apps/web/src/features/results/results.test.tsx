@@ -46,8 +46,8 @@ const results: FinalResults = {
     {
       beerId: 'a',
       sheets: [
-        { participantId: 'p-jon', scores: allScores(8.5), total: 8.5 },
-        { participantId: 'p-sigga', scores: allScores(8), total: 8 },
+        { participantId: 'p-jon', scores: allScores(8.5), total: 8.5, comment: 'Smoky and warm' },
+        { participantId: 'p-sigga', scores: allScores(8), total: 8, comment: null },
       ],
     },
   ],

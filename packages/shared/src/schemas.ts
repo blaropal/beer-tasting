@@ -31,6 +31,8 @@ export const MIN_BEERS = 1;
 export const MAX_BEERS = 30;
 export const DISPLAY_NAME_MAX = 24;
 export const NOTE_MAX = 500;
+/** Shared comments are one-liners for the big screen (DESIGN.md §11.4). */
+export const COMMENT_MAX = 80;
 export const MAX_PARTICIPANTS = 50;
 
 const trimmed = (max: number) => z.string().trim().min(1).max(max);

@@ -98,7 +98,7 @@ describe('round revealed', () => {
     const rows = within(screen.getByRole('table')).getAllByRole('row');
     expect(rows.map((r) => r.textContent?.replace(/\s+/g, ' '))).toEqual([
       expect.stringMatching(/^Taster.*Total$/),
-      'Jón8.08.08.08.08.08.00',
+      'Jón“Christmas in a glass”8.08.08.08.08.08.00',
       'Sigga7.07.07.07.07.07.00',
       'Ari––––––',
       'Average7.57.57.57.57.57.50',

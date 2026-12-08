@@ -152,7 +152,7 @@ describe('tasting loop', () => {
       ok: true,
     });
 
-    // Host: every sheet, no notes. Taster: own sheet + group aggregates only.
+    // Host: every sheet with its shared comment. Taster: own sheet + group aggregates only.
     const revealed = latestHost().tasting!.round!;
     expect(revealed.status).toBe('REVEALED');
     expect(revealed.result?.score).toBeCloseTo((7.6 + 7.2) / 2, 10);
@@ -160,7 +160,10 @@ describe('tasting loop', () => {
       [jon.id, 7.6],
       [sigga.id, expect.closeTo(7.2, 10)],
     ]);
-    expect(JSON.stringify(latestHost())).not.toMatch(/Grapefruit|Too bitter/);
+    expect(revealed.result?.sheets.map((s) => s.comment)).toEqual([
+      expect.stringContaining('Grapefruit'),
+      'Too bitter',
+    ]);
     const jonView = latest(jon).round!;
     expect(jonView.result).toEqual({
       score: expect.closeTo(7.4, 10),

@@ -1,6 +1,8 @@
+import { eq } from 'drizzle-orm';
 import ExcelJS from 'exceljs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { CreateRoomInput } from '@beer/shared';
+import { rooms } from '../db/schema.ts';
 import { createTestApp, type TestApp } from '../test/helpers.ts';
 import { createRoom } from '../test/sockets.ts';
 import { manualBeer, playTasting } from '../test/tasting.ts';
@@ -51,7 +53,7 @@ const values = (ws: ExcelJS.Worksheet) =>
     .map((row) => (row as unknown[]).slice(1));
 
 describe('GET /api/rooms/:code/export.xlsx', () => {
-  it('exports ranking, every sheet and a matrix, without notes', async () => {
+  it('exports ranking, every sheet with its comment, and a matrix', async () => {
     // Lava: Anna 8, Siggi [9, 6] → 7.8; Úlfur: Anna 6, Siggi skipped.
     const played = await playTasting(
       t,
@@ -62,7 +64,7 @@ describe('GET /api/rooms/:code/export.xlsx', () => {
         [6, null],
       ],
       {
-        notes: true,
+        comments: true,
       },
     );
     const res = await download(played.code, played.hostToken);
@@ -72,8 +74,6 @@ describe('GET /api/rooms/:code/export.xlsx', () => {
       /^attachment; filename="jolabjor-thorlaksmessa-\d{4}-\d{2}-\d{2}\.xlsx"$/,
     );
     const workbook = await open(res.rawPayload);
-    const everything = JSON.stringify(workbook.worksheets.map(values));
-    expect(everything).not.toContain('secret note');
 
     expect(workbook.worksheets.map((ws) => ws.name)).toEqual([
       'Summary',
@@ -112,16 +112,30 @@ describe('GET /api/rooms/:code/export.xlsx', () => {
     expect(ranking.views[0]).toMatchObject({ state: 'frozen', ySplit: 1 });
 
     expect(values(workbook.getWorksheet('Scores')!)).toEqual([
-      ['Beer', 'Taster', 'Bragð', 'Ilmur', 'Weighted total'],
-      ['Lava', 'Anna', 8, 8, 8],
-      ['Lava', 'Siggi', 9, 6, 7.8],
-      ['Úlfur', 'Anna', 6, 6, 6],
+      ['Beer', 'Taster', 'Bragð', 'Ilmur', 'Weighted total', 'Comment'],
+      ['Lava', 'Anna', 8, 8, 8, 'Comment by Anna'],
+      ['Lava', 'Siggi', 9, 6, 7.8, 'Comment by Siggi'],
+      ['Úlfur', 'Anna', 6, 6, 6, 'Comment by Anna'],
     ]);
     expect(values(workbook.getWorksheet('Matrix')!)).toEqual([
       ['Beer', 'Anna', 'Siggi', 'Beer score'],
       ['Lava', 8, 7.8, 7.9],
       ['Úlfur', 6, undefined, 6],
     ]);
+  });
+
+  it('never exports private notes from rooms before shared comments', async () => {
+    const played = await playTasting(t, input, ['Anna'], [[8], [6]], { comments: true });
+    t.db.update(rooms).set({ sharedComments: false }).where(eq(rooms.code, played.code)).run();
+    const workbook = await open((await download(played.code, played.hostToken)).rawPayload);
+    expect(values(workbook.getWorksheet('Scores')!)[0]).toEqual([
+      'Beer',
+      'Taster',
+      'Bragð',
+      'Ilmur',
+      'Weighted total',
+    ]);
+    expect(JSON.stringify(workbook.worksheets.map(values))).not.toContain('Comment by');
   });
 
   it('uses Icelandic labels by default', async () => {

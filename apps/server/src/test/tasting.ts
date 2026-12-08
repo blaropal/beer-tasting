@@ -46,7 +46,7 @@ export async function playTasting(
   input: CreateRoomInput,
   tasterNames: string[],
   scores: (number | number[] | null)[][],
-  options: { notes?: boolean; clock?: () => Date } = {},
+  options: { comments?: boolean; clock?: () => Date } = {},
 ): Promise<PlayedTasting> {
   const { code, hostToken } = await createRoom(t, input);
   const room = () => findRoomByCode(t.db, code)!;
@@ -88,7 +88,7 @@ export async function playTasting(
         {
           roundIndex,
           scores: Object.fromEntries(criteria.map((c, j) => [c.id, values[j]!])),
-          note: options.notes ? `secret note ${tasterNames[i]}` : null,
+          note: options.comments ? `Comment by ${tasterNames[i]}` : null,
         },
         tasters[i]!.id,
       );

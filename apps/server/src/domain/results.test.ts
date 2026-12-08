@@ -1,3 +1,4 @@
+import { eq } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   resultsSnapshotSchema,
@@ -5,7 +6,7 @@ import {
   type CommandPayload,
   type CreateRoomInput,
 } from '@beer/shared';
-import type { ParticipantRow, RoomRow } from '../db/schema.ts';
+import { rooms, type ParticipantRow, type RoomRow } from '../db/schema.ts';
 import { commandHandlers } from '../realtime/commands.ts';
 import { RoomHub } from '../realtime/hub.ts';
 import { createTestApp, type TestApp } from '../test/helpers.ts';
@@ -126,7 +127,33 @@ describe('final results', () => {
     ]);
     expect(snapshot.results?.ranking[0]).toMatchObject({ brewery: 'A brewery', sheetCount: 2 });
     expect(snapshot.results?.sheets[0]?.sheets.map((s) => s.total)).toEqual([8, 9]);
-    expect(JSON.stringify(snapshot)).not.toContain(' on ');
+    // Shared comments travel with the revealed sheets.
+    expect(snapshot.results?.sheets[0]?.sheets.map((s) => s.comment)).toEqual([
+      'Jón on 0',
+      'Sigga on 0',
+    ]);
+  });
+
+  it('limits shared comments to one line', async () => {
+    await run('host:start', {});
+    await expect(score(jon, 0, 8, 'x'.repeat(81))).rejects.toThrow('VALIDATION');
+    await score(jon, 0, 8, 'x'.repeat(80));
+  });
+
+  it('keeps notes private in rooms from before shared comments', async () => {
+    t.db.update(rooms).set({ sharedComments: false }).where(eq(rooms.code, code)).run();
+    await playToTheEnd();
+    const host = loadHostSnapshot(t.db, room());
+    expect(host.room.sharedComments).toBe(false);
+    expect(JSON.stringify(host)).not.toContain(' on ');
+    const res = await t.app.inject({
+      method: 'POST',
+      url: `/api/rooms/${code}/results`,
+      payload: { password: 'skal26' },
+    });
+    expect(res.body).not.toContain(' on ');
+    // The taster still sees their own note.
+    expect(loadTasterSnapshot(t.db, room(), jon).final?.mine[0]?.note).toBe('Jón on 0');
   });
 
   it('gives a taster the group ranking and only their own sheets and notes', async () => {
@@ -182,7 +209,8 @@ describe('POST /api/rooms/:code/results', () => {
       const results = resultsSnapshotSchema.parse(res.json());
       expect(results.results.ranking.map((r) => r.name)).toEqual(['A', 'B', 'C']);
       expect(results.participants.map((p) => p.displayName)).toEqual(['Jón', 'Sigga']);
-      expect(res.body).not.toMatch(/ on \d|argon2|skal26/);
+      expect(res.body).not.toMatch(/argon2|skal26/);
+      expect(results.results.sheets[0]?.sheets[0]?.comment).toBe('Jón on 0');
     }
   });
 

@@ -50,7 +50,7 @@ A web app for running a group beer tasting.
 | **Criterion**              | A named scoring dimension (e.g. "Ilmur" / "Aroma") with an integer weight in percent.                                                                                                                                                                                    |
 | **Scoring scheme**         | The set of criteria for a room. Weights sum to exactly 100.                                                                                                                                                                                                              |
 | **Round**                  | The tasting of one beer: from when it is shown until its scores are revealed (or it is skipped).                                                                                                                                                                         |
-| **Score sheet**            | One taster's scores for all criteria of one beer, plus an optional tasting note.                                                                                                                                                                                         |
+| **Score sheet**            | One taster's scores for all criteria of one beer, plus an optional one-line **comment** that the group sees after the reveal (milestone 14; earlier rooms had a private tasting note).                                                                                   |
 | **Weighted total**         | A single taster's score for a beer: Σ(score × weight / 100).                                                                                                                                                                                                             |
 | **Beer score**             | The mean of all submitted weighted totals for a beer.                                                                                                                                                                                                                    |
 | **Lineup / tasting order** | The ordered list of beers to taste. Either host-defined or randomised.                                                                                                                                                                                                   |
@@ -87,7 +87,7 @@ Joining a `FINISHED` room shows the read-only results ([§3.4](#34-final-results
 
 1. **Start:** Host clicks **Start tasting**. If random order is selected, the server shuffles the lineup **now** and persists it. Room → `IN_PROGRESS`, round 1 opens.
 2. **Dashboard during a round:** shows the current beer (image, name, producer, style, ABV, volume, country, description when available) and "Beer 2 / 6". It also shows a submission tracker: each taster's name, ✓ once submitted, and **greyed out when offline**. **Score values are never shown before the reveal.**
-3. **Taster phone during a round:** the current beer and one input per criterion. Below them is an optional **tasting note**, then a **Submit** button that is enabled once every criterion has a value. After submitting, the taster sees "Submitted — waiting for the reveal". They can **edit** their sheet until the round is revealed.
+3. **Taster phone during a round:** the current beer and one input per criterion. Below them is an optional one-line **comment** (≤ 80 chars, "shown on the TV after the reveal"), then a **Submit** button that is enabled once every criterion has a value. After submitting, the taster sees "Submitted — waiting for the reveal". They can **edit** their sheet until the round is revealed.
 4. **Reveal** [DECISION]: a **host-triggered** reveal. There is no auto-reveal.
    - The host has one **Reveal** button. While some tasters haven't submitted, it reads "Reveal (3/5)" and asks for confirmation when pressed. This is the "force reveal": missing sheets are simply excluded.
    - Once every taster the room waits for has submitted, the button becomes prominent: "All in — Reveal!"
@@ -95,9 +95,9 @@ Joining a `FINISHED` room shows the read-only results ([§3.4](#34-final-results
    - Reveal requires at least one submitted sheet.
 5. **Reveal, dashboard (shared screen):**
    - The beer score (large), per-criterion averages, and a table of each taster's weighted total and per-criterion scores.
-   - Tasting notes are **not** shown.
+   - Each taster's **comment** is shown in quotes under their name. Comments are never sent before the reveal. Rooms created before milestone 14 have private notes, which are not shown.
    - **"Next up: <beer>"** is shown, so whoever is pouring can prepare [DECISION].
-6. **Reveal, taster phone** [DECISION]: **only** the taster's own scores, weighted total and note, next to the group's beer score and per-criterion averages. Other tasters' individual scores are never sent to phones.
+6. **Reveal, taster phone** [DECISION]: **only** the taster's own scores, weighted total and comment, next to the group's beer score and per-criterion averages. Other tasters' individual scores are never sent to phones.
 7. **Reopen** [DECISION]: while the revealed round is still the current one (before Next beer), the host can **Reopen** it.
    - Existing sheets stay submitted.
    - Every taster gets their sheet back in edit mode with a "Round reopened" banner.
@@ -116,10 +116,10 @@ All host actions above are available both on the dashboard and on any paired hos
 - **Dashboard:** an animated **podium**, revealed 3rd → 2nd → 1st. It is followed by the full ranking table: rank, beer, producer, beer score, per-criterion averages, and number of scores.
   - With 2 ranked beers, the podium shows two steps. With 1, the podium is skipped and the result is shown directly.
   - Skipped beers are not listed.
-- **Taster phones:** the group ranking (beer scores only), next to their **personal ranking**: their own weighted totals and notes for each beer.
+- **Taster phones:** the group ranking (beer scores only), next to their **personal ranking**: their own weighted totals and comments for each beer.
 - **Kept indefinitely** [DECISION]: finished rooms are never deleted, and they are read-only.
-  - Anyone with **room code + password** can open the read-only results page (`/room/:code/results`), which matches the final dashboard: podium, ranking, per-taster table, no notes.
-  - Tasters who still hold their token see their personal view, including their notes.
+  - Anyone with **room code + password** can open the read-only results page (`/room/:code/results`), which matches the final dashboard: podium, ranking, per-taster table with comments (never private notes from older rooms).
+  - Tasters who still hold their token see their personal view, including their own comments or notes.
 - **Awards** (milestone 13, [§5.4](#54-awards)): below the ranking, the dashboard shows up to 6 light-hearted awards, such as "Most generous: Anna" or "Biggest IPA fan: Siggi". The results page shows them too. Phones show the awards plus a few personal stats ("Your favourite style: Stout"). **[DECISION]** Teasing awards (Toughest critic, Fence sitter, Polar opposites) are shown on the shared screen too; the tone is friendly.
 - **Excel export** (milestone 12) **[DECISION: host only]**: the host can download the room's score data as an `.xlsx` file from the final dashboard, from the host remote, and from the results page when the device holds a host or remote token. The file is in the requesting device's language. Sheets:
   1. **Summary:** room name, dates, number of tasters and beers, criteria and weights.
@@ -128,7 +128,7 @@ All host actions above are available both on the dashboard and on any paired hos
   4. **Matrix:** beers down, tasters across, weighted totals, with the beer score at the end.
   5. **Awards:** the awards and the number behind each one.
   - Numbers are stored as numbers (format `0.00`), not text.
-  - **Notes are never exported** (they are private to each taster). Skipped beers are not listed.
+  - The Scores sheet has a **Comment** column. **Private notes from older rooms are never exported.** Skipped beers are not listed.
   - File name: `<room name slug>-<YYYY-MM-DD>.xlsx`.
 
 ### 3.5 Host remote and re-link
@@ -224,7 +224,7 @@ For abandoned or test tastings. **[DECISION]** Cancelling **deletes the room** a
 - **Σ weights must equal exactly 100.** [DECISION] Weights are **integers** to avoid floating-point drift. This is validated on the client (for UX) and on the server (as the authority), using the same shared zod schema.
 - The UI offers a "Distribute evenly" helper. When the split isn't even, the extra points go to the first criteria (e.g. 3 criteria → 34/33/33).
 - **Score scale** [DECISION]: fixed at **1–10 in steps of 0.5**. It is defined once as constants in `packages/shared` (`SCORE_MIN = 1`, `SCORE_MAX = 10`, `SCORE_STEP = 0.5`).
-- Every criterion must be scored for a sheet to be submittable (no partial sheets). The tasting note is optional.
+- Every criterion must be scored for a sheet to be submittable (no partial sheets). The comment is optional.
 - Criteria names are host-entered free text and are **never translated**.
 
 ### 5.2 Calculation
@@ -439,13 +439,13 @@ Manual entry is not a provider. It is always available in the UI and writes a `M
     - Includes the full lineup, including upcoming and skipped beers (needed for "Next up" and skipping).
     - Includes participants with online state, paired remotes, and every taster's scores for revealed rounds.
     - For an `OPEN` round, individual scores are reduced to "submitted: yes/no".
-    - **No tasting notes.**
+    - Shared comments only with revealed sheets; never private notes from older rooms.
   - **Taster snapshot:**
-    - Room info, the current beer, criteria, and the taster's **own** sheets (including notes).
+    - Room info, the current beer, criteria, and the taster's **own** sheets (including their comment or note).
     - For revealed rounds, only the group aggregates (beer score, per-criterion averages, number of scores). The group ranking appears only when `FINISHED`.
-    - **Never** other tasters' individual scores or notes, and no future beers.
+    - **Never** other tasters' individual scores or comments, and no future beers. Comments are for the big screen.
     - A phone holding both a taster token and a host remote token receives both snapshots. The UI keeps them separate: the host controls bar does not render the per-taster score table.
-  - **Results snapshot** (read-only, `FINISHED` rooms, code + password): the same as the host's final view (podium, ranking, per-taster table), with no notes.
+  - **Results snapshot** (read-only, `FINISHED` rooms, code + password): the same as the host's final view (podium, ranking, per-taster table with shared comments), never private notes.
 - A single server process holds the Socket.IO server. No Redis adapter is needed.
 
 ### 7.3 Repository layout
@@ -493,6 +493,8 @@ rooms
   order_mode       MANUAL | RANDOM
   current_round_index   nullable int
   created_at, started_at, finished_at
+  last_activity_at  (milestone 11)
+  shared_comments  bool; true for rooms created since milestone 14, false for older ones
 
 criteria
   id, room_id fk, name, weight (int), position (int)
@@ -532,7 +534,8 @@ rounds
 
 score_sheets
   id, round_id fk, participant_id fk
-  note             nullable text, ≤ 500 chars, visible only to its author
+  note             nullable text: the shared comment (≤ 80 chars), or in rooms with
+                   shared_comments = false a private note (≤ 500 chars) only its author sees
   submitted_at, updated_at
   unique(round_id, participant_id)
 
@@ -596,7 +599,7 @@ Notes:
 
 - Host commands accept the host token or a non-revoked host remote token, and reject participant tokens.
 - A taster can only write their own sheet, and only for the currently `OPEN` round.
-- Snapshot filtering ([§7.2](#72-communication-model)) is covered by tests. A taster must never receive another taster's scores or notes, and no host or results snapshot may contain notes.
+- Snapshot filtering ([§7.2](#72-communication-model)) is covered by tests. A taster must never receive another taster's scores or comments. Host and results snapshots carry shared comments only for revealed rounds, and never private notes from older rooms.
 
 ### 9.5 Data retention [DECISION]
 
@@ -660,7 +663,7 @@ Namespace `/`. Handshake auth: `{ code, tokens: { host?, remote?, participant? }
 
 **Results (from milestone 6):**
 
-- The host snapshot carries `results` (ranking + every sheet, no notes) once FINISHED.
+- The host snapshot carries `results` (ranking + every sheet with its shared comment) once FINISHED.
 - The taster snapshot carries `final`: the ranking without per-criterion averages, plus that taster's own sheets and notes.
 - Ties keep tasting order within a shared rank.
 
@@ -742,12 +745,12 @@ The route component picks the sub-view from the latest snapshot. The UI is a pur
 
 - Large touch targets. For each criterion: the name, the weight shown subtly (e.g. "Bragð · 40%"), and an input.
 - [DECISION] The input is a **slider + numeric readout** from 1 to 10 snapping to 0.5, with **no default value**. Untouched means unscored.
-- **Tasting note:** an optional multi-line text field (≤ 500 chars), private to the taster.
+- **Comment** [DECISION, milestone 14]: an optional one-line field (≤ 80 chars), labelled "Comment — shown on the TV after the reveal". It replaced the private tasting note, which few people used. In rooms created before milestone 14 (`shared_comments = false`), the old private note (≤ 500 chars) is kept and stays private.
 - A sticky **Submit** button shows "3 / 5 scored" until every criterion is scored. After submitting, an **Edit** button is available until the reveal.
 - **Round reopened:** a banner appears and the sheet returns to edit mode.
-- **Round revealed:** own scores + own total + own note, next to the group beer score and per-criterion averages. "See the big screen for everyone's scores."
-- **Final:** group ranking + personal ranking with their notes.
-- Unsubmitted draft values (scores + note) are kept in `localStorage` per round.
+- **Round revealed:** own scores + own total + own comment, next to the group beer score and per-criterion averages. "See the big screen for everyone's scores."
+- **Final:** group ranking + personal ranking with their comments.
+- Unsubmitted draft values (scores + comment) are kept in `localStorage` per round.
 - The Screen Wake Lock API is requested while in a room (best-effort).
 - **Host controls bar** (only if the device holds a host remote token): a compact, collapsible bar with the current context-appropriate action (Start / Reveal (n/m) / Next beer / Reveal final). Less frequent actions (Reopen, Skip, End, Remove) are in a menu, and destructive ones ask for confirmation.
 
@@ -803,10 +806,10 @@ The concept is a **tap-list board / printed score sheet**: dark, flat, typograph
   - Full run: create (with/without passcode gate) → join ×3 → start → submit → reveal → reopen → reveal → next → skip → end → revealFinal.
   - Pairing: remote pairing + revocation; re-link invalidates the old token; expired and reused codes are rejected.
   - Authorization negatives: taster calling host commands, wrong round index, submit after reveal, bad password, duplicate name, duplicate catalog beer.
-  - **Snapshot privacy:** a taster snapshot never contains other tasters' scores or notes; host/results snapshots never contain notes or open-round values.
+  - **Snapshot privacy:** a taster snapshot never contains other tasters' scores or comments; host/results snapshots never contain open-round values or private notes.
 - **Catalog:** the Vínbúðin client is tested against a recorded fixture (including malformed/extra fields). Search normalisation is tested with Icelandic names. CI never hits vinbudin.is.
 - **i18n:** a test asserting `is.json` and `en.json` have identical key sets.
-- **E2E (Playwright, `e2e/`):** one desktop host + two phone-sized tasters run a full 2-beer tasting against the built SPA and the real server: create, join, score with a note, reveal, a phone reloading mid-round and keeping its draft, final podium and ranking, and the results page. `E2E_SCREENSHOTS=<dir>` saves every screen for visual review. Pairing and re-link are covered by component tests plus real-socket server tests.
+- **E2E (Playwright, `e2e/`):** one desktop host + two phone-sized tasters run a full 2-beer tasting against the built SPA and the real server: create, join, score with a comment, reveal (the comment shows on the dashboard), a phone reloading mid-round and keeping its draft, final podium and ranking, and the results page. `E2E_SCREENSHOTS=<dir>` saves every screen for visual review. Pairing and re-link are covered by component tests plus real-socket server tests.
 
 ---
 
@@ -864,7 +867,6 @@ Not in v1. Kept here so v1 design choices don't block them.
 - **Untappd integration:** as a `BeerCatalogProvider` with `search()`, if API credentials become available. Requires Untappd attribution, and must respect their rate limit (~100 calls/hour) through caching.
 - **More catalog categories** (cider, mead, etc.) from Vínbúðin.
 - **Configurable score scale** per room.
-- **Notes on the dashboard:** opt-in sharing of tasting notes with the group.
 - **Export results as an image** (a shareable podium card). The Excel export is planned for milestone 12.
 - **Awards revealed one by one** by the host, like the podium, if a plain list turns out to be too quiet.
 
@@ -896,4 +898,6 @@ Each milestone should end in a working, tested slice.
 12. **Excel export** ([§3.4](#34-final-results)): `exceljs` on the server (lazy-loaded so startup stays fast), `GET /rooms/:code/export.xlsx` with the five sheets, and download buttons on the final dashboard, the remote and the results page. Tests open the generated file and check its sheets, numbers, and that no notes are included.
 13. **Awards** ([§5.4](#54-awards)): `awards.ts` with unit tests for each rule, eligibility and ties; awards in the host, results and taster snapshots; the dashboard and results-page section; personal stats on phones; and the Awards sheet in the export (so 12 before 13, or the sheet is added in 13).
 
-Milestones 1–9, 8b and 11–13 are done. Milestone 10 is still open.
+14. **Shared comments** ([§11.4](#114-taster-portal)): `rooms.shared_comments` (migration: false for existing rooms, true for new ones); a one-line comment field on phones; comments under each taster's name on the revealed score sheet, the results page and in the Excel Scores sheet; the 80-character limit enforced on the server.
+
+Milestones 1–9, 8b and 11–14 are done. Milestone 10 is still open.

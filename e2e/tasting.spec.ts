@@ -71,7 +71,7 @@ test('a full tasting: create, join, score, reveal, reconnect and final results',
   await expect(host.getByRole('heading', { name: 'Lava' })).toBeVisible();
   await expect(jon.getByRole('heading', { name: 'Lava' })).toBeVisible();
   await setScores(jon, 8);
-  await jon.getByLabel(/^Note/).fill('Smoky');
+  await jon.getByLabel(/^Comment/).fill('Smoky, like a campfire');
   await shot(jon, '2-phone-scoring');
   await submit(jon);
   await setScores(sigga, 7);
@@ -82,7 +82,9 @@ test('a full tasting: create, join, score, reveal, reconnect and final results',
   await expect(host.getByText('Average of 2 scores.')).toBeVisible();
   await expect(host.getByText('7.50').first()).toBeVisible();
   await expect(jon.getByText('Group, 2 scores')).toBeVisible();
-  await expect(jon.getByText('Smoky')).toBeVisible();
+  await expect(jon.getByText('Smoky, like a campfire')).toBeVisible();
+  // Comments are shared on the big screen after the reveal.
+  await expect(host.getByText('“Smoky, like a campfire”')).toBeVisible();
   await shot(host, '3-dashboard-revealed');
   await shot(jon, '3-phone-result');
 

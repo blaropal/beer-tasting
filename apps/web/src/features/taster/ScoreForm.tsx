@@ -2,6 +2,7 @@ import { useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   isValidScore,
+  COMMENT_MAX,
   NOTE_MAX,
   SCORE_MAX,
   SCORE_MIN,
@@ -22,6 +23,8 @@ type Props = {
   round: TasterRound;
   criteria: CriterionView[];
   submitting: boolean;
+  /** The note is a shared one-line comment (DESIGN.md §11.4), else a private note. */
+  sharedComments: boolean;
   onSubmit: (scores: Record<string, number>, note: string | null) => void;
 };
 
@@ -29,7 +32,7 @@ type Props = {
  * One slider per criterion, no default value: untouched means unscored
  * (DESIGN.md §11.4). Unsent input survives a refresh.
  */
-export function ScoreForm({ code, round, criteria, submitting, onSubmit }: Props) {
+export function ScoreForm({ code, round, criteria, submitting, sharedComments, onSubmit }: Props) {
   const { t } = useTranslation();
   const locale = useLocale();
   const [draft, setDraft] = useState(() => {
@@ -75,7 +78,11 @@ export function ScoreForm({ code, round, criteria, submitting, onSubmit }: Props
       ))}
 
       <div className="mt-5 flex flex-col gap-2">
-        <NoteField value={draft.note} onChange={(note) => setDraft((d) => ({ ...d, note }))} />
+        {sharedComments ? (
+          <CommentField value={draft.note} onChange={(note) => setDraft((d) => ({ ...d, note }))} />
+        ) : (
+          <NoteField value={draft.note} onChange={(note) => setDraft((d) => ({ ...d, note }))} />
+        )}
       </div>
 
       <div className="mt-4 flex items-baseline justify-between font-mono text-sm text-muted">
@@ -166,6 +173,30 @@ function NoteField({ value, onChange }: { value: string; onChange: (v: string) =
         placeholder={t('taster.notePlaceholder')}
         onChange={(e) => onChange(e.target.value)}
         className="resize-none rounded-sm border border-border bg-transparent px-3 py-2.5 text-base text-text placeholder:text-faint focus:border-accent focus-visible:outline-none"
+      />
+    </>
+  );
+}
+
+/** A one-line comment the group sees on the big screen after the reveal. */
+function CommentField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const { t } = useTranslation();
+  const id = useId();
+  return (
+    <>
+      <label htmlFor={id} className="font-medium">
+        {t('taster.comment')}{' '}
+        <span className="font-normal text-muted">— {t('taster.commentHint')}</span>
+      </label>
+      <input
+        id={id}
+        type="text"
+        value={value}
+        maxLength={COMMENT_MAX}
+        enterKeyHint="done"
+        placeholder={t('taster.commentPlaceholder')}
+        onChange={(e) => onChange(e.target.value)}
+        className="h-12 rounded-sm border border-border bg-transparent px-3 text-base text-text placeholder:text-faint focus:border-accent focus-visible:outline-none"
       />
     </>
   );

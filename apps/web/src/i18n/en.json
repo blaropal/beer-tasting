@@ -288,7 +288,11 @@
     "tapForNote": "Tap a beer to see your scores and note.",
     "relinkedAway": "This device is no longer linked to {{name}}.",
     "announceBeer": "Now tasting: {{name}}",
-    "announceRevealed": "Results for {{name}} are in"
+    "announceRevealed": "Results for {{name}} are in",
+    "comment": "Comment",
+    "commentHint": "shown on the TV after the reveal",
+    "commentPlaceholder": "Sum it up in one line",
+    "yourComment": "Your comment"
   },
   "edit": {
     "save": "Save changes",

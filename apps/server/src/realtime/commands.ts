@@ -1,5 +1,6 @@
 import { and, eq } from 'drizzle-orm';
 import {
+  COMMENT_MAX,
   validateSheetScores,
   type CommandAck,
   type CommandName,
@@ -89,6 +90,9 @@ export const commandHandlers: CommandHandlers = {
     const issues = validateSheetScores(values, criterionIds);
     if (issues.length > 0) {
       return fail('VALIDATION', issues.map((i) => `${i.code}:${i.criterionId}`).join(', '));
+    }
+    if (ctx.room.sharedComments && note !== null && note.length > COMMENT_MAX) {
+      return fail('VALIDATION', `comment:max:${COMMENT_MAX}`);
     }
     const at = ctx.now.toISOString();
     const result = applyCommand(

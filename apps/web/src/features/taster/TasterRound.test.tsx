@@ -36,7 +36,9 @@ describe('scoring', () => {
     criteria.forEach((c, i) => fireEvent.change(slider(c.name), { target: { value: values[i] } }));
     // 0.8 + 1.875 + 3.2 + 0.7 + 1.2 = 7.775
     expect(screen.getByText('7.78')).toBeInTheDocument();
-    await userEvent.type(screen.getByLabelText(/^Note/), 'Grapefruit');
+    const comment = screen.getByLabelText(/^Comment — shown on the TV/);
+    expect(comment).toHaveAttribute('maxLength', '80');
+    await userEvent.type(comment, 'Grapefruit');
     await userEvent.click(submit);
 
     expect(lastSocket().sent).toEqual([
@@ -49,6 +51,15 @@ describe('scoring', () => {
         },
       },
     ]);
+  });
+
+  it('keeps the private note in rooms from before shared comments', async () => {
+    const open = tasterRoundOpen();
+    await show({ ...open, room: { ...open.room, sharedComments: false } });
+    expect(await screen.findByLabelText(/^Note — only you see this/)).toHaveAttribute(
+      'maxLength',
+      '500',
+    );
   });
 
   it('counts a tap on the untouched thumb as a score', async () => {

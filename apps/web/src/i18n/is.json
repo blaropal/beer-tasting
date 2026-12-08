@@ -288,7 +288,11 @@
     "tapForNote": "Ýttu á bjór til að sjá einkunnirnar þínar og athugasemd.",
     "relinkedAway": "Þetta tæki er ekki lengur tengt {{name}}.",
     "announceBeer": "Næsti bjór: {{name}}",
-    "announceRevealed": "Niðurstöður fyrir {{name}} eru komnar"
+    "announceRevealed": "Niðurstöður fyrir {{name}} eru komnar",
+    "comment": "Umsögn",
+    "commentHint": "birtist á skjánum þegar einkunnir eru sýndar",
+    "commentPlaceholder": "Lýstu honum í einni línu",
+    "yourComment": "Þín umsögn"
   },
   "edit": {
     "save": "Vista breytingar",

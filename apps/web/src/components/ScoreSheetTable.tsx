@@ -55,8 +55,17 @@ export function ScoreSheetTable({
       <tbody className={`font-mono ${size === 'large' ? 'text-xl' : 'text-base'}`}>
         {sheets.map((s) => (
           <tr key={s.participantId} className={`${row} border-t border-rule text-right`}>
-            <th scope="row" className="text-left font-sans font-medium">
+            <th scope="row" className="py-2 text-left font-sans font-medium">
               {nameOf(s.participantId)}
+              {s.comment && (
+                <span
+                  className={`block max-w-[32ch] font-normal text-text-2 italic ${
+                    size === 'large' ? 'text-base' : 'text-sm'
+                  }`}
+                >
+                  “{s.comment}”
+                </span>
+              )}
             </th>
             {criteria.map((c) => (
               <td key={c.id} className="px-2">

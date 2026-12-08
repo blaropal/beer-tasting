@@ -59,6 +59,11 @@ export const roomInfoSchema = z.object({
   status: roomStatusSchema,
   orderMode: orderModeSchema,
   createdAt: z.string(),
+  /**
+   * True for rooms created since milestone 14: a taster's comment is shown
+   * to the group after the reveal. Older rooms keep their notes private.
+   */
+  sharedComments: z.boolean(),
 });
 export type RoomInfo = z.infer<typeof roomInfoSchema>;
 
@@ -85,11 +90,15 @@ export const roundResultSchema = z.object({
 });
 export type RoundResult = z.infer<typeof roundResultSchema>;
 
-/** One taster's sheet as the host sees it after the reveal (no note). */
+/**
+ * One taster's sheet as the group sees it after the reveal. `comment` is the
+ * taster's shared comment; always null in rooms with private notes.
+ */
 export const sheetViewSchema = z.object({
   participantId: z.string(),
   scores: scoreMapSchema,
   total: z.number(),
+  comment: z.string().nullable(),
 });
 export type SheetView = z.infer<typeof sheetViewSchema>;
 

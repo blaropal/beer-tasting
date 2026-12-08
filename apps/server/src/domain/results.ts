@@ -19,6 +19,10 @@ import {
   type Reader,
 } from './queries.ts';
 
+/** A sheet's note as the group may see it: only shared comments, never private notes. */
+export const sharedComment = (room: Pick<RoomRow, 'sharedComments'>, note: string | null) =>
+  room.sharedComments ? note : null;
+
 const num = (f: Fraction | null) => (f === null ? null : toNumber(f));
 
 export type ComputedResults = FinalResults & {
@@ -67,6 +71,7 @@ export function computeResults(db: Reader, room: RoomRow): ComputedResults {
       participantId: s.participantId,
       scores: s.scores,
       total: toNumber(result.totals[i]!.total),
+      comment: sharedComment(room, s.note),
     })),
   }));
 
