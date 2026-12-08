@@ -7,20 +7,26 @@ import { awardText, awardWinner } from './awardText.ts';
 type Props = {
   /** Every award that qualified; the pick of up to 6 happens here. */
   awards: Award[];
+  /** When the first award starts fading in, after the podium (see reveal.ts). */
+  startMs?: number;
 };
 
 /**
  * Light-hearted awards below the ranking (DESIGN.md §5.4): hairline rows with
  * the award in mono, the winner in the display font and one line of evidence.
  */
-export function Awards({ awards }: Props) {
+export function Awards({ awards, startMs = 0 }: Props) {
   const { t } = useTranslation();
   const locale = useLocale();
   const picked = selectAwards(awards);
   if (picked.length === 0) return null;
 
   return (
-    <section aria-labelledby="awards-heading">
+    <section
+      aria-labelledby="awards-heading"
+      className="reveal-in"
+      style={{ animationDelay: `${startMs}ms` }}
+    >
       <h2 id="awards-heading" className="pb-3 font-display text-3xl font-extrabold uppercase">
         {t('awards.title')}
       </h2>
@@ -30,7 +36,7 @@ export function Awards({ awards }: Props) {
           return (
             <li
               key={`${award.kind}-${award.style ?? ''}`}
-              style={{ animationDelay: `${3200 + i * 140}ms` }}
+              style={{ animationDelay: `${startMs + i * 140}ms` }}
               className="award-in flex gap-4 border-t border-rule py-3"
             >
               <span className="w-6 pt-1 font-mono text-sm text-faint">{pad2(i + 1)}</span>

@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import type { RankingEntry } from '@beer/shared';
 import { useLocale } from '../../hooks/useLocale.ts';
 import { formatScore } from '../../lib/format.ts';
+import { hasPodium, PODIUM_STEP_DELAY_S } from './reveal.ts';
 
 type Props = { ranking: Pick<RankingEntry, 'beerId' | 'name' | 'brewery' | 'rank' | 'score'>[] };
 
@@ -12,8 +13,6 @@ const STEP_STYLE: Record<number, { height: string; block: string; number: string
   2: { height: 'h-40 lg:h-52', block: 'bg-rule', number: 'text-text' },
   3: { height: 'h-28 lg:h-36', block: 'bg-surface', number: 'text-text-2' },
 };
-/** Reveal 3rd → 2nd → 1st (DESIGN.md §3.4). */
-const REVEAL_DELAY: Record<number, string> = { 3: '0.3s', 2: '1.3s', 1: '2.3s' };
 
 /**
  * Podium for the top three ranks. Tied beers share a step. With fewer than
@@ -22,8 +21,8 @@ const REVEAL_DELAY: Record<number, string> = { 3: '0.3s', 2: '1.3s', 1: '2.3s' }
 export function Podium({ ranking }: Props) {
   const { t } = useTranslation();
   const locale = useLocale();
+  if (!hasPodium(ranking)) return null;
   const ranked = ranking.filter((r) => r.rank !== null);
-  if (ranked.length < 2) return null;
 
   const steps = STEP_ORDER.map((rank) => ({
     rank,
@@ -38,7 +37,7 @@ export function Podium({ ranking }: Props) {
           <li
             key={rank}
             className="podium-rise flex max-w-80 min-w-0 flex-1 flex-col"
-            style={{ animationDelay: REVEAL_DELAY[rank] }}
+            style={{ animationDelay: `${PODIUM_STEP_DELAY_S[rank]}s` }}
           >
             {beers.map((beer) => (
               <div key={beer.beerId} className="mb-3 flex flex-col">

@@ -4,6 +4,7 @@ import type { CriterionView, FinalResults } from '@beer/shared';
 import { ScoreSheetTable } from '../../components/ScoreSheetTable.tsx';
 import { Awards } from './Awards.tsx';
 import { Podium } from './Podium.tsx';
+import { revealTimes } from './reveal.ts';
 import { RankingTable } from './RankingTable.tsx';
 
 type Props = {
@@ -26,6 +27,8 @@ export function FinalResultsView({
 }: Props) {
   const { t } = useTranslation();
   const nameOf = (id: string) => participants.find((p) => p.id === id)?.displayName ?? '—';
+  // The ranking would give the winner away, so it waits for the podium.
+  const { rankingMs, awardsMs } = revealTimes(results.ranking);
 
   if (results.ranking.length === 0) {
     return (
@@ -45,16 +48,24 @@ export function FinalResultsView({
         {actions}
       </div>
       <Podium ranking={results.ranking} />
-      <section aria-labelledby="ranking-heading">
+      <section
+        aria-labelledby="ranking-heading"
+        className="reveal-in"
+        style={{ animationDelay: `${rankingMs}ms` }}
+      >
         <h2 id="ranking-heading" className="pb-3 font-display text-3xl font-extrabold uppercase">
           {t('results.fullRanking')}
         </h2>
         <RankingTable ranking={results.ranking} criteria={criteria} />
       </section>
-      <Awards awards={results.awards} />
+      <Awards awards={results.awards} startMs={awardsMs} />
 
       {showSheets && (
-        <section aria-labelledby="sheets-heading" className="flex flex-col">
+        <section
+          aria-labelledby="sheets-heading"
+          className="reveal-in flex flex-col"
+          style={{ animationDelay: `${awardsMs}ms` }}
+        >
           <h2 id="sheets-heading" className="pb-3 font-display text-3xl font-extrabold uppercase">
             {t('results.sheets')}
           </h2>

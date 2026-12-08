@@ -126,6 +126,10 @@ describe('final results on the dashboard', () => {
       expect.stringMatching(/^03Einstök.*7\.61/),
     ]);
     expect(screen.queryByRole('heading', { name: 'Score sheets' })).not.toBeInTheDocument();
+    // The table waits for the podium so it can't spoil the winner; the awards come last.
+    expect(screen.getByRole('region', { name: 'Full ranking' }).style.animationDelay).toBe(
+      '3400ms',
+    );
 
     const awards = within(screen.getByRole('region', { name: 'Awards' })).getAllByRole('listitem');
     expect(awards.map((a) => a.textContent)).toEqual([

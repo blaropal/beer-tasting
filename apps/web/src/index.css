@@ -74,8 +74,13 @@
 .award-in {
   animation: award-in 0.5s ease-out both;
 }
+/* Sections that wait for the podium before appearing (reveal.ts). */
+.reveal-in {
+  animation: award-in 0.6s ease-out both;
+}
 @media (prefers-reduced-motion: reduce) {
-  .award-in {
+  .award-in,
+  .reveal-in {
     animation: none;
   }
 }
