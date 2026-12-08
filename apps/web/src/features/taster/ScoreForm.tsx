@@ -78,25 +78,28 @@ export function ScoreForm({ code, round, criteria, submitting, onSubmit }: Props
         <CommentField value={draft.note} onChange={(note) => setDraft((d) => ({ ...d, note }))} />
       </div>
 
-      <div className="mt-4 flex items-baseline justify-between font-mono text-sm text-muted">
-        <span>{t('taster.yourTotal')}</span>
-        <span className="text-xl font-semibold text-text">
-          {total === null ? '–' : formatScore(total, locale)}
-        </span>
+      {/* Total and Submit stay together in a solid bar at the bottom of the screen,
+          so neither hides the other and the form scrolls behind it. */}
+      <div className="sticky bottom-0 -mx-5 mt-4 flex flex-col gap-3 border-t border-rule bg-bg px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="flex items-baseline justify-between font-mono text-sm text-muted">
+          <span>{t('taster.yourTotal')}</span>
+          <span className="text-xl font-semibold text-text">
+            {total === null ? '–' : formatScore(total, locale)}
+          </span>
+        </div>
+        <button
+          type="submit"
+          disabled={!complete || submitting}
+          className="flex h-14 items-center justify-between rounded-sm bg-accent px-5 text-lg font-semibold text-on-accent hover:bg-accent-hover disabled:bg-surface disabled:text-muted"
+        >
+          {t('taster.submit')}
+          <span className="font-mono text-sm">
+            {complete
+              ? '→'
+              : t('taster.scoredCount', { done: filled.length, total: criteria.length })}
+          </span>
+        </button>
       </div>
-
-      <button
-        type="submit"
-        disabled={!complete || submitting}
-        className="sticky bottom-3 mt-5 flex h-14 items-center justify-between rounded-sm bg-accent px-5 text-lg font-semibold text-on-accent hover:bg-accent-hover disabled:bg-surface disabled:text-muted"
-      >
-        {t('taster.submit')}
-        <span className="font-mono text-sm">
-          {complete
-            ? '→'
-            : t('taster.scoredCount', { done: filled.length, total: criteria.length })}
-        </span>
-      </button>
       <span className="sr-only" aria-live="polite">
         {total === null ? '' : `${t('taster.yourTotal')} ${formatNumber(total, locale, 2)}`}
       </span>

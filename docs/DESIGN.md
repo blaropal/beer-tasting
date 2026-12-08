@@ -746,7 +746,7 @@ The route component picks the sub-view from the latest snapshot. The UI is a pur
 - Large touch targets. For each criterion: the name, the weight shown subtly (e.g. "Bragð · 40%"), and an input.
 - [DECISION] The input is a **slider + numeric readout** from 1 to 10 snapping to 0.5, with **no default value**. Untouched means unscored.
 - **Comment** [DECISION, milestone 14]: an optional one-line field (≤ 80 chars), labelled "Comment — shown on the TV after the reveal". It replaced the private tasting note, which added little. The `score_sheets.note` column holds it.
-- A sticky **Submit** button shows "3 / 5 scored" until every criterion is scored. After submitting, an **Edit** button is available until the reveal.
+- The running total and the **Submit** button share a solid bar pinned to the bottom of the screen, so neither covers the form. Submit shows "3 / 5 scored" until every criterion is scored. After submitting, an **Edit** button is available until the reveal.
 - **Round reopened:** a banner appears and the sheet returns to edit mode.
 - **Round revealed:** own scores + own total + own comment, next to the group beer score and per-criterion averages. "See the big screen for everyone's scores."
 - **Final:** group ranking + personal ranking with their comments.
