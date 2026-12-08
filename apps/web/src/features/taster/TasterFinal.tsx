@@ -20,7 +20,7 @@ export function TasterFinal({ snapshot }: { snapshot: TasterSnapshot }) {
 
   return (
     <div className="mt-6 flex flex-col">
-      <h1 className="font-display text-5xl leading-[0.92] font-extrabold uppercase">
+      <h1 className="font-display text-5xl leading-[1.02] font-extrabold uppercase">
         {t('results.title')}
       </h1>
       {favouriteEntry && (

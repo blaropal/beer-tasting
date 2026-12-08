@@ -47,7 +47,7 @@ export function Podium({ ranking }: Props) {
                 >
                   {beer.score === null ? '–' : formatScore(beer.score, locale)}
                 </span>
-                <span className="mt-1 font-display text-3xl leading-[0.95] font-extrabold uppercase lg:text-4xl">
+                <span className="mt-1 font-display text-3xl leading-[1.02] font-extrabold uppercase lg:text-4xl">
                   {beer.name}
                 </span>
                 {beer.brewery && <span className="mt-1 text-sm text-muted">{beer.brewery}</span>}

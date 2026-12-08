@@ -89,7 +89,7 @@ function BeerHeader({ round }: { round: Round }) {
         <BeerImage key={beer.imageUrl} url={beer.imageUrl} alt="" className="h-28 w-16" />
       )}
       <div className="flex min-w-0 flex-col gap-1.5">
-        <h1 className="font-display text-5xl leading-[0.92] font-extrabold uppercase">
+        <h1 className="font-display text-5xl leading-[1.02] font-extrabold uppercase">
           {beer.name}
         </h1>
         {meta.length > 0 && <span className="text-muted">{meta.join(' — ')}</span>}

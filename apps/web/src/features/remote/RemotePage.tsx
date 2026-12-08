@@ -51,7 +51,7 @@ export function RemotePage() {
         <p className="text-muted">{t('taster.loading')}</p>
       ) : (
         <>
-          <h1 className="font-display text-5xl leading-[0.92] font-extrabold uppercase">
+          <h1 className="font-display text-5xl leading-[1.02] font-extrabold uppercase">
             {beer?.name ?? snapshot.room.name}
           </h1>
           <HostControls snapshot={snapshot} command={connection.command} />
