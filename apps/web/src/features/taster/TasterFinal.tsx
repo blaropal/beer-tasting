@@ -1,4 +1,4 @@
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import type { TasterSnapshot } from '@beer/shared';
 import { useLocale } from '../../hooks/useLocale.ts';
 import { formatNumber, formatScore, pad2 } from '../../lib/format.ts';
@@ -26,9 +26,13 @@ export function TasterFinal({ snapshot }: { snapshot: TasterSnapshot }) {
       </h1>
       {favouriteEntry && (
         <p className="mt-2 text-muted">
-          {winnerIds.has(favouriteEntry.beerId)
-            ? t('taster.favouriteWon', { name: favouriteEntry.name })
-            : t('taster.favourite', { name: favouriteEntry.name })}
+          <Trans
+            i18nKey={
+              winnerIds.has(favouriteEntry.beerId) ? 'taster.favouriteWon' : 'taster.favourite'
+            }
+            values={{ name: favouriteEntry.name }}
+            components={{ beer: <strong className="font-semibold text-accent" /> }}
+          />
         </p>
       )}
 

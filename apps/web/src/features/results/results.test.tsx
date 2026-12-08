@@ -178,12 +178,15 @@ describe('final results on the phone', () => {
         },
       }),
     );
-    expect(
-      await screen.findByText('Your favourite, Lava, also won the group vote.'),
-    ).toBeInTheDocument();
+    const favourite = await screen.findByText(
+      (_, el) =>
+        el?.tagName === 'P' && el.textContent === 'Your favourite, Lava, also won the group vote.',
+    );
+    // The beer's name stands out in the accent colour.
+    expect(within(favourite).getByText('Lava', { selector: 'strong' })).toHaveClass('text-accent');
     expect(screen.getByText('9.00')).toBeInTheDocument();
     expect(screen.getByText('6.00')).toBeInTheDocument();
-    await userEvent.click(screen.getByText('Lava'));
+    await userEvent.click(screen.getByText('Lava', { selector: 'span' }));
     expect(screen.getByText('Smoky')).toBeVisible();
     expect(screen.getAllByText('9.0').length).toBe(criteria.length);
 
