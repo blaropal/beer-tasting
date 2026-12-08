@@ -24,12 +24,11 @@
       "remote": "fjarstýring",
       "taster": "smakkari"
     },
-    "actions": "Valkostir fyrir {{name}}",
-    "remove": "Fjarlægja af lista",
     "removeConfirm": "Fjarlægja „{{name}}“ af listanum á þessu tæki? Smökkunin sjálf breytist ekki.",
-    "removeHostWarning": "Þetta tæki er stjórnandi smökkunarinnar og stjórnandahlekkurinn glatast. Ef enginn þarf smökkunina skaltu frekar aflýsa henni.",
     "removeYes": "Já, fjarlægja",
-    "keep": "Hætta við"
+    "keep": "Hætta við",
+    "removeLabel": "Fjarlægja {{name}} af listanum",
+    "cancelLabel": "Aflýsa {{name}}"
   },
   "export": {
     "download": "Sækja sem Excel-skjal",

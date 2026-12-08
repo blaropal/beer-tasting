@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { CancelTasting } from '../../components/CancelTasting.tsx';
 import { useLocale } from '../../hooks/useLocale.ts';
+import { errorMessage } from '../../lib/errors.ts';
 import { formatDate } from '../../lib/format.ts';
-import { hostToken, refreshMyTastings } from '../../lib/rooms.ts';
+import { cancelRoom, hostToken, refreshMyTastings } from '../../lib/rooms.ts';
 import { forgetRoom, listMyTastings, type MyTasting } from '../../lib/storage.ts';
 
 /** Where a remembered room opens. */
@@ -15,14 +15,21 @@ function roomPath(tasting: MyTasting): string {
   return `/room/${tasting.code}/remote`;
 }
 
+/** An unfinished tasting this device can cancel; others are only forgotten. */
+const cancellable = (tasting: MyTasting) =>
+  tasting.status !== 'FINISHED' && hostToken(tasting.code) !== undefined;
+
 /**
  * This device's tastings (DESIGN.md §3.6). Statuses are refreshed from the
- * server on open, so cancelled and cleaned-up rooms drop off the list.
+ * server on open, so cancelled and cleaned-up rooms drop off the list. Each
+ * row's × removes it after one confirmation: an unfinished hosted tasting is
+ * cancelled for everyone (§3.7), any other is only forgotten on this device.
  */
 export function MyTastings() {
   const { t } = useTranslation();
+  const locale = useLocale();
   const [tastings, setTastings] = useState(listMyTastings);
-  const [open, setOpen] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -38,8 +45,8 @@ export function MyTastings() {
     };
   }, []);
 
-  const reload = () => {
-    setOpen(null);
+  const removed = () => {
+    setConfirming(null);
     setTastings(listMyTastings());
   };
 
@@ -53,19 +60,36 @@ export function MyTastings() {
           {tastings.map((tasting) => (
             <li key={tasting.code} className="border-t border-rule">
               <div className="flex items-center gap-2">
-                <TastingLink tasting={tasting} />
+                <Link
+                  to={roomPath(tasting)}
+                  className="flex min-h-14 flex-1 flex-wrap items-center gap-x-4 gap-y-1 py-2 text-text hover:text-text"
+                >
+                  <span className="font-medium">{tasting.name}</span>
+                  <span className="ml-auto font-mono text-sm text-muted">
+                    {formatDate(tasting.updatedAt, locale)} —{' '}
+                    {tasting.roles.map((r) => t(`home.role.${r}`)).join(', ')} —{' '}
+                    {t(`home.status.${tasting.status}`)}
+                  </span>
+                </Link>
                 <button
                   type="button"
-                  aria-label={t('home.actions', { name: tasting.name })}
-                  aria-expanded={open === tasting.code}
-                  onClick={() => setOpen((o) => (o === tasting.code ? null : tasting.code))}
-                  className="flex h-11 w-11 shrink-0 items-center justify-center text-xl text-text-2 hover:text-text"
+                  aria-label={
+                    cancellable(tasting)
+                      ? t('home.cancelLabel', { name: tasting.name })
+                      : t('home.removeLabel', { name: tasting.name })
+                  }
+                  onClick={() => setConfirming(tasting.code)}
+                  className="flex h-11 w-11 shrink-0 items-center justify-center text-xl text-muted hover:text-text"
                 >
-                  ⋯
+                  <span aria-hidden="true">×</span>
                 </button>
               </div>
-              {open === tasting.code && (
-                <TastingActions tasting={tasting} onDone={reload} onClose={() => setOpen(null)} />
+              {confirming === tasting.code && (
+                <ConfirmRemove
+                  tasting={tasting}
+                  onDone={removed}
+                  onKeep={() => setConfirming(null)}
+                />
               )}
             </li>
           ))}
@@ -75,82 +99,75 @@ export function MyTastings() {
   );
 }
 
-function TastingLink({ tasting }: { tasting: MyTasting }) {
-  const { t } = useTranslation();
-  const locale = useLocale();
-  return (
-    <Link
-      to={roomPath(tasting)}
-      className="flex min-h-14 flex-1 flex-wrap items-center gap-x-4 gap-y-1 py-2 text-text hover:text-text"
-    >
-      <span className="font-medium">{tasting.name}</span>
-      <span className="ml-auto font-mono text-sm text-muted">
-        {formatDate(tasting.updatedAt, locale)} —{' '}
-        {tasting.roles.map((r) => t(`home.role.${r}`)).join(', ')} —{' '}
-        {t(`home.status.${tasting.status}`)}
-      </span>
-    </Link>
-  );
-}
-
-/** Remove from this device's list, and for an unfinished hosted tasting, cancel it. */
-function TastingActions({
+function ConfirmRemove({
   tasting,
   onDone,
-  onClose,
+  onKeep,
 }: {
   tasting: MyTasting;
   onDone: () => void;
-  onClose: () => void;
+  onKeep: () => void;
 }) {
   const { t } = useTranslation();
-  const [confirmRemove, setConfirmRemove] = useState(false);
   const keepRef = useRef<HTMLButtonElement>(null);
-  const canCancel = tasting.status !== 'FINISHED' && hostToken(tasting.code) !== undefined;
-  const hostsIt = tasting.roles.includes('host') && tasting.status !== 'FINISHED';
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<unknown>(null);
+  const cancel = cancellable(tasting);
 
-  useEffect(() => {
-    if (confirmRemove) keepRef.current?.focus();
-  }, [confirmRemove]);
+  useEffect(() => keepRef.current?.focus(), []);
+
+  async function confirm() {
+    if (!cancel) {
+      forgetRoom(tasting.code);
+      onDone();
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      await cancelRoom(tasting.code);
+      onDone();
+    } catch (err) {
+      setError(err);
+      setBusy(false);
+    }
+  }
 
   return (
-    <div className="flex flex-col gap-3 pb-4">
-      {confirmRemove ? (
-        <div role="group" aria-label={t('home.remove')} className="flex flex-col gap-2">
-          <span className="text-text-2">{t('home.removeConfirm', { name: tasting.name })}</span>
-          {hostsIt && <span className="text-sm text-muted">{t('home.removeHostWarning')}</span>}
-          <div className="flex flex-wrap items-center gap-4">
-            <button
-              type="button"
-              onClick={() => {
-                forgetRoom(tasting.code);
-                onDone();
-              }}
-              className="h-11 rounded-sm border border-border px-4 font-medium hover:border-text-2"
-            >
-              {t('home.removeYes')}
-            </button>
-            <button
-              ref={keepRef}
-              type="button"
-              onClick={onClose}
-              className="min-h-11 text-muted hover:text-text"
-            >
-              {t('home.keep')}
-            </button>
-          </div>
-        </div>
-      ) : (
+    <div
+      role="group"
+      aria-label={
+        cancel ? t('cancelTasting.action') : t('home.removeLabel', { name: tasting.name })
+      }
+      className="flex flex-col gap-3 pb-4"
+    >
+      <span className="text-text-2">
+        {cancel
+          ? t('cancelTasting.confirm', { name: tasting.name })
+          : t('home.removeConfirm', { name: tasting.name })}
+      </span>
+      <div className="flex flex-wrap items-center gap-4">
         <button
           type="button"
-          onClick={() => setConfirmRemove(true)}
-          className="min-h-11 self-start text-sm text-muted underline underline-offset-4 hover:text-text"
+          disabled={busy}
+          onClick={() => void confirm()}
+          className="h-11 rounded-sm bg-accent px-4 font-semibold text-on-accent hover:bg-accent-hover disabled:bg-surface disabled:text-muted"
         >
-          {t('home.remove')}
+          {cancel ? t('cancelTasting.yes') : t('home.removeYes')}
         </button>
-      )}
-      {canCancel && !confirmRemove && (
-        <CancelTasting code={tasting.code} name={tasting.name} onCancelled={onDone} />
+        <button
+          ref={keepRef}
+          type="button"
+          onClick={onKeep}
+          className="min-h-11 px-1 text-muted hover:text-text"
+        >
+          {cancel ? t('cancelTasting.keep') : t('home.keep')}
+        </button>
+      </div>
+      {error !== null && (
+        <p role="alert" className="text-sm text-accent">
+          {errorMessage(t, error)}
+        </p>
       )}
     </div>
   );

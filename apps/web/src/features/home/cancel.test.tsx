@@ -59,10 +59,9 @@ describe('My tastings', () => {
       },
     });
     renderRoute('/');
-    await userEvent.click(screen.getByRole('button', { name: 'Options for Old tasting' }));
-    // A taster can't cancel the tasting, only forget it.
-    expect(screen.queryByRole('button', { name: 'Cancel tasting' })).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Remove from list' }));
+    // A taster can't cancel the tasting, only forget it: one × and one confirmation.
+    await userEvent.click(screen.getByRole('button', { name: 'Remove Old tasting from the list' }));
+    expect(screen.getByText(/Remove “Old tasting” from this device's list\?/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Keep' })).toHaveFocus();
     await userEvent.click(screen.getByRole('button', { name: 'Yes, remove' }));
 
@@ -83,8 +82,7 @@ describe('My tastings', () => {
       'DELETE /rooms/AAAAAA': { status: 204 },
     });
     renderRoute('/');
-    await userEvent.click(screen.getByRole('button', { name: 'Options for Abandoned' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Cancel tasting' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel Abandoned' }));
     const group = screen.getByRole('group', { name: 'Cancel tasting' });
     expect(group).toHaveTextContent("Cancel “Abandoned”? Everyone's scores are deleted.");
     expect(within(group).getByRole('button', { name: 'Keep it' })).toHaveFocus();

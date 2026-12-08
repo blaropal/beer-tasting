@@ -151,7 +151,7 @@ All host actions above are available both on the dashboard and on any paired hos
 
 **Keeping the list current** (milestone 11): when the home page opens, it sends the stored codes and tokens to `POST /api/rooms/status`. That returns each room's current status, or `GONE` when the room no longer exists. Statuses are updated, and `GONE` entries are dropped with their tokens. Without this, a tasting the device last saw "In progress" stays that way forever.
 
-**Removing entries** (milestone 11): every row has a **Remove from list** action. It only forgets the entry and its tokens on this device; the room itself is untouched. For a host row of an unfinished tasting, the confirmation warns that the host link is lost and suggests **Cancel tasting** instead.
+**Removing entries** (milestone 11): every row ends with an **×**, which asks for one confirmation. For an unfinished tasting this device hosts (or holds a remote for), × **cancels** the tasting ([§3.7](#37-cancel-a-tasting-milestone-11)). For any other row it only forgets the entry and its tokens on this device; the room itself is untouched.
 
 ### 3.7 Cancel a tasting (milestone 11)
 
@@ -160,7 +160,7 @@ For abandoned or test tastings. **[DECISION]** Cancelling **deletes the room** a
 - **Who:** the host token or a host remote token.
 - **When:** in `LOBBY` and `IN_PROGRESS`. **[DECISION]** Finished rooms can't be cancelled: they are kept indefinitely ([§9.5](#95-data-retention-decision)) and can only be removed from a device's list.
 - **Where:**
-  - On the **home page**, in the **My tastings** row of an unfinished tasting this device hosts or holds a remote for.
+  - On the **home page**, with the **×** on the **My tastings** row of an unfinished tasting this device hosts or holds a remote for.
   - On the **dashboard**: in the lobby next to "Edit setup", and during the tasting in the lineup panel next to "End tasting now".
   - In the host remote's menu.
 - **Confirmation:** a dialog naming the room: "Cancel '<name>'? Everyone's scores are deleted. This can't be undone." Destructive styling, with focus on the safe button.

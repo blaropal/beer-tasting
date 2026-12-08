@@ -24,12 +24,11 @@
       "remote": "remote",
       "taster": "taster"
     },
-    "actions": "Options for {{name}}",
-    "remove": "Remove from list",
     "removeConfirm": "Remove “{{name}}” from this device's list? The tasting itself is not affected.",
-    "removeHostWarning": "This device hosts it, and the host link will be lost. If nobody needs the tasting, cancel it instead.",
     "removeYes": "Yes, remove",
-    "keep": "Keep"
+    "keep": "Keep",
+    "removeLabel": "Remove {{name}} from the list",
+    "cancelLabel": "Cancel {{name}}"
   },
   "export": {
     "download": "Download as Excel",
