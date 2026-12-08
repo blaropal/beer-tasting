@@ -170,6 +170,43 @@ For abandoned or test tastings. **[DECISION]** Cancelling **deletes the room** a
   3. Phones and remotes show "This tasting was cancelled by the host", with a link home. They forget the room and its tokens.
   4. Later requests for the code get `ROOM_NOT_FOUND`. A command already in flight fails the same way.
 
+### 3.8 Blind tasting and guessing (milestone 15)
+
+A room-level option. Nobody knows which beer is in the glass until it is revealed, and tasters can try to guess it. This turns the evening into a game, and labels and brands can't sway the scores.
+
+**Setting up**
+
+- A **"Blind tasting" (Blindsmökkun)** toggle in the wizard's Order step, also editable in the lobby with Edit setup. It is stored as `rooms.blind_mode`.
+- Turning it on suggests **random order**. A fixed order the host typed in is easy to remember, so random keeps the host guessing too (see [§15](#15-open-questions)).
+- Two guessing options, both on by default when blind mode is on:
+  - **Guess the beer:** pick which beer from the lineup is in the glass.
+  - **Guess the ABV:** a slider in 0.5 % steps. Beers without a known ABV skip it.
+
+**While a round is open**
+
+- **TV:** the beer is shown only as **"Bjór #3"** (its position), without a name, producer, style, ABV, picture or description. "Next up" and the lineup panel are hidden on the TV.
+- **Host remote:** shows the real beer, so the person pouring knows which bottle to open: "Helltu: Lava · næst: Gull".
+- **Phones:** "Bjór #3" too, plus the guesses under the score sliders. "Guess the beer" lists the lineup's beers that have not been revealed yet, so the choices shrink as the evening goes on. Both guesses are optional, and they are sent and edited together with the scores.
+
+**At the reveal**
+
+- The TV reveals the beer's identity together with the scores, with a short "It was … Lava!" moment.
+- Each taster's row on the score sheet shows their guess with ✓ or ✗ (and their ABV guess), next to their comment. Below it: "3 af 5 giskuðu rétt".
+- Phones show the beer's identity, the taster's own guess and whether it was right.
+
+**At the end**
+
+- **"Giskkeppnin" (Guessing game):** a short leaderboard on the final screen, after the ranking: correct beer guesses first, then the smallest average ABV error.
+- **Awards:** "Besta nefið" / "Best nose" (most correct beer guesses) and "Áfengisspámaðurinn" / "ABV whisperer" (smallest average ABV error). They go first after the group's favourite style, and follow the same eligibility rules (at least 3 guesses).
+- **Excel:** the Scores sheet gets "Guess" and "ABV guess" columns, and a new **Guesses** sheet holds the leaderboard.
+
+**Privacy and data**
+
+- Beer identity is removed from taster snapshots of `OPEN` rounds in blind rooms, on the server, as for other private data ([§7.2](#72-communication-model)). Phones also never get upcoming beers' details beyond the names in the guess list.
+- The host snapshot keeps the identity, because the remote needs it. The **dashboard hides it in the UI** while the round is open. The dashboard is the host's own device, so tasters never receive it.
+- Guesses are private until the reveal, like scores: `score_sheets.guess_beer_id` (nullable) and `score_sheets.guess_abv` (nullable).
+- Guesses never affect beer scores.
+
 ---
 
 ## 4. Room state machine
@@ -861,7 +898,9 @@ Files: `Dockerfile`, `.dockerignore`, `fly.toml`, `.github/workflows/{ci,deploy}
 
 Not in v1. Kept here so v1 design choices don't block them.
 
-- **Blind tasting mode:** a room-level toggle. While a round is open, tasters (and optionally the dashboard) see only "Beer #3", and the identity is revealed with the scores. Impact when implemented: add `blind_mode` to `rooms`, strip beer identity from snapshots of `OPEN` rounds, and hide "Next up" on the shared screen (show it on the host remote only). The snapshot-filtering design already supports this.
+- **Accounts** (prerequisite for the next two): today nobody has an account, and a taster is only a name inside one tasting. Hall of fame and taste profiles need a way to recognise the same person and the same group across tastings. Likely shape: sign-in with an email link (no passwords); a taster can link their name in a tasting to their account, opt-in; a host can create a **group** ("Jólabjórshópurinn") that tastings belong to. Things to decide then: what is visible to whom across tastings, deleting an account and its links, and whether anonymous joining stays the default (it should).
+- **Hall of fame:** an all-time ranking of beers across a group's tastings ("Besti jólabjórinn 2024–2026"), with each beer's best score, how often it was tasted and its average. Beers are matched by Vínbúðin product number; manually added beers by name. Needs groups (above).
+- **Taste profile:** a person's history across tastings: favourite styles over time, how generous they are compared with the group, their usual taste twin, and their best guesses from blind tastings. Needs accounts (above).
 - **Open room creation:** remove `CREATOR_PASSCODE`. Before doing so, re-evaluate the Vínbúðin terms of use, abuse limits, and storage growth.
 - **Untappd integration:** as a `BeerCatalogProvider` with `search()`, if API credentials become available. Requires Untappd attribution, and must respect their rate limit (~100 calls/hour) through caching.
 - **More catalog categories** (cider, mead, etc.) from Vínbúðin.
@@ -875,7 +914,11 @@ Not in v1. Kept here so v1 design choices don't block them.
 
 Decide with the owner before or while implementing the affected milestone. Record the answer in the relevant section and remove it from this list.
 
-None at the moment.
+For milestone 15 (blind tasting):
+
+1. **Does the lineup stay visible to tasters?** Guessing the beer needs a list to pick from. The proposal: phones show the lineup's names (not their order) in the lobby and in the guess list. The alternative is a free-text guess, which is much harder to check.
+2. **What about the host, who knows the order?** The host is also a taster and pours the beers. The proposal: with random order the host only sees the current beer on their remote, not the whole order; their guesses still count, on trust. The alternative: the host's guesses are left out of the guessing game.
+3. **Guess options:** the proposal is both "which beer" and "ABV", each optional per taster. Is ABV guessing worth having, or just the beer?
 
 ---
 
@@ -899,4 +942,6 @@ Each milestone should end in a working, tested slice.
 
 14. **Shared comments** ([§11.4](#114-taster-portal)): a one-line comment field on phones; comments under each taster's name on the revealed score sheet, the results page and in the Excel Scores sheet; the 80-character limit in the shared schema. Notes written while testing before this change are shown as comments too.
 
-Milestones 1–9, 8b and 11–14 are done. Milestone 10 is still open.
+15. **Blind tasting and guessing** ([§3.8](#38-blind-tasting-and-guessing-milestone-15)): `rooms.blind_mode` and the guess options, `score_sheets.guess_beer_id` / `guess_abv` (migration); blind filtering in taster snapshots with tests that no identity leaks before the reveal; "Bjór #N" on the TV and phones, the pour hint on the remote; guess inputs on the phone; ✓/✗ at the reveal; the Guessing game leaderboard and the two awards; Excel columns and sheet.
+
+Milestones 1–9, 8b and 11–14 are done. Milestone 10 is still open, and milestone 15 is planned.
