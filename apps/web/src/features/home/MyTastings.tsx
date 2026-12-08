@@ -54,7 +54,7 @@ export function MyTastings() {
   if (tastings.length === 0) return null;
 
   return (
-    <section className="mt-auto pt-12">
+    <section className="mt-12">
       <h2 className="mb-2 font-mono text-sm font-normal text-muted">{t('home.myTastings')}</h2>
       <ul className="border-b border-rule">
         {tastings.map((tasting) => (

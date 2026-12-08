@@ -9,7 +9,7 @@
   },
   "home": {
     "title": "Bjórsmökkun",
-    "intro": "Smakkið saman, gefið einkunnir í símanum og sjáið niðurstöðurnar á stóra skjánum.",
+    "intro": "Smakkið saman, gefið hverjum bjór einkunn í símanum og fylgist með niðurstöðunum á stóra skjánum.",
     "create": "Stofna smökkun",
     "join": "Taka þátt",
     "myTastings": "Mínar smakkanir",
@@ -27,7 +27,24 @@
     "removeYes": "Já, fjarlægja",
     "keep": "Hætta við",
     "removeLabel": "Fjarlægja {{name}} af listanum",
-    "cancelLabel": "Aflýsa {{name}}"
+    "cancelLabel": "Aflýsa {{name}}",
+    "eyebrow": "Einkunnablað fyrir bjórsmakkanir",
+    "howTitle": "Svona virkar þetta",
+    "steps": [
+      {
+        "title": "Settu upp smökkunina",
+        "text": "Veldu bjórana úr úrvali Vínbúðarinnar eða skráðu þína eigin, og veldu hvað er metið."
+      },
+      {
+        "title": "Smakkið og metið",
+        "text": "Allir taka þátt í símanum með kóða og lykilorði og gefa hverjum bjór einkunn þegar hann kemur."
+      },
+      {
+        "title": "Krýnið sigurvegarann",
+        "text": "Einkunnirnar birtast á stóra skjánum eftir hvern bjór og kvöldið endar á verðlaunapallinum."
+      }
+    ],
+    "credit": "Upplýsingar og myndir af bjórum frá vinbudin.is."
   },
   "export": {
     "download": "Sækja sem Excel-skjal",

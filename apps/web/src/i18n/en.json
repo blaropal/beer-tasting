@@ -9,7 +9,7 @@
   },
   "home": {
     "title": "Beer Tasting",
-    "intro": "Taste together, score on your phone and see the results on the big screen.",
+    "intro": "Taste together, score each beer on your phone and watch the results come in on the big screen.",
     "create": "Create tasting",
     "join": "Join tasting",
     "myTastings": "My tastings",
@@ -27,7 +27,24 @@
     "removeYes": "Yes, remove",
     "keep": "Keep",
     "removeLabel": "Remove {{name}} from the list",
-    "cancelLabel": "Cancel {{name}}"
+    "cancelLabel": "Cancel {{name}}",
+    "eyebrow": "Score sheet for beer tastings",
+    "howTitle": "How it works",
+    "steps": [
+      {
+        "title": "Set up the tasting",
+        "text": "Pick the beers from Vínbúðin's selection or add your own, and choose what you score them on."
+      },
+      {
+        "title": "Taste and score",
+        "text": "Everyone joins on their phone with a code and a password, and scores each beer as it comes round."
+      },
+      {
+        "title": "Crown the winner",
+        "text": "The scores are revealed on the big screen after each beer, and the evening ends on the podium."
+      }
+    ],
+    "credit": "Beer information and photos from vinbudin.is."
   },
   "export": {
     "download": "Download as Excel",
