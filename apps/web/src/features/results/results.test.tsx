@@ -125,7 +125,7 @@ describe('final results on the dashboard', () => {
       expect.stringMatching(/^02Úlfur.*7\.78/),
       expect.stringMatching(/^03Einstök.*7\.61/),
     ]);
-    expect(screen.queryByRole('heading', { name: 'Score sheets' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Taster scores' })).not.toBeInTheDocument();
     // The table waits for the podium so it can't spoil the winner; the awards come last.
     expect(screen.getByRole('region', { name: 'Full ranking' }).style.animationDelay).toBe(
       '3400ms',
@@ -232,7 +232,7 @@ describe('results page', () => {
     await userEvent.type(screen.getByLabelText('Password'), 'skal26');
     await userEvent.click(screen.getByRole('button', { name: /Show results/ }));
     expect(await screen.findByRole('list', { name: 'Podium' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Score sheets' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Taster scores' })).toBeInTheDocument();
     await userEvent.click(screen.getAllByText('Lava').at(-1)!);
     expect(screen.getByRole('rowheader', { name: 'Sigga' })).toBeVisible();
     expect(calls).toHaveLength(2);
