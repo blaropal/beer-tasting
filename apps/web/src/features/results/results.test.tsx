@@ -133,9 +133,9 @@ describe('final results on the dashboard', () => {
 
     const awards = within(screen.getByRole('region', { name: 'Awards' })).getAllByRole('listitem');
     expect(awards.map((a) => a.textContent)).toEqual([
-      '01Most generousJón+1.3 above the group average',
-      '02Stout & porter: biggest fanSigga+0.8 above the group average on this style',
-      '03Lone championSiggaGave Lava 9.5, the group 6.3',
+      'Most generousJón+1.3 above the group average',
+      'Stout & porter: biggest fanSigga+0.8 above the group average on this style',
+      'Lone championSiggaGave Lava 9.5, the group 6.3',
     ]);
   });
 

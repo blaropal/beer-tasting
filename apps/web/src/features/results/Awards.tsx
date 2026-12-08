@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { selectAwards, type Award } from '@beer/shared';
 import { useLocale } from '../../hooks/useLocale.ts';
-import { pad2 } from '../../lib/format.ts';
 import { awardText, awardWinner } from './awardText.ts';
 
 type Props = {
@@ -39,7 +38,6 @@ export function Awards({ awards, startMs = 0 }: Props) {
               style={{ animationDelay: `${startMs + i * 140}ms` }}
               className="award-in flex gap-4 border-t border-rule py-3"
             >
-              <span className="w-6 pt-1 font-mono text-sm text-faint">{pad2(i + 1)}</span>
               <span className="flex min-w-0 flex-col gap-0.5">
                 <span className="font-mono text-xs tracking-wide text-accent uppercase">
                   {title}
