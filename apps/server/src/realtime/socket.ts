@@ -19,7 +19,13 @@ import { findRoomByCode } from '../domain/rooms.ts';
 import { loadHostSnapshot, loadTasterSnapshot } from '../domain/snapshots.ts';
 import { tokenMatches } from '../security.ts';
 import { fail, reloadRoom, type CommandHandler, type CommandHandlers } from './commands.ts';
-import { hostChannel, participantChannel, remoteChannel, type RoomHub } from './hub.ts';
+import {
+  hostChannel,
+  participantChannel,
+  remoteChannel,
+  roomChannel,
+  type RoomHub,
+} from './hub.ts';
 
 type SocketData = {
   code: string;
@@ -81,6 +87,7 @@ export function attachSockets(
       return;
     }
 
+    void socket.join(roomChannel(code));
     if (isHost) {
       void socket.join(hostChannel(code));
       if (remoteId) {

@@ -43,6 +43,13 @@
       "when": 1796684662430,
       "tag": "0005_catalog_beers",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1796721790710,
+      "tag": "0006_room_last_activity",
+      "breakpoints": true
     }
   ]
 }

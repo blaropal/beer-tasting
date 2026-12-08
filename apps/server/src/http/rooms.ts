@@ -4,15 +4,18 @@ import {
   joinInputSchema,
   resultsInputSchema,
   roomCodeSchema,
+  roomStatusInputSchema,
   updateRoomInputSchema,
   type CreateRoomResponse,
   type HostSnapshot,
   type JoinResponse,
   type ResultsSnapshot,
+  type RoomStatusResponse,
   type TasterSnapshot,
 } from '@beer/shared';
 import type { Db } from '../db/client.ts';
-import type { RoomRow } from '../db/schema.ts';
+import { eq } from 'drizzle-orm';
+import { rooms, type RoomRow } from '../db/schema.ts';
 import { findParticipantByToken, joinRoom, listParticipants } from '../domain/participants.ts';
 import { loadCriteria } from '../domain/queries.ts';
 import { computeResults } from '../domain/results.ts';
@@ -21,7 +24,7 @@ import { loadHostSnapshot, loadTasterSnapshot } from '../domain/snapshots.ts';
 import type { FailureLimiter } from '../rateLimit.ts';
 import type { RoomHub } from '../realtime/hub.ts';
 import { verifyPassword } from '../security.ts';
-import { bearerToken, isHost } from './auth.ts';
+import { bearerToken, hostTokenValid, isHost } from './auth.ts';
 import { checkCreatorPasscode, passcodeFromHeader } from './creator.ts';
 import { sendError, sendRateLimited, sendValidationError } from './errors.ts';
 
@@ -66,6 +69,44 @@ export function registerRoomRoutes(app: FastifyInstance, deps: RoomRoutesDeps): 
     request.log.info({ code: created.code }, 'room created');
     const response: CreateRoomResponse = created;
     return reply.code(201).send(response);
+  });
+
+  /**
+   * Cancel an unfinished tasting (DESIGN.md §3.7): the room and everything in
+   * it is deleted, and connected devices are told and dropped.
+   */
+  app.delete<CodeParams>('/api/rooms/:code', async (request, reply) => {
+    const room = roomFromParams(db, request);
+    if (!room) return sendError(reply, 'ROOM_NOT_FOUND', 'Room not found');
+    if (!isHost(db, request, room)) return sendError(reply, 'UNAUTHORIZED', 'Host token required');
+    if (room.status === 'FINISHED') {
+      return sendError(reply, 'INVALID_STATE', 'Finished tastings are kept');
+    }
+    db.delete(rooms).where(eq(rooms.id, room.id)).run();
+    request.log.info({ code: room.code }, 'room cancelled');
+    hub.cancelled(room.code);
+    return reply.code(204).send();
+  });
+
+  /**
+   * Current status of the rooms in a device's "My tastings" list (DESIGN.md
+   * §3.6). Each code must come with a token of that room, so this reveals
+   * nothing about rooms the device was never part of.
+   */
+  app.post('/api/rooms/status', async (request, reply) => {
+    const body = roomStatusInputSchema.safeParse(request.body);
+    if (!body.success) return sendValidationError(reply, body.error);
+    const response: RoomStatusResponse = {
+      rooms: body.data.rooms.map(({ code, token }) => {
+        const parsed = roomCodeSchema.safeParse(code.toUpperCase());
+        const room = parsed.success ? findRoomByCode(db, parsed.data) : undefined;
+        const member =
+          room !== undefined &&
+          (hostTokenValid(db, room, token) || !!findParticipantByToken(db, room.id, token));
+        return { code, status: member ? room.status : 'GONE' };
+      }),
+    };
+    return response;
   });
 
   /** Edit the setup while in LOBBY (host only). */

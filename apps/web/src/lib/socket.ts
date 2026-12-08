@@ -24,6 +24,8 @@ export type RoomConnection = {
    * drop that token; the hook then reconnects with whatever is left.
    */
   revoked: CredentialRevoked['kind'] | null;
+  /** The host cancelled the tasting and the room is gone (DESIGN.md §3.7). */
+  cancelled: boolean;
   command: (name: string, payload?: unknown) => Promise<CommandAck>;
 };
 
@@ -48,6 +50,7 @@ export function useRoomConnection(
   const [connected, setConnected] = useState(false);
   const [error, setError] = useState<ConnectionError | null>(null);
   const [revoked, setRevoked] = useState<CredentialRevoked['kind'] | null>(null);
+  const [cancelled, setCancelled] = useState(false);
   const socketRef = useRef<Socket | null>(null);
 
   useEffect(() => {
@@ -81,6 +84,7 @@ export function useRoomConnection(
       const parsed = credentialRevokedSchema.safeParse(raw);
       if (parsed.success) setRevoked(parsed.data.kind);
     });
+    socket.on('roomCancelled', () => setCancelled(true));
     socket.on('snapshot', (raw: unknown) => {
       const parsed = snapshotEventSchema.safeParse(raw);
       if (!parsed.success) return;
@@ -115,6 +119,7 @@ export function useRoomConnection(
     connected,
     error,
     revoked,
+    cancelled,
     command,
   };
 }

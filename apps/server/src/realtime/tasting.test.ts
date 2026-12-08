@@ -115,6 +115,7 @@ describe('tasting loop', () => {
     expect(JSON.stringify(latest(jon))).not.toMatch(/Úlfur|Einstök/);
     const dbRoom = t.db.select().from(rooms).where(eq(rooms.code, code)).get()!;
     expect(dbRoom.startedAt).not.toBeNull();
+    expect(dbRoom.lastActivityAt).toBe(dbRoom.startedAt);
     expect(
       t.db
         .select()

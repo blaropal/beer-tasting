@@ -7,6 +7,7 @@ import type {
   ParticipantView,
 } from '@beer/shared';
 import { BeerImage } from '../../components/BeerImage.tsx';
+import { CancelTasting } from '../../components/CancelTasting.tsx';
 import { ScoreSheetTable } from '../../components/ScoreSheetTable.tsx';
 import { useLocale } from '../../hooks/useLocale.ts';
 import { formatNumber, formatScore, pad2 } from '../../lib/format.ts';
@@ -469,6 +470,11 @@ function LineupPanel({ snapshot, round, runner }: RoundProps) {
           )}
         </div>
       )}
+      <CancelTasting
+        code={snapshot.room.code}
+        name={snapshot.room.name}
+        className="border-t border-rule py-4"
+      />
     </details>
   );
 }

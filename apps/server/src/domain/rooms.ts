@@ -80,6 +80,7 @@ export async function createRoom(
             hostTokenHash: sha256(hostToken),
             orderMode: input.orderMode,
             createdAt: now.toISOString(),
+            lastActivityAt: now.toISOString(),
           })
           .run();
         insertCriteria(tx, roomId, input.criteria, now);

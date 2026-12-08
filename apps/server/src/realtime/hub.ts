@@ -5,6 +5,8 @@ import { listParticipants } from '../domain/participants.ts';
 import { findRoomByCode } from '../domain/rooms.ts';
 import { loadHostSnapshot, loadTasterSnapshot, type Presence } from '../domain/snapshots.ts';
 
+/** Every socket of a room joins this, whatever its role. */
+export const roomChannel = (code: string) => `room:${code}`;
 export const hostChannel = (code: string) => `room:${code}:host`;
 export const participantChannel = (code: string, participantId: string) =>
   `room:${code}:p:${participantId}`;
@@ -106,5 +108,13 @@ export class RoomHub implements Presence {
     const payload: CredentialRevoked = { kind };
     io.to(channel).emit('credentialRevoked', payload);
     io.in(channel).disconnectSockets(true);
+  }
+
+  /** The room was deleted (DESIGN.md §3.7): tell everyone, then drop them. */
+  cancelled(code: string): void {
+    const io = this.io;
+    if (!io) return;
+    io.to(roomChannel(code)).emit('roomCancelled', {});
+    io.in(roomChannel(code)).disconnectSockets(true);
   }
 }

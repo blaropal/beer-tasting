@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { HostSnapshot } from '@beer/shared';
+import { CancelTasting } from '../../components/CancelTasting.tsx';
 import { errorMessage } from '../../lib/errors.ts';
 import { pad2 } from '../../lib/format.ts';
 import type { RoomConnection } from '../../lib/socket.ts';
@@ -103,7 +104,7 @@ export function HostControls({ snapshot, command }: Props) {
             {primary.label}
           </button>
         )}
-        {(canReopen || canEnd) && (
+        {room.status !== 'FINISHED' && (
           <details className="relative">
             <summary
               aria-label={t('controls.more')}
@@ -144,6 +145,11 @@ export function HostControls({ snapshot, command }: Props) {
                     {t('host.endTasting')}
                   </button>
                 ))}
+              <CancelTasting
+                code={room.code}
+                name={room.name}
+                className="border-t border-rule px-3"
+              />
             </div>
           </details>
         )}

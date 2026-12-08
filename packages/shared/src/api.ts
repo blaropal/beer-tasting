@@ -282,6 +282,23 @@ export type PairResponse = z.infer<typeof pairResponseSchema>;
 export const credentialRevokedSchema = z.object({ kind: z.enum(['remote', 'participant']) });
 export type CredentialRevoked = z.infer<typeof credentialRevokedSchema>;
 
+/** Body of `POST /rooms/status`: one stored token per room (DESIGN.md §3.6). */
+export const MAX_STATUS_ROOMS = 50;
+export const roomStatusInputSchema = z.object({
+  rooms: z
+    .array(z.object({ code: z.string().min(1).max(12), token: z.string().min(1).max(200) }))
+    .max(MAX_STATUS_ROOMS),
+});
+export type RoomStatusInput = z.infer<typeof roomStatusInputSchema>;
+
+/** `GONE`: deleted, cancelled, or the token no longer belongs to the room. */
+export const roomStatusResponseSchema = z.object({
+  rooms: z.array(
+    z.object({ code: z.string(), status: z.union([roomStatusSchema, z.literal('GONE')]) }),
+  ),
+});
+export type RoomStatusResponse = z.infer<typeof roomStatusResponseSchema>;
+
 /** A beer from the cached catalog (DESIGN.md §6), as offered when building a lineup. */
 export const catalogBeerSchema = z.object({
   source: z.literal('VINBUDIN'),

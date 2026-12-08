@@ -5,7 +5,7 @@ import { createPairingCode } from '../domain/pairing.ts';
 import { findRoomByCode } from '../domain/rooms.ts';
 import { createTestApp, type TestApp } from '../test/helpers.ts';
 import { createRoom } from '../test/sockets.ts';
-import { runCleanup, UNSTARTED_ROOM_TTL_MS } from './cleanup.ts';
+import { INACTIVE_ROOM_TTL_MS, runCleanup, UNSTARTED_ROOM_TTL_MS } from './cleanup.ts';
 
 let t: TestApp;
 beforeEach(async () => {
@@ -19,7 +19,7 @@ async function roomCreatedAt(createdAt: Date, status: 'LOBBY' | 'IN_PROGRESS' | 
   const { code } = await createRoom(t);
   t.db
     .update(rooms)
-    .set({ createdAt: createdAt.toISOString(), status })
+    .set({ createdAt: createdAt.toISOString(), lastActivityAt: createdAt.toISOString(), status })
     .where(eq(rooms.code, code))
     .run();
   return code;
@@ -41,6 +41,24 @@ describe('runCleanup', () => {
     for (const code of [recentLobby, oldFinished, oldInProgress]) {
       expect(findRoomByCode(t.db, code)).toBeDefined();
     }
+  });
+
+  it('deletes IN_PROGRESS rooms after 30 days without activity', async () => {
+    const now = new Date('2026-12-20T12:00:00Z');
+    const stale = new Date(now.getTime() - INACTIVE_ROOM_TTL_MS - 1000);
+    const staleRoom = await roomCreatedAt(stale, 'IN_PROGRESS');
+    const activeRoom = await roomCreatedAt(stale, 'IN_PROGRESS');
+    t.db
+      .update(rooms)
+      .set({ lastActivityAt: new Date(now.getTime() - 60_000).toISOString() })
+      .where(eq(rooms.code, activeRoom))
+      .run();
+    const staleFinished = await roomCreatedAt(stale, 'FINISHED');
+
+    expect(runCleanup(t.db, now).rooms).toBe(1);
+    expect(findRoomByCode(t.db, staleRoom)).toBeUndefined();
+    expect(findRoomByCode(t.db, activeRoom)).toBeDefined();
+    expect(findRoomByCode(t.db, staleFinished)).toBeDefined();
   });
 
   it('purges used and expired pairing codes', async () => {

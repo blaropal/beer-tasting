@@ -37,6 +37,8 @@ export const rooms = sqliteTable('rooms', {
   createdAt: text('created_at').notNull(),
   startedAt: text('started_at'),
   finishedAt: text('finished_at'),
+  /** Last host command or sheet submit; drives the 30-day IN_PROGRESS clean-up (DESIGN.md §9.5). */
+  lastActivityAt: text('last_activity_at'),
 });
 
 export const criteria = sqliteTable(

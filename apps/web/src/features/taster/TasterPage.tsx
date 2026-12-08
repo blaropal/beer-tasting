@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useParams } from 'react-router';
 import type { TasterSnapshot } from '@beer/shared';
 import { LanguageToggle } from '../../components/LanguageToggle.tsx';
+import { RoomCancelled } from '../../components/RoomCancelled.tsx';
 import { useRoomConnection } from '../../lib/socket.ts';
 import { rememberTasting } from '../../lib/storage.ts';
 import { useCredentials } from '../../lib/useCredentials.ts';
@@ -52,7 +53,7 @@ export function TasterPage() {
     }
   }, [connection.revoked, drop, snapshot]);
 
-  if (!token && !connection.error && relinkedAway === null) {
+  if (!token && !connection.error && relinkedAway === null && !connection.cancelled) {
     return <Navigate to={`/join/${code}`} replace />;
   }
 
@@ -77,7 +78,7 @@ export function TasterPage() {
           {t('host.reconnecting')}
         </p>
       )}
-      {connection.host && token && (
+      {connection.host && token && !connection.cancelled && (
         <div className="sticky top-0 z-10 bg-bg pb-2">
           <HostControls snapshot={connection.host} command={connection.command} />
         </div>
@@ -90,7 +91,9 @@ export function TasterPage() {
           : ''}
       </p>
       <main className="flex flex-1 flex-col">
-        {relinkedAway !== null ? (
+        {connection.cancelled ? (
+          <RoomCancelled code={code} />
+        ) : relinkedAway !== null ? (
           <Message text={t('taster.relinkedAway', { name: relinkedAway })} />
         ) : connection.error ? (
           <Message text={t('taster.lostAccess')}>

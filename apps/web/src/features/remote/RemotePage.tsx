@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useParams } from 'react-router';
 import { LanguageToggle } from '../../components/LanguageToggle.tsx';
+import { RoomCancelled } from '../../components/RoomCancelled.tsx';
 import { useRoomConnection } from '../../lib/socket.ts';
 import { rememberTasting } from '../../lib/storage.ts';
 import { useCredentials } from '../../lib/useCredentials.ts';
@@ -42,7 +43,9 @@ export function RemotePage() {
         <span className="truncate">{snapshot?.room.name ?? t('remote.title')}</span>
         <LanguageToggle />
       </header>
-      {!credentials.remote ? (
+      {connection.cancelled ? (
+        <RoomCancelled code={code} />
+      ) : !credentials.remote ? (
         <div className="flex flex-col gap-4">
           <p className="text-lg">{t('remote.noAccess')}</p>
           <Link to="/">← {t('notFound.home')}</Link>

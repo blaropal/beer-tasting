@@ -141,6 +141,10 @@ export function applyCommand(
     if (!result.ok) return result;
     if (result.changed) persist(tx, room, before, result.state, result.effects, options.now);
     options.alsoWrite?.(tx, result.state);
+    tx.update(rooms)
+      .set({ lastActivityAt: options.now.toISOString() })
+      .where(eq(rooms.id, room.id))
+      .run();
     return result;
   });
 }

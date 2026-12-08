@@ -23,7 +23,20 @@
       "host": "host",
       "remote": "remote",
       "taster": "taster"
-    }
+    },
+    "actions": "Options for {{name}}",
+    "remove": "Remove from list",
+    "removeConfirm": "Remove “{{name}}” from this device's list? The tasting itself is not affected.",
+    "removeHostWarning": "This device hosts it, and the host link will be lost. If nobody needs the tasting, cancel it instead.",
+    "removeYes": "Yes, remove",
+    "keep": "Keep"
+  },
+  "cancelTasting": {
+    "action": "Cancel tasting",
+    "confirm": "Cancel “{{name}}”? Everyone's scores are deleted. This can't be undone.",
+    "yes": "Yes, cancel tasting",
+    "keep": "Keep it",
+    "cancelled": "The host cancelled this tasting."
   },
   "create": {
     "title": "Create tasting",

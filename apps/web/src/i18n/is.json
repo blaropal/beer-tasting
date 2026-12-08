@@ -23,7 +23,20 @@
       "host": "stjórnandi",
       "remote": "fjarstýring",
       "taster": "smakkari"
-    }
+    },
+    "actions": "Valkostir fyrir {{name}}",
+    "remove": "Fjarlægja af lista",
+    "removeConfirm": "Fjarlægja „{{name}}“ af listanum á þessu tæki? Smökkunin sjálf breytist ekki.",
+    "removeHostWarning": "Þetta tæki er stjórnandi smökkunarinnar og stjórnandahlekkurinn glatast. Ef enginn þarf smökkunina skaltu frekar aflýsa henni.",
+    "removeYes": "Já, fjarlægja",
+    "keep": "Hætta við"
+  },
+  "cancelTasting": {
+    "action": "Aflýsa smökkun",
+    "confirm": "Aflýsa „{{name}}“? Öllum einkunnum verður eytt. Ekki er hægt að afturkalla það.",
+    "yes": "Já, aflýsa",
+    "keep": "Nei, halda áfram",
+    "cancelled": "Stjórnandinn aflýsti þessari smökkun."
   },
   "create": {
     "title": "Stofna smökkun",

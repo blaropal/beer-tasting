@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import type { ParticipantView } from '@beer/shared';
 import { LanguageToggle } from '../../components/LanguageToggle.tsx';
+import { RoomCancelled } from '../../components/RoomCancelled.tsx';
 import { useRoomConnection } from '../../lib/socket.ts';
 import { rememberTasting } from '../../lib/storage.ts';
 import { useCredentials } from '../../lib/useCredentials.ts';
@@ -87,7 +88,7 @@ export function HostDashboardPage() {
           </span>
         )}
         <span className="flex-1" />
-        {snapshot && snapshot.room.status !== 'FINISHED' && (
+        {snapshot && !connection.cancelled && snapshot.room.status !== 'FINISHED' && (
           <button
             type="button"
             onClick={() => setPairTarget({ purpose: 'HOST_REMOTE' })}
@@ -102,7 +103,9 @@ export function HostDashboardPage() {
         <LanguageToggle />
       </header>
 
-      {noAccess ? (
+      {connection.cancelled ? (
+        <RoomCancelled code={code} />
+      ) : noAccess ? (
         <div className="mt-10 flex flex-col gap-4">
           <p className="text-lg">{t('host.noAccess')}</p>
           <Link to="/">← {t('notFound.home')}</Link>
@@ -128,7 +131,7 @@ export function HostDashboardPage() {
         </main>
       ) : null}
 
-      {snapshot && pairTarget && !noAccess && (
+      {snapshot && pairTarget && !noAccess && !connection.cancelled && (
         <PairingDialog
           command={connection.command}
           target={pairTarget}

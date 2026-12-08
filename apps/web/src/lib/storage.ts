@@ -165,3 +165,21 @@ export function rememberTasting(update: MyTastingUpdate, now: Date = new Date())
 export function forgetTasting(code: string): void {
   write(KEYS.myTastings, JSON.stringify(listMyTastings().filter((t) => t.code !== code)));
 }
+
+/** Updates a remembered room's status without moving it in the list. */
+export function setTastingStatus(code: string, status: MyTasting['status']): void {
+  write(
+    KEYS.myTastings,
+    JSON.stringify(listMyTastings().map((t) => (t.code === code ? { ...t, status } : t))),
+  );
+}
+
+/**
+ * Forgets everything this device knows about a room: the list entry, its
+ * tokens and the host's copy of the password (DESIGN.md §3.6, §3.7).
+ */
+export function forgetRoom(code: string): void {
+  forgetTasting(code);
+  write(KEYS.credentials(code), null);
+  write(roomPasswordKey(code), null);
+}

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import type { HostSnapshot, ParticipantView } from '@beer/shared';
+import { CancelTasting } from '../../components/CancelTasting.tsx';
 import { QrCode } from '../../components/QrCode.tsx';
 import type { RoomConnection } from '../../lib/socket.ts';
 import { getRoomPassword } from '../../lib/storage.ts';
@@ -153,6 +154,7 @@ export function HostLobby({ snapshot, hostToken, command, onRelink }: Props) {
             {errorMessage(t, runner.error)}
           </p>
         )}
+        <CancelTasting code={code} name={snapshot.room.name} className="pt-4" />
       </section>
     </main>
   );
