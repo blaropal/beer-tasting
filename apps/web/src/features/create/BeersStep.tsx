@@ -102,9 +102,23 @@ export function BeersStep({ beers, onChange, showErrors }: Props) {
         </Button>
       ) : (
         <div className="flex flex-col gap-8 border-t border-rule pt-6">
-          <h2 className="-mb-3 font-mono text-sm font-normal text-muted">
-            {editingKey === null ? t('create.beers.manualTitle') : t('create.beers.editTitle')}
-          </h2>
+          <div className="-mb-3 flex items-center justify-between gap-4">
+            <h2 className="font-mono text-sm font-normal text-muted">
+              {editingKey === null ? t('create.beers.manualTitle') : t('create.beers.editTitle')}
+            </h2>
+            {editingKey === null && (
+              <button
+                type="button"
+                onClick={close}
+                className="flex min-h-11 items-center gap-2 px-1 text-muted hover:text-text"
+              >
+                <span aria-hidden="true" className="text-xl leading-none">
+                  ×
+                </span>
+                {t('create.beers.manualClose')}
+              </button>
+            )}
+          </div>
           <form ref={formRef} onSubmit={submit} className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
             <TextField
               className="sm:col-span-2"
@@ -153,9 +167,11 @@ export function BeersStep({ beers, onChange, showErrors }: Props) {
               <Button type="submit" disabled={full}>
                 {editingKey === null ? `+ ${t('create.beers.add')}` : t('create.beers.save')}
               </Button>
-              <Button variant="text" onClick={close}>
-                {editingKey !== null ? t('create.beers.cancel') : t('create.beers.manualClose')}
-              </Button>
+              {editingKey !== null && (
+                <Button variant="text" onClick={close}>
+                  {t('create.beers.cancel')}
+                </Button>
+              )}
             </div>
           </form>
         </div>
