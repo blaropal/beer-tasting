@@ -20,7 +20,7 @@ export const criteria: CriterionView[] = [
   { id: 'c-appearance', name: 'Útlit', weight: 10, position: 0 },
   { id: 'c-aroma', name: 'Ilmur', weight: 25, position: 1 },
   { id: 'c-taste', name: 'Bragð', weight: 40, position: 2 },
-  { id: 'c-mouthfeel', name: 'Munnfylli', weight: 10, position: 3 },
+  { id: 'c-mouthfeel', name: 'Munnáferð', weight: 10, position: 3 },
   { id: 'c-overall', name: 'Heildarmat', weight: 15, position: 4 },
 ];
 

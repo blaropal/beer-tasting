@@ -47,7 +47,7 @@ describe('POST /api/rooms', () => {
       ['Útlit', 10],
       ['Ilmur', 25],
       ['Bragð', 40],
-      ['Munnfylli', 10],
+      ['Munnáferð', 10],
       ['Heildarmat', 15],
     ]);
     const beerRows = t.db.select().from(beers).where(eq(beers.roomId, room.id)).all();
@@ -169,7 +169,7 @@ describe('GET /api/rooms/:code/snapshot', () => {
       'Útlit',
       'Ilmur',
       'Bragð',
-      'Munnfylli',
+      'Munnáferð',
       'Heildarmat',
     ]);
     expect(snapshot.beers.map((b) => [b.name, b.configPosition, b.skipped])).toEqual([

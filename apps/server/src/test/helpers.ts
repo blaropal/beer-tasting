@@ -35,7 +35,7 @@ export const validRoomInput = (): CreateRoomInput => ({
     { name: 'Útlit', weight: 10 },
     { name: 'Ilmur', weight: 25 },
     { name: 'Bragð', weight: 40 },
-    { name: 'Munnfylli', weight: 10 },
+    { name: 'Munnáferð', weight: 10 },
     { name: 'Heildarmat', weight: 15 },
   ],
   beers: [
