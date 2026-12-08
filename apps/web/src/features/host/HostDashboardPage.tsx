@@ -93,11 +93,11 @@ export function HostDashboardPage() {
           <button
             type="button"
             onClick={() => setPairTarget({ purpose: 'HOST_REMOTE' })}
-            className="flex h-10 items-center rounded-sm border border-border px-4 font-medium hover:border-text-2"
+            className="flex min-h-10 items-center gap-2 font-mono text-sm text-muted hover:text-text"
           >
             {t('host.pairRemote')}
             {snapshot.remotes.length > 0 && (
-              <span className="ml-2 font-mono text-sm text-muted">{snapshot.remotes.length}</span>
+              <span className="text-faint">· {snapshot.remotes.length}</span>
             )}
           </button>
         )}

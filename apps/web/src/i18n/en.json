@@ -206,7 +206,7 @@
     "beerOf": "Beer {{position}} of {{total}}",
     "revealed": "revealed",
     "finalSubtitle": "Final results",
-    "pairRemote": "Pair host remote",
+    "pairRemote": "Control from phone",
     "relink": "Re-link",
     "relinkLabel": "Re-link {{name}}",
     "manageLabel": "Manage {{name}}",
@@ -329,7 +329,7 @@
     "show": "Show results"
   },
   "pairing": {
-    "remoteTitle": "Pair host remote",
+    "remoteTitle": "Control from your phone",
     "relinkTitle": "Re-link {{name}}",
     "close": "Close",
     "qrLabel": "QR code for pairing",
@@ -338,7 +338,7 @@
     "singleUse": "Works once, for 2 minutes.",
     "expired": "Code expired",
     "newCode": "New code",
-    "paired": "Paired remotes",
+    "paired": "Phones with control",
     "revoke": "Revoke",
     "revokeLabel": "Revoke {{label}}"
   },

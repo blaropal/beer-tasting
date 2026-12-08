@@ -206,7 +206,7 @@
     "beerOf": "Bjór {{position}} af {{total}}",
     "revealed": "sýnt",
     "finalSubtitle": "Lokaniðurstöður",
-    "pairRemote": "Para fjarstýringu",
+    "pairRemote": "Stjórna úr síma",
     "relink": "Tengja aftur",
     "relinkLabel": "Tengja {{name}} aftur",
     "manageLabel": "Stjórna {{name}}",
@@ -329,7 +329,7 @@
     "show": "Sýna úrslit"
   },
   "pairing": {
-    "remoteTitle": "Para fjarstýringu",
+    "remoteTitle": "Stjórna úr síma",
     "relinkTitle": "Tengja {{name}} aftur",
     "close": "Loka",
     "qrLabel": "QR-kóði til að para",
@@ -338,7 +338,7 @@
     "singleUse": "Virkar einu sinni, í 2 mínútur.",
     "expired": "Kóðinn er útrunninn",
     "newCode": "Nýr kóði",
-    "paired": "Paraðar fjarstýringar",
+    "paired": "Símar með stjórn",
     "revoke": "Afturkalla",
     "revokeLabel": "Afturkalla {{label}}"
   },

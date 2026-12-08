@@ -135,7 +135,7 @@ All host actions above are available both on the dashboard and on any paired hos
 
 **Host remote** [DECISION]:
 
-1. On the dashboard, the host clicks **"Pair host remote"**. A QR code appears with a **single-use pairing code that expires after 2 minutes**. It is only shown after this click, because the dashboard is on a shared screen.
+1. On the dashboard, the host clicks **"Control from phone"** ("Stjórna úr síma", a quiet text link in the dashboard header). A QR code appears with a **single-use pairing code that expires after 2 minutes**. It is only shown after this click, because the dashboard is on a shared screen.
 2. The host scans it with their phone, which receives its own **host remote token**.
 3. On a phone that is also a taster, the taster view gets a compact **host controls** bar: Start / Reveal / Reopen / Next / Skip / End / Reveal final. A phone with only a remote token gets a remote-only view.
 4. The dashboard lists paired remotes, and the host can **revoke** any of them.
@@ -726,7 +726,7 @@ The route component picks the sub-view from the latest snapshot. The UI is a pur
   - Big room code, and the password (hidden by default, with a toggle to show it).
   - A **join QR** linking to `/join/:code`, with the prompt "Tasting too? Scan with your phone."
   - A live list of joined tasters with online dots.
-  - **Pair host remote**, **Start tasting** (disabled with 0 tasters), and an edit-config link.
+  - **Control from phone**, **Start tasting** (disabled with 0 tasters), and an edit-config link.
 - **Round open:**
   - Beer card: image with a placeholder fallback, name, producer, style, ABV, volume, country, description.
   - Progress "Beer 3 / 8".

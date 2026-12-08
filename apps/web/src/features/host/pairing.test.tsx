@@ -41,7 +41,7 @@ describe('pairing a host remote', () => {
     const socket = await show(hostSnapshot());
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Pair host remote' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Control from phone' }));
     expect(await screen.findByRole('img', { name: 'QR code for pairing' })).toBeInTheDocument();
     expect(socket.sent).toEqual([
       { name: 'host:createPairingCode', payload: { purpose: 'HOST_REMOTE' } },
@@ -61,7 +61,7 @@ describe('pairing a host remote', () => {
         remotes: [{ id: 'r1', label: 'iPhone', createdAt: future(), online: false }],
       }),
     );
-    await userEvent.click(await screen.findByRole('button', { name: /Pair host remote/ }));
+    await userEvent.click(await screen.findByRole('button', { name: /Control from phone/ }));
     expect(screen.getByText('offline')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Revoke iPhone' }));
     expect(socket.sent.at(-1)).toEqual({ name: 'host:revokeRemote', payload: { remoteId: 'r1' } });
@@ -73,7 +73,7 @@ describe('pairing a host remote', () => {
       ok: true,
       data: { code: 'old', expiresAt: new Date(Date.now() - 1000).toISOString() },
     });
-    await userEvent.click(await screen.findByRole('button', { name: 'Pair host remote' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Control from phone' }));
     expect(await screen.findByText('Code expired')).toBeInTheDocument();
     socket.respond = () => ({ ok: true, data: { code: 'new', expiresAt: future() } });
     await userEvent.click(screen.getByRole('button', { name: 'New code' }));
@@ -83,7 +83,7 @@ describe('pairing a host remote', () => {
 
   it('takes focus, closes with Escape and gives focus back', async () => {
     await show(hostSnapshot());
-    const opener = await screen.findByRole('button', { name: 'Pair host remote' });
+    const opener = await screen.findByRole('button', { name: 'Control from phone' });
     await userEvent.click(opener);
     await screen.findByRole('dialog');
     expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus();
