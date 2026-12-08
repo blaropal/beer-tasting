@@ -11,6 +11,7 @@ import { useCredentials } from '../../lib/useCredentials.ts';
 import { FinalResultsView } from '../results/FinalResultsView.tsx';
 import { consumeHostFragment } from './hostAccess.ts';
 import { HostLobby } from './HostLobby.tsx';
+import { HostMenu } from './HostMenu.tsx';
 import { HostRound } from './HostRound.tsx';
 import { PairingDialog } from './PairingDialog.tsx';
 
@@ -90,16 +91,15 @@ export function HostDashboardPage() {
         )}
         <span className="flex-1" />
         {snapshot && !connection.cancelled && snapshot.room.status !== 'FINISHED' && (
-          <button
-            type="button"
-            onClick={() => setPairTarget({ purpose: 'HOST_REMOTE' })}
-            className="flex min-h-10 items-center gap-2 font-mono text-sm text-muted hover:text-text"
-          >
-            {t('host.pairRemote')}
-            {snapshot.remotes.length > 0 && (
-              <span className="text-faint">· {snapshot.remotes.length}</span>
-            )}
-          </button>
+          <HostMenu
+            items={[
+              {
+                label: t('host.pairRemote'),
+                ...(snapshot.remotes.length > 0 && { detail: String(snapshot.remotes.length) }),
+                onSelect: () => setPairTarget({ purpose: 'HOST_REMOTE' }),
+              },
+            ]}
+          />
         )}
         <LanguageToggle />
       </header>

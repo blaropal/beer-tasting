@@ -19,6 +19,12 @@ beforeEach(async () => {
   await setLocale('en');
 });
 
+/** The remote option sits behind the header's ☰ menu. */
+async function openRemoteOption() {
+  await userEvent.click(await screen.findByRole('button', { name: 'Menu' }));
+  await userEvent.click(screen.getByRole('menuitem', { name: /Control from phone/ }));
+}
+
 async function show(
   snapshot: HostSnapshot,
   tokens: { host?: string; remote?: string } = { host: 'tok' },
@@ -37,11 +43,22 @@ async function show(
 }
 
 describe('pairing a host remote', () => {
+  it('keeps the option in a small menu that closes with Escape', async () => {
+    await show(hostSnapshot());
+    expect(screen.queryByRole('menuitem')).not.toBeInTheDocument();
+    const menu = await screen.findByRole('button', { name: 'Menu' });
+    await userEvent.click(menu);
+    expect(screen.getByRole('menuitem', { name: 'Control from phone' })).toHaveFocus();
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    expect(menu).toHaveFocus();
+  });
+
   it('shows a single-use QR on request and closes once a remote pairs', async () => {
     const socket = await show(hostSnapshot());
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Control from phone' }));
+    await openRemoteOption();
     expect(await screen.findByRole('img', { name: 'QR code for pairing' })).toBeInTheDocument();
     expect(socket.sent).toEqual([
       { name: 'host:createPairingCode', payload: { purpose: 'HOST_REMOTE' } },
@@ -61,7 +78,7 @@ describe('pairing a host remote', () => {
         remotes: [{ id: 'r1', label: 'iPhone', createdAt: future(), online: false }],
       }),
     );
-    await userEvent.click(await screen.findByRole('button', { name: /Control from phone/ }));
+    await openRemoteOption();
     expect(screen.getByText('offline')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Revoke iPhone' }));
     expect(socket.sent.at(-1)).toEqual({ name: 'host:revokeRemote', payload: { remoteId: 'r1' } });
@@ -73,7 +90,7 @@ describe('pairing a host remote', () => {
       ok: true,
       data: { code: 'old', expiresAt: new Date(Date.now() - 1000).toISOString() },
     });
-    await userEvent.click(await screen.findByRole('button', { name: 'Control from phone' }));
+    await openRemoteOption();
     expect(await screen.findByText('Code expired')).toBeInTheDocument();
     socket.respond = () => ({ ok: true, data: { code: 'new', expiresAt: future() } });
     await userEvent.click(screen.getByRole('button', { name: 'New code' }));
@@ -83,9 +100,9 @@ describe('pairing a host remote', () => {
 
   it('takes focus, closes with Escape and gives focus back', async () => {
     await show(hostSnapshot());
-    const opener = await screen.findByRole('button', { name: 'Control from phone' });
-    await userEvent.click(opener);
+    await openRemoteOption();
     await screen.findByRole('dialog');
+    const opener = screen.getByRole('button', { name: 'Menu' });
     expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus();
     await userEvent.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

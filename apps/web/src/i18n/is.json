@@ -218,7 +218,8 @@
     "endConfirm": "Ljúka núna? Bjórunum sem eftir eru verður sleppt.",
     "endYes": "Já, ljúka",
     "endNeedsReveal": "Sýndu eða slepptu núverandi bjór fyrst.",
-    "noRemaining": "Engir bjórar eftir."
+    "noRemaining": "Engir bjórar eftir.",
+    "menu": "Valmynd"
   },
   "join": {
     "title": "Taka þátt",
@@ -333,7 +334,7 @@
     "relinkTitle": "Tengja {{name}} aftur",
     "close": "Loka",
     "qrLabel": "QR-kóði til að para",
-    "remoteHelp": "Skannaðu með símanum sem þú vilt stjórna smökkuninni úr. Hann fær stjórnhnappana.",
+    "remoteHelp": "Skannaðu með símanum sem þú vilt stjórna smökkuninni úr.",
     "relinkHelp": "Skannaðu með nýja tækinu. Það tekur við nafninu og einkunnunum og gamla tækið hættir að virka.",
     "singleUse": "Virkar einu sinni, í 2 mínútur.",
     "expired": "Kóðinn er útrunninn",

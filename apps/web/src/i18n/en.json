@@ -218,7 +218,8 @@
     "endConfirm": "End now? The remaining beers will be skipped.",
     "endYes": "Yes, end",
     "endNeedsReveal": "Reveal or skip the current beer first.",
-    "noRemaining": "No beers left."
+    "noRemaining": "No beers left.",
+    "menu": "Menu"
   },
   "join": {
     "title": "Join tasting",
@@ -333,7 +334,7 @@
     "relinkTitle": "Re-link {{name}}",
     "close": "Close",
     "qrLabel": "QR code for pairing",
-    "remoteHelp": "Scan with the phone you want to run the tasting from. It gets the host controls.",
+    "remoteHelp": "Scan with the phone you want to run the tasting from.",
     "relinkHelp": "Scan with the new device. It takes over the name and scores, and the old device stops working.",
     "singleUse": "Works once, for 2 minutes.",
     "expired": "Code expired",
