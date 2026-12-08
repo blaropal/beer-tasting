@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { HostSnapshot } from '@beer/shared';
 import { CancelTasting } from '../../components/CancelTasting.tsx';
+import { DownloadExcel } from '../../components/DownloadExcel.tsx';
 import { errorMessage } from '../../lib/errors.ts';
 import { pad2 } from '../../lib/format.ts';
 import type { RoomConnection } from '../../lib/socket.ts';
@@ -154,6 +155,7 @@ export function HostControls({ snapshot, command }: Props) {
           </details>
         )}
       </div>
+      {room.status === 'FINISHED' && <DownloadExcel code={room.code} className="pb-1" />}
       {runner.error && (
         <p role="alert" className="text-sm text-accent">
           {errorMessage(t, runner.error)}

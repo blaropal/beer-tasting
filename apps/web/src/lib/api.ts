@@ -70,3 +70,26 @@ export async function apiJson<S extends z.ZodType>(
 export async function apiVoid(path: string, options: RequestOptions = {}): Promise<void> {
   await request(path, options);
 }
+
+/**
+ * Downloads a file with the bearer token (a plain link can't send one) and
+ * hands it to the browser as a save. The name comes from Content-Disposition.
+ */
+export async function apiDownload(
+  path: string,
+  options: RequestOptions & { fallbackName: string },
+): Promise<void> {
+  const res = await request(path, { ...options, headers: { accept: '*/*' } });
+  const blob = await res.blob();
+  const name =
+    /filename="([^"]+)"/.exec(res.headers.get('content-disposition') ?? '')?.[1] ??
+    options.fallbackName;
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}

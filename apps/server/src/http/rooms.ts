@@ -1,6 +1,7 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import {
   createRoomInputSchema,
+  isLocale,
   joinInputSchema,
   resultsInputSchema,
   roomCodeSchema,
@@ -23,6 +24,7 @@ import { createRoom, findRoomByCode, updateRoom, type CreateRoomDeps } from '../
 import { loadHostSnapshot, loadTasterSnapshot } from '../domain/snapshots.ts';
 import type { FailureLimiter } from '../rateLimit.ts';
 import type { RoomHub } from '../realtime/hub.ts';
+import { buildWorkbook, exportFileName, exportSheets } from '../export/workbook.ts';
 import { verifyPassword } from '../security.ts';
 import { bearerToken, hostTokenValid, isHost } from './auth.ts';
 import { checkCreatorPasscode, passcodeFromHeader } from './creator.ts';
@@ -201,6 +203,28 @@ export function registerRoomRoutes(app: FastifyInstance, deps: RoomRoutesDeps): 
     };
     return snapshot;
   });
+
+  /** The finished room's score data as an Excel file, host only (DESIGN.md §3.4). */
+  app.get<CodeParams & { Querystring: { lang?: string } }>(
+    '/api/rooms/:code/export.xlsx',
+    async (request, reply) => {
+      const room = roomFromParams(db, request);
+      if (!room) return sendError(reply, 'ROOM_NOT_FOUND', 'Room not found');
+      if (!isHost(db, request, room)) {
+        return sendError(reply, 'UNAUTHORIZED', 'Host token required');
+      }
+      if (room.status !== 'FINISHED') {
+        return sendError(reply, 'INVALID_STATE', 'The tasting has not finished yet');
+      }
+      const locale = isLocale(request.query.lang) ? request.query.lang : 'is';
+      const file = await buildWorkbook(exportSheets(db, room, locale));
+      return reply
+        .header('content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+        .header('content-disposition', `attachment; filename="${exportFileName(room)}"`)
+        .header('cache-control', 'no-store')
+        .send(file);
+    },
+  );
 
   /** Role-filtered snapshot for whichever token is presented (DESIGN.md §10.1). */
   app.get<CodeParams>('/api/rooms/:code/snapshot', async (request, reply) => {

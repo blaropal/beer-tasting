@@ -31,6 +31,10 @@
     "removeYes": "Yes, remove",
     "keep": "Keep"
   },
+  "export": {
+    "download": "Download as Excel",
+    "downloading": "Preparing file…"
+  },
   "cancelTasting": {
     "action": "Cancel tasting",
     "confirm": "Cancel “{{name}}”? Everyone's scores are deleted. This can't be undone.",

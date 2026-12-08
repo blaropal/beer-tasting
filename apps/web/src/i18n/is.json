@@ -31,6 +31,10 @@
     "removeYes": "Já, fjarlægja",
     "keep": "Hætta við"
   },
+  "export": {
+    "download": "Sækja sem Excel-skjal",
+    "downloading": "Útbý skjal…"
+  },
   "cancelTasting": {
     "action": "Aflýsa smökkun",
     "confirm": "Aflýsa „{{name}}“? Öllum einkunnum verður eytt. Ekki er hægt að afturkalla það.",

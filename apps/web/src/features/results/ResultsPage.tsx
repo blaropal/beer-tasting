@@ -10,6 +10,7 @@ import { apiJson } from '../../lib/api.ts';
 import { errorMessage } from '../../lib/errors.ts';
 import { formatDate } from '../../lib/format.ts';
 import { getCredentials } from '../../lib/storage.ts';
+import { DownloadExcel } from '../../components/DownloadExcel.tsx';
 import { FinalResultsView } from './FinalResultsView.tsx';
 
 type Access = { password: string } | { token: string };
@@ -74,6 +75,7 @@ export function ResultsPage() {
             criteria={data.criteria}
             participants={data.participants}
             showSheets
+            actions={<DownloadExcel code={code} />}
           />
         </main>
       ) : load.isPending ? (

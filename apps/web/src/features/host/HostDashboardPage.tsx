@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import type { ParticipantView } from '@beer/shared';
+import { DownloadExcel } from '../../components/DownloadExcel.tsx';
 import { LanguageToggle } from '../../components/LanguageToggle.tsx';
 import { RoomCancelled } from '../../components/RoomCancelled.tsx';
 import { useRoomConnection } from '../../lib/socket.ts';
@@ -127,6 +128,7 @@ export function HostDashboardPage() {
             results={snapshot.results}
             criteria={snapshot.criteria}
             participants={snapshot.participants}
+            actions={<DownloadExcel code={code} />}
           />
         </main>
       ) : null}

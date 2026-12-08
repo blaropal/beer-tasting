@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { CriterionView, FinalResults } from '@beer/shared';
 import { ScoreSheetTable } from '../../components/ScoreSheetTable.tsx';
@@ -10,22 +11,38 @@ type Props = {
   participants: { id: string; displayName: string }[];
   /** Per-beer score sheets, folded away under each beer (read-only results page). */
   showSheets?: boolean;
+  /** Extra controls beside the title, e.g. the host's Excel download. */
+  actions?: ReactNode;
 };
 
 /** Podium, full ranking and optionally every score sheet (DESIGN.md §3.4). */
-export function FinalResultsView({ results, criteria, participants, showSheets = false }: Props) {
+export function FinalResultsView({
+  results,
+  criteria,
+  participants,
+  showSheets = false,
+  actions,
+}: Props) {
   const { t } = useTranslation();
   const nameOf = (id: string) => participants.find((p) => p.id === id)?.displayName ?? '—';
 
   if (results.ranking.length === 0) {
-    return <p className="mt-10 text-lg">{t('results.none')}</p>;
+    return (
+      <div className="mt-10 flex flex-col gap-6">
+        <p className="text-lg">{t('results.none')}</p>
+        {actions}
+      </div>
+    );
   }
 
   return (
     <div className="flex flex-col gap-12">
-      <h1 className="font-display text-5xl leading-none font-extrabold uppercase lg:text-6xl">
-        {t('results.title')}
-      </h1>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <h1 className="font-display text-5xl leading-none font-extrabold uppercase lg:text-6xl">
+          {t('results.title')}
+        </h1>
+        {actions}
+      </div>
       <Podium ranking={results.ranking} />
       <section aria-labelledby="ranking-heading">
         <h2 id="ranking-heading" className="pb-3 font-display text-3xl font-extrabold uppercase">

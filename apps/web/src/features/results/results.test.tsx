@@ -1,6 +1,6 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { FinalResults, RankingEntry, ResultsSnapshot } from '@beer/shared';
 import { setLocale } from '../../i18n/index.ts';
 import { setCredential } from '../../lib/storage.ts';
@@ -101,6 +101,26 @@ describe('final results on the dashboard', () => {
     ]);
     expect(screen.queryByRole('heading', { name: 'Score sheets' })).not.toBeInTheDocument();
   });
+
+  it('lets the host download the scores as Excel', async () => {
+    setCredential('K7QF2M', 'host', 'tok');
+    const { calls } = mockApi({
+      'GET /rooms/K7QF2M/export.xlsx?lang=en': { status: 200, body: 'x' },
+    });
+    const createObjectURL = vi.fn(() => 'blob:export');
+    vi.stubGlobal('URL', Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() }));
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    renderRoute('/room/K7QF2M/host');
+    await waitFor(() => expect(fakeSockets).toHaveLength(1));
+    lastSocket().serverSnapshot(
+      hostSnapshot({ room: room({ status: 'FINISHED' }), results, participants: [participant()] }),
+    );
+    await userEvent.click(await screen.findByRole('button', { name: /Download as Excel/ }));
+    await waitFor(() => expect(click).toHaveBeenCalledTimes(1));
+    expect(calls[0]?.headers.authorization).toBe('Bearer tok');
+    expect((click.mock.contexts[0] as HTMLAnchorElement).download).toBe('k7qf2m.xlsx');
+    click.mockRestore();
+  });
 });
 
 describe('final results on the phone', () => {
@@ -164,6 +184,8 @@ describe('results page', () => {
     await userEvent.click(screen.getAllByText('Lava').at(-1)!);
     expect(screen.getByRole('rowheader', { name: 'Sigga' })).toBeVisible();
     expect(calls).toHaveLength(2);
+    // Opened with the password only: no host token, so no export.
+    expect(screen.queryByRole('button', { name: /Download as Excel/ })).not.toBeInTheDocument();
   });
 
   it('opens straight away for this room’s host', async () => {
