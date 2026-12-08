@@ -9,7 +9,7 @@
   },
   "home": {
     "title": "Beer Tasting",
-    "intro": "Taste together, score each beer on your phone and watch the results come in on the big screen.",
+    "intro": "Taste, score and crown the best beer.",
     "create": "Create tasting",
     "join": "Join tasting",
     "myTastings": "My tastings",
@@ -40,7 +40,7 @@
       },
       {
         "title": "Crown the winner",
-        "text": "The scores are revealed on the big screen after each beer, and the evening ends on the podium."
+        "text": "The scores are revealed on the big screen after each beer, and the tasting ends on the podium."
       }
     ]
   },

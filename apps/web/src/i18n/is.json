@@ -9,7 +9,7 @@
   },
   "home": {
     "title": "Bjórsmökkun",
-    "intro": "Smakkið saman, gefið hverjum bjór einkunn í símanum og fylgist með niðurstöðunum á stóra skjánum.",
+    "intro": "Smakkið, metið og krýnið besta bjórinn.",
     "create": "Stofna smökkun",
     "join": "Taka þátt",
     "myTastings": "Mínar smakkanir",
@@ -31,16 +31,16 @@
     "howTitle": "Svona virkar þetta",
     "steps": [
       {
-        "title": "Settu upp smökkunina",
-        "text": "Veldu bjórana úr úrvali Vínbúðarinnar eða skráðu þína eigin, og veldu hvað er metið."
+        "title": "Uppsetning smökkunar",
+        "text": "Veldu bjórana úr úrvali Vínbúðarinnar eða skráðu þína eigin, og veldu síðan hvernig þeir verða metnir."
       },
       {
         "title": "Smakkið og metið",
-        "text": "Allir taka þátt í símanum með kóða og lykilorði og gefa hverjum bjór einkunn þegar hann kemur."
+        "text": "Allir taka þátt í símanum með kóða og lykilorði og gefa hverjum bjór einkunn þegar kemur að honum."
       },
       {
         "title": "Krýnið sigurvegarann",
-        "text": "Einkunnirnar birtast á stóra skjánum eftir hvern bjór og kvöldið endar á verðlaunapallinum."
+        "text": "Einkunnirnar birtast á stóra skjánum eftir hvern bjór og í smökkunin endar á verðlaunapallinum."
       }
     ]
   },
