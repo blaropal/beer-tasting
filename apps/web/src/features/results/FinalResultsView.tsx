@@ -13,7 +13,7 @@ type Props = {
   results: FinalResults;
   criteria: CriterionView[];
   participants: { id: string; displayName: string }[];
-  /** Per-beer score sheets, folded away under each beer (read-only results page). */
+  /** Per-beer score sheets, folded away under each beer (dashboard and results page). */
   showSheets?: boolean;
   /** Extra controls beside the title, e.g. the host's Excel download. */
   actions?: ReactNode;

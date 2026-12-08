@@ -78,7 +78,6 @@ export function HostDashboardPage() {
               position: String(snapshot.tasting.progress.position).padStart(2, '0'),
               total: String(snapshot.tasting.progress.total).padStart(2, '0'),
             })}
-            {snapshot.tasting.round?.status === 'REVEALED' && `, ${t('host.revealed')}`}
           </span>
         )}
         {snapshot?.room.status === 'FINISHED' && (
@@ -128,6 +127,7 @@ export function HostDashboardPage() {
             results={snapshot.results}
             criteria={snapshot.criteria}
             participants={snapshot.participants}
+            showSheets
             actions={<DownloadExcel code={code} />}
           />
         </main>

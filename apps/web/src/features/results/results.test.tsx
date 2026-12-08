@@ -119,13 +119,15 @@ describe('final results on the dashboard', () => {
     );
     expect(await screen.findByRole('heading', { name: 'Final standings' })).toBeInTheDocument();
     expect(screen.getByRole('list', { name: 'Podium' })).toBeInTheDocument();
-    const rows = within(screen.getByRole('table')).getAllByRole('row').slice(1);
+    const ranking = screen.getByRole('region', { name: 'Full ranking' });
+    const rows = within(within(ranking).getByRole('table')).getAllByRole('row').slice(1);
     expect(rows.map((r) => r.textContent)).toEqual([
       expect.stringMatching(/^01Lava.*8\.42/),
       expect.stringMatching(/^02Úlfur.*7\.78/),
       expect.stringMatching(/^03Einstök.*7\.61/),
     ]);
-    expect(screen.queryByRole('heading', { name: 'Scores by beer' })).not.toBeInTheDocument();
+    // The per-beer score sheets follow the awards, folded away.
+    expect(screen.getByRole('heading', { name: 'Scores by beer' })).toBeInTheDocument();
     // The table waits for the podium so it can't spoil the winner; the awards come last.
     expect(screen.getByRole('region', { name: 'Full ranking' }).style.animationDelay).toBe(
       '3400ms',

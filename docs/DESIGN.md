@@ -113,7 +113,7 @@ All host actions above are available both on the dashboard and on any paired hos
 
 ### 3.4 Final results
 
-- **Dashboard:** an animated **podium**, revealed 3rd → 2nd → 1st. Only once the podium has finished (about 3.4 s) do the full ranking table and then the awards fade in, so the table can't spoil the winner. The table: rank, beer, producer, per-criterion averages and beer score. The number of scores per beer is only in the Excel file.
+- **Dashboard:** an animated **podium**, revealed 3rd → 2nd → 1st. Only once the podium has finished (about 3.4 s) do the full ranking table and then the awards fade in, so the table can't spoil the winner. The table: rank, beer, producer, per-criterion averages and beer score. The number of scores per beer is only in the Excel file. Under the awards, **Scores by beer** ("Einkunnir eftir bjórum") lists each beer folded away, opening to every taster's scores and comments.
   - With 2 ranked beers, the podium shows two steps. With 1, the podium is skipped and the result is shown directly.
   - Skipped beers are not listed.
 - **Taster phones:** the group ranking (beer scores only), next to their **personal ranking**: their own weighted totals and comments for each beer.
