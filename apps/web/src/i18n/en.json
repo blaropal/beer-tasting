@@ -86,7 +86,7 @@
       "count_other": "{{count}} beers",
       "searchLabel": "Search Vínbúðin",
       "searchPlaceholder": "Name or brewery",
-      "searchUnavailable": "Beer search is unavailable right now. Add beers by hand below.",
+      "searchUnavailable": "Beer search is unavailable right now.",
       "noResults": "No beers found.",
       "results": "Search results",
       "addShort": "Add",
@@ -94,8 +94,10 @@
       "added": "Added",
       "notInStores": "not in stores",
       "source": "Data from Vínbúðin",
-      "manualTitle": "Or add a beer by hand",
-      "editTitle": "Edit beer"
+      "manualTitle": "Add a beer by hand",
+      "editTitle": "Edit beer",
+      "manualOpen": "Add a beer by hand",
+      "manualClose": "Close"
     },
     "scoring": {
       "title": "Scoring",

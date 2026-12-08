@@ -21,6 +21,9 @@ beforeEach(async () => {
 const next = (name: string) => userEvent.click(screen.getByRole('button', { name }));
 
 async function addBeer(name: string, fields: { brewery?: string; abv?: string } = {}) {
+  // Manual entry is folded away behind the Vínbúðin search.
+  const open = screen.queryByRole('button', { name: '+ Add a beer by hand' });
+  if (open) await userEvent.click(open);
   await userEvent.type(screen.getByLabelText('Name *'), name);
   if (fields.brewery) await userEvent.type(screen.getByLabelText('Brewery'), fields.brewery);
   if (fields.abv) await userEvent.type(screen.getByLabelText('ABV (%)'), fields.abv);
@@ -115,6 +118,31 @@ describe('create wizard', () => {
 
     renderRoute('/create');
     expect(await screen.findByLabelText('Name of the tasting')).toHaveValue('Kept');
+  });
+
+  it('shows the search first and opens manual entry on request', async () => {
+    mockApi({ 'GET /creator': { status: 200, body: { passcodeRequired: false } } });
+    saveDraft({ ...emptyDraft((k) => k), name: 'X', password: 'abcd' });
+    renderRoute('/create');
+    await screen.findByRole('button', { name: 'Beers' });
+    await next('Beers');
+
+    expect(screen.getByLabelText('Search Vínbúðin')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Name *')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: '+ Add a beer by hand' }));
+    expect(screen.getByLabelText('Name *')).toHaveFocus();
+
+    // Stays open for the next beer, until closed.
+    await addBeer('Heimabrugg');
+    expect(screen.getByLabelText('Name *')).toHaveValue('');
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(screen.queryByLabelText('Name *')).not.toBeInTheDocument();
+
+    // Editing a beer opens the form, and saving folds it away again.
+    await userEvent.click(screen.getByRole('button', { name: 'Edit Heimabrugg' }));
+    expect(screen.getByLabelText('Name *')).toHaveValue('Heimabrugg');
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    expect(screen.queryByLabelText('Name *')).not.toBeInTheDocument();
   });
 
   it('can edit and remove beers', async () => {

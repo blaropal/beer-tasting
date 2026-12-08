@@ -64,7 +64,7 @@ A web app for running a group beer tasting.
 1. Host opens `/` → "Create tasting".
 2. **Creator passcode** (only when room creation is gated; see [§9.1](#91-room-creation-gate)). It is asked once per device and remembered in `localStorage`.
 3. **Details:** room name, password (required, min 4 chars).
-4. **Beers:** search the Vínbúðin catalog, or enter a beer manually. At least 1 beer, max 30. The same catalog beer cannot be added twice. Manual entries are not checked for duplicates.
+4. **Beers:** search the Vínbúðin catalog (shown by default), or open **Add a beer by hand** for the manual form. The form also opens when a beer is edited, and folds away again with Close. When search is unavailable, the message links straight to manual entry. At least 1 beer, max 30. The same catalog beer cannot be added twice. Manual entries are not checked for duplicates.
 5. **Scoring:** add criteria (name + weight %). A live indicator shows the weight sum, and the host cannot proceed unless it equals exactly 100. "Use template" pre-fills the default ([§5.3](#53-default-template)) in the host's current UI language.
 6. **Order:** reorder beers with up/down buttons (keyboard- and touch-friendly), or toggle **"Random order"**.
 

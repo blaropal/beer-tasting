@@ -86,7 +86,7 @@
       "count_other": "{{count}} bjórar",
       "searchLabel": "Leita í Vínbúðinni",
       "searchPlaceholder": "Heiti eða brugghús",
-      "searchUnavailable": "Bjórleitin er ekki tiltæk núna. Skráðu bjórana handvirkt hér fyrir neðan.",
+      "searchUnavailable": "Bjórleitin er ekki tiltæk núna.",
       "noResults": "Enginn bjór fannst.",
       "results": "Leitarniðurstöður",
       "addShort": "Bæta við",
@@ -94,8 +94,10 @@
       "added": "Komið",
       "notInStores": "ekki í verslunum",
       "source": "Upplýsingar frá Vínbúðinni",
-      "manualTitle": "Eða skráðu bjór handvirkt",
-      "editTitle": "Breyta bjór"
+      "manualTitle": "Skrá bjór handvirkt",
+      "editTitle": "Breyta bjór",
+      "manualOpen": "Skrá bjór handvirkt",
+      "manualClose": "Loka"
     },
     "scoring": {
       "title": "Einkunnagjöf",

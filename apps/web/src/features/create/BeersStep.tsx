@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MAX_BEERS } from '@beer/shared';
 import { Button, FormError, TextField } from '../../components/form.tsx';
@@ -23,12 +23,23 @@ function beerMeta(beer: DraftBeer): string {
     .join(' — ');
 }
 
-/** Manual beer entry; catalog search is added in milestone 8. */
+/**
+ * The lineup: Vínbúðin search first; the manual form opens on request, or
+ * when a beer is being edited.
+ */
 export function BeersStep({ beers, onChange, showErrors }: Props) {
   const { t } = useTranslation();
   const [form, setForm] = useState<DraftBeer>(emptyBeer);
   const [editingKey, setEditingKey] = useState<string | null>(null);
   const [formErrors, setFormErrors] = useState(false);
+  const [manualOpen, setManualOpen] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
+  const showForm = manualOpen || editingKey !== null;
+  // Focus the first field whenever the form opens or switches beer.
+  const [focusRequest, setFocusRequest] = useState(0);
+  useEffect(() => {
+    if (focusRequest > 0) formRef.current?.querySelector('input')?.focus();
+  }, [focusRequest]);
 
   const set = (patch: Partial<DraftBeer>) => setForm((f) => ({ ...f, ...patch }));
   const abv = parseDecimal(form.abv);
@@ -60,76 +71,95 @@ export function BeersStep({ beers, onChange, showErrors }: Props) {
     setForm(beer);
     setEditingKey(beer.key);
     setFormErrors(false);
+    setFocusRequest((n) => n + 1);
   }
 
-  function cancelEdit() {
+  function openManual() {
+    setManualOpen(true);
+    setFocusRequest((n) => n + 1);
+  }
+
+  /** Cancels an edit, or closes manual entry. */
+  function close() {
     setForm(emptyBeer());
     setEditingKey(null);
     setFormErrors(false);
+    if (editingKey === null) setManualOpen(false);
   }
 
   return (
     <div className="flex flex-col gap-8">
-      <CatalogSearch beers={beers} onAdd={(beer) => onChange([...beers, beer])} full={full} />
+      <CatalogSearch
+        beers={beers}
+        onAdd={(beer) => onChange([...beers, beer])}
+        full={full}
+        onManual={openManual}
+      />
 
-      <h2 className="-mb-3 border-t border-rule pt-6 font-mono text-sm font-normal text-muted">
-        {editingKey === null ? t('create.beers.manualTitle') : t('create.beers.editTitle')}
-      </h2>
-      <form onSubmit={submit} className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
-        <TextField
-          className="sm:col-span-2"
-          label={`${t('create.beers.name')} *`}
-          value={form.name}
-          onChange={(name) => set({ name })}
-          error={formErrors ? errors.name : null}
-        />
-        <TextField
-          label={t('create.beers.brewery')}
-          value={form.brewery}
-          onChange={(brewery) => set({ brewery })}
-        />
-        <TextField
-          label={t('create.beers.style')}
-          value={form.style}
-          onChange={(style) => set({ style })}
-        />
-        <TextField
-          label={t('create.beers.abv')}
-          inputMode="decimal"
-          value={form.abv}
-          onChange={(v) => set({ abv: v })}
-          error={formErrors ? errors.abv : null}
-        />
-        <TextField
-          label={t('create.beers.volume')}
-          inputMode="numeric"
-          value={form.volumeMl}
-          onChange={(volumeMl) => set({ volumeMl })}
-          error={formErrors ? errors.volume : null}
-        />
-        <TextField
-          label={t('create.beers.country')}
-          value={form.country}
-          onChange={(country) => set({ country })}
-        />
-        <TextField
-          className="sm:col-span-2"
-          multiline
-          label={t('create.beers.description')}
-          value={form.description}
-          onChange={(description) => set({ description })}
-        />
-        <div className="flex flex-wrap gap-3 sm:col-span-2">
-          <Button type="submit" disabled={full}>
-            {editingKey === null ? `+ ${t('create.beers.add')}` : t('create.beers.save')}
-          </Button>
-          {editingKey !== null && (
-            <Button variant="text" onClick={cancelEdit}>
-              {t('create.beers.cancel')}
-            </Button>
-          )}
+      {!showForm ? (
+        <Button className="self-start" onClick={openManual}>
+          + {t('create.beers.manualOpen')}
+        </Button>
+      ) : (
+        <div className="flex flex-col gap-8 border-t border-rule pt-6">
+          <h2 className="-mb-3 font-mono text-sm font-normal text-muted">
+            {editingKey === null ? t('create.beers.manualTitle') : t('create.beers.editTitle')}
+          </h2>
+          <form ref={formRef} onSubmit={submit} className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
+            <TextField
+              className="sm:col-span-2"
+              label={`${t('create.beers.name')} *`}
+              value={form.name}
+              onChange={(name) => set({ name })}
+              error={formErrors ? errors.name : null}
+            />
+            <TextField
+              label={t('create.beers.brewery')}
+              value={form.brewery}
+              onChange={(brewery) => set({ brewery })}
+            />
+            <TextField
+              label={t('create.beers.style')}
+              value={form.style}
+              onChange={(style) => set({ style })}
+            />
+            <TextField
+              label={t('create.beers.abv')}
+              inputMode="decimal"
+              value={form.abv}
+              onChange={(v) => set({ abv: v })}
+              error={formErrors ? errors.abv : null}
+            />
+            <TextField
+              label={t('create.beers.volume')}
+              inputMode="numeric"
+              value={form.volumeMl}
+              onChange={(volumeMl) => set({ volumeMl })}
+              error={formErrors ? errors.volume : null}
+            />
+            <TextField
+              label={t('create.beers.country')}
+              value={form.country}
+              onChange={(country) => set({ country })}
+            />
+            <TextField
+              className="sm:col-span-2"
+              multiline
+              label={t('create.beers.description')}
+              value={form.description}
+              onChange={(description) => set({ description })}
+            />
+            <div className="flex flex-wrap gap-3 sm:col-span-2">
+              <Button type="submit" disabled={full}>
+                {editingKey === null ? `+ ${t('create.beers.add')}` : t('create.beers.save')}
+              </Button>
+              <Button variant="text" onClick={close}>
+                {editingKey !== null ? t('create.beers.cancel') : t('create.beers.manualClose')}
+              </Button>
+            </div>
+          </form>
         </div>
-      </form>
+      )}
 
       <section aria-labelledby="beer-list-heading">
         <h2 id="beer-list-heading" className="mb-2 font-mono text-sm font-normal text-muted">

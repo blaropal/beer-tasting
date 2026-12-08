@@ -18,10 +18,12 @@ type Props = {
   beers: DraftBeer[];
   onAdd: (beer: DraftBeer) => void;
   full: boolean;
+  /** Opens manual entry; offered when search is unavailable. */
+  onManual: () => void;
 };
 
 /** Search the cached Vínbúðin catalog and add beers to the lineup (DESIGN.md §6.3). */
-export function CatalogSearch({ beers, onAdd, full }: Props) {
+export function CatalogSearch({ beers, onAdd, full, onManual }: Props) {
   const { t } = useTranslation();
   const locale = useLocale();
   const id = useId();
@@ -64,10 +66,17 @@ export function CatalogSearch({ beers, onAdd, full }: Props) {
         className="h-12 w-full rounded-none border-0 border-b border-border bg-transparent px-0 text-lg text-text placeholder:text-faint focus:border-b-2 focus:border-accent focus-visible:outline-none"
       />
       <div aria-live="polite">
-        {search.data?.syncedAt === null ? (
-          <p className="text-muted">{t('create.beers.searchUnavailable')}</p>
-        ) : search.isError ? (
-          <p className="text-muted">{t('create.beers.searchUnavailable')}</p>
+        {search.data?.syncedAt === null || search.isError ? (
+          <p className="text-muted">
+            {t('create.beers.searchUnavailable')}{' '}
+            <button
+              type="button"
+              onClick={onManual}
+              className="text-accent underline underline-offset-4 hover:text-accent-hover"
+            >
+              {t('create.beers.manualOpen')}
+            </button>
+          </p>
         ) : enabled && search.data && search.data.beers.length === 0 ? (
           <p className="text-muted">{t('create.beers.noResults')}</p>
         ) : null}

@@ -80,7 +80,8 @@ describe('catalog search in the create wizard', () => {
     });
     await userEvent.type(screen.getByLabelText('Search Vínbúðin'), 'lava');
     expect(await screen.findByText(/Beer search is unavailable/)).toBeInTheDocument();
-    expect(screen.getByLabelText('Name *')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Add a beer by hand' }));
+    expect(screen.getByLabelText('Name *')).toHaveFocus();
   });
 
   it('waits for two characters before searching', async () => {

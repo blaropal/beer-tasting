@@ -21,6 +21,8 @@ async function createRoom(page: Page): Promise<string> {
     ['Lava', 'Ölvisholt'],
     ['Úlfur IPA', 'Borg'],
   ] as const) {
+    const openManual = page.getByRole('button', { name: '+ Add a beer by hand' });
+    if (await openManual.isVisible()) await openManual.click();
     await page.getByLabel('Name *', { exact: true }).fill(name);
     await page.getByLabel('Brewery').fill(brewery);
     await page.getByRole('button', { name: '+ Add beer' }).click();
