@@ -5,7 +5,7 @@ import { formatNumber, formatScore, pad2 } from '../../lib/format.ts';
 
 type Props = { ranking: RankingEntry[]; criteria: CriterionView[] };
 
-/** Full ranking: rank, beer, per-criterion averages, score, number of scores (DESIGN.md §3.4). */
+/** Full ranking: rank, beer, per-criterion averages and score (DESIGN.md §3.4). */
 export function RankingTable({ ranking, criteria }: Props) {
   const { t } = useTranslation();
   const locale = useLocale();
@@ -27,9 +27,6 @@ export function RankingTable({ ranking, criteria }: Props) {
             ))}
             <th scope="col" className="pb-2 pl-2 font-semibold text-text">
               {t('results.score')}
-            </th>
-            <th scope="col" className="w-12 pb-2 pl-2 font-mono text-sm font-normal">
-              n
             </th>
           </tr>
         </thead>
@@ -56,7 +53,6 @@ export function RankingTable({ ranking, criteria }: Props) {
               >
                 {r.score === null ? '–' : formatScore(r.score, locale)}
               </td>
-              <td className="pl-2 font-mono text-sm text-muted">{r.sheetCount}</td>
             </tr>
           ))}
         </tbody>

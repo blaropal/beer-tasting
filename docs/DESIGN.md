@@ -113,7 +113,7 @@ All host actions above are available both on the dashboard and on any paired hos
 
 ### 3.4 Final results
 
-- **Dashboard:** an animated **podium**, revealed 3rd → 2nd → 1st. It is followed by the full ranking table: rank, beer, producer, beer score, per-criterion averages, and number of scores.
+- **Dashboard:** an animated **podium**, revealed 3rd → 2nd → 1st. It is followed by the full ranking table: rank, beer, producer, per-criterion averages and beer score. The number of scores per beer is only in the Excel file.
   - With 2 ranked beers, the podium shows two steps. With 1, the podium is skipped and the result is shown directly.
   - Skipped beers are not listed.
 - **Taster phones:** the group ranking (beer scores only), next to their **personal ranking**: their own weighted totals and comments for each beer.
