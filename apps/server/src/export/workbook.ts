@@ -77,6 +77,10 @@ const LABELS = {
 /** Award names and what their number means (DESIGN.md §5.4), per language. */
 const AWARD_LABELS: Record<Locale, Record<AwardKind, [title: string, figure: string]>> = {
   en: {
+    GROUP_FAVOURITE_STYLE: [
+      "The group's favourite style",
+      'Average beer score of the style (other styles beside it)',
+    ],
     MOST_GENEROUS: ['Most generous', 'Average difference from the others'],
     TOUGHEST_CRITIC: ['Toughest critic', 'Average difference from the others'],
     STYLE_FAN: ['Biggest fan', 'Average difference from the others on this style'],
@@ -94,6 +98,10 @@ const AWARD_LABELS: Record<Locale, Record<AwardKind, [title: string, figure: str
     CONSENSUS_BEER: ['Everyone agreed on', 'Standard deviation of scores'],
   },
   is: {
+    GROUP_FAVOURITE_STYLE: [
+      'Uppáhaldsstíll hópsins',
+      'Meðaleinkunn bjóranna í stílnum (aðrir stílar við hliðina)',
+    ],
     MOST_GENEROUS: ['Örlátasti smakkarinn', 'Meðalmunur miðað við hina'],
     TOUGHEST_CRITIC: ['Harðasti gagnrýnandinn', 'Meðalmunur miðað við hina'],
     STYLE_FAN: ['Mesti aðdáandinn', 'Meðalmunur miðað við hina í þessum stíl'],

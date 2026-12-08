@@ -156,7 +156,17 @@ describe('GET /api/rooms/:code/export.xlsx', () => {
       'Others’ average',
       'Meaning of the figure',
     ]);
+    // Gull (lager) 7.33 beats Lava (stout) 7 and Úlfur (IPA) 6.33.
     expect(rows[1]).toEqual([
+      "The group's favourite style",
+      'Lager',
+      undefined,
+      undefined,
+      expect.closeTo(22 / 3, 6),
+      expect.closeTo(20 / 3, 6),
+      'Average beer score of the style (other styles beside it)',
+    ]);
+    expect(rows[2]).toEqual([
       'Most generous',
       undefined,
       'Anna',

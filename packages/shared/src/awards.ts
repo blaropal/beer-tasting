@@ -7,6 +7,7 @@ import { z } from 'zod';
  */
 
 export const AWARD_KINDS = [
+  'GROUP_FAVOURITE_STYLE',
   'MOST_GENEROUS',
   'TOUGHEST_CRITIC',
   'STYLE_FAN',
@@ -94,6 +95,8 @@ export type AwardsInput = {
 // Thresholds (DESIGN.md §5.4); starting values, to tune after real tastings.
 export const AWARD_RULES = {
   minBeersPerTaster: 3,
+  /** GROUP_FAVOURITE_STYLE needs this many different styles to compare. */
+  minStylesForFavourite: 3,
   generous: 0.25,
   styleFan: 0.5,
   maxStyleFans: 2,
@@ -193,7 +196,8 @@ function analyse(input: AwardsInput) {
 
 /**
  * Every award whose conditions are met, in display priority (DESIGN.md §5.4).
- * `value` is: mean difference vs the others (MOST_GENEROUS, TOUGHEST_CRITIC,
+ * `value` is: the style's average beer score, with the other styled beers'
+ * average in `detail` (GROUP_FAVOURITE_STYLE), mean difference vs the others (MOST_GENEROUS, TOUGHEST_CRITIC,
  * STYLE_FAN), mean absolute difference (CONTRARIAN, IN_TUNE, pair awards),
  * standard deviation (FULL_RANGE, FENCE_SITTER, beer awards), the taster's
  * total with the others' mean in `detail` (LONE_CHAMPION), a correlation
@@ -232,6 +236,32 @@ export function computeAwards(input: AwardsInput): Award[] {
   }));
   const twoOrMore = eligible.length >= 2;
   const threeOrMore = eligible.length >= 3;
+
+  // The group's favourite style: the family whose beers scored highest on
+  // average, among at least 3 styles and scored by at least 2 tasters.
+  const scorers = new Set(input.sheets.map((s) => s.participantId));
+  const beerScores = a.scoredBeers.flatMap((beer) => {
+    const family = a.familyOf.get(beer.id);
+    const totals = (a.sheetsOf.get(beer.id) ?? []).map((s) => s.total);
+    return family ? [{ family, score: mean(totals) }] : [];
+  });
+  const families = [...new Set(beerScores.map((b) => b.family))];
+  if (scorers.size >= 2 && families.length >= AWARD_RULES.minStylesForFavourite) {
+    const favourite = best(
+      families.map((family) => ({
+        item: family,
+        score: mean(beerScores.filter((b) => b.family === family).map((b) => b.score)),
+      })),
+    );
+    if (favourite?.items.length === 1) {
+      const [family] = favourite.items;
+      const others = beerScores.filter((b) => b.family !== family).map((b) => b.score);
+      add('GROUP_FAVOURITE_STYLE', [], favourite.score, {
+        style: family!,
+        detail: mean(others),
+      });
+    }
+  }
 
   if (twoOrMore) {
     const generous = best(meanD);

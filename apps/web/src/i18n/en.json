@@ -363,6 +363,7 @@
       "LAGER": "Lager"
     },
     "kind": {
+      "GROUP_FAVOURITE_STYLE": "The group's favourite style",
       "MOST_GENEROUS": "Most generous",
       "TOUGHEST_CRITIC": "Toughest critic",
       "STYLE_FAN": "{{style}}: biggest fan",
@@ -380,6 +381,7 @@
       "CONSENSUS_BEER": "Everyone agreed on"
     },
     "evidence": {
+      "GROUP_FAVOURITE_STYLE": "Averaged {{value}}; other styles {{detail}}",
       "MOST_GENEROUS": "{{value}} above the group average",
       "TOUGHEST_CRITIC": "{{value}} below the group average",
       "STYLE_FAN": "{{value}} above the group average on this style",

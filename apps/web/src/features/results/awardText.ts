@@ -11,8 +11,9 @@ export function styleName(t: TFunction, style: string | null): string {
   return isFamily(style) ? t(`awards.styles.${style}`) : style;
 }
 
-/** Who or what an award goes to: "Anna", "Anna & Siggi", or a beer. */
+/** Who or what an award goes to: "Anna", "Anna & Siggi", a beer or a style. */
 export function awardWinner(t: TFunction, award: Award): string {
+  if (award.kind === 'GROUP_FAVOURITE_STYLE') return styleName(t, award.style);
   if (award.beer && award.tasters.length === 0) return award.beer.name;
   const [a, b] = award.tasters.map((x) => x.name);
   return b === undefined ? (a ?? '') : t('awards.and', { a, b });

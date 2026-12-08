@@ -49,7 +49,7 @@ const party = tasting([
 ]);
 
 const summary = (awards: Award[]) =>
-  awards.map((a) => [a.kind, a.tasters.map((t) => t.name).join(' & ') || a.beer?.name]);
+  awards.map((a) => [a.kind, a.tasters.map((t) => t.name).join(' & ') || a.beer?.name || a.style]);
 
 describe('styleFamily', () => {
   it('groups labels into families and keeps unknown ones as-is', () => {
@@ -70,6 +70,7 @@ describe('styleFamily', () => {
 describe('computeAwards', () => {
   it('finds every award that a lively tasting supports', () => {
     expect(summary(computeAwards(party))).toEqual([
+      ['GROUP_FAVOURITE_STYLE', 'STOUT_PORTER'],
       ['MOST_GENEROUS', 'Anna'],
       ['TOUGHEST_CRITIC', 'Bjarni'],
       ['STYLE_FAN', 'Anna'],
@@ -97,6 +98,31 @@ describe('computeAwards', () => {
     expect(champion.detail).toBeCloseTo(17 / 3, 6);
     expect(awards.find((a) => a.kind === 'STYLE_FAN')).toMatchObject({ style: 'IPA' });
     expect(awards.find((a) => a.kind === 'QUICK_DRAW')!.value).toBe(31.5);
+  });
+
+  it("names the group's favourite style among at least three", () => {
+    const favourite = computeAwards(party).find((a) => a.kind === 'GROUP_FAVOURITE_STYLE')!;
+    // Lava (stout) 7.0 beats the IPAs (6.5, 7.0 → 6.75) and Gull (lager) 5.75.
+    expect(favourite).toMatchObject({ style: 'STOUT_PORTER', value: 7, tasters: [], beer: null });
+    expect(favourite.detail).toBeCloseTo((6.5 + 7 + 5.75) / 3, 6);
+
+    // Only two styles (IPA and stout): nothing to crown.
+    const twoStyles = tasting([
+      [9, 4, 7, 6],
+      [9, 5, 7, 7],
+      [9, 5, 6, 8],
+    ]);
+    expect(computeAwards(twoStyles).map((a) => a.kind)).not.toContain('GROUP_FAVOURITE_STYLE');
+
+    // Three styles but a tie at the top: no award.
+    // IPAs (7, 7) and the stout (7) tie at the top.
+    const tied = tasting([
+      [7, 7],
+      [7, 7],
+      [7, 7],
+      [5, 5],
+    ]);
+    expect(computeAwards(tied).map((a) => a.kind)).not.toContain('GROUP_FAVOURITE_STYLE');
   });
 
   it('gives nothing when there is too little to compare', () => {
@@ -159,12 +185,12 @@ describe('selectAwards', () => {
   it('keeps the first 6 and names each taster at most twice', () => {
     const picked = selectAwards(computeAwards(party));
     expect(summary(picked)).toEqual([
+      ['GROUP_FAVOURITE_STYLE', 'STOUT_PORTER'],
       ['MOST_GENEROUS', 'Anna'],
       ['TOUGHEST_CRITIC', 'Bjarni'],
       ['STYLE_FAN', 'Anna'],
       ['IN_TUNE', 'Cecilía'],
       ['FULL_RANGE', 'Davíð'],
-      ['TASTE_TWINS', 'Cecilía & Davíð'],
     ]);
   });
 });

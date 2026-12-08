@@ -363,6 +363,7 @@
       "LAGER": "Lager"
     },
     "kind": {
+      "GROUP_FAVOURITE_STYLE": "Uppáhaldsstíll hópsins",
       "MOST_GENEROUS": "Örlátasti smakkarinn",
       "TOUGHEST_CRITIC": "Harðasti gagnrýnandinn",
       "STYLE_FAN": "{{style}}: mesti aðdáandinn",
@@ -380,6 +381,7 @@
       "CONSENSUS_BEER": "Allir sammála um"
     },
     "evidence": {
+      "GROUP_FAVOURITE_STYLE": "Meðaleinkunn {{value}}; aðrir stílar {{detail}}",
       "MOST_GENEROUS": "{{value}} yfir meðaltali hópsins",
       "TOUGHEST_CRITIC": "{{value}} undir meðaltali hópsins",
       "STYLE_FAN": "{{value}} yfir meðaltali hópsins í þessum stíl",
