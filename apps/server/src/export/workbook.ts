@@ -28,7 +28,6 @@ const LABELS = {
     abv: 'ABV %',
     volume: 'Volume ml',
     country: 'Country',
-    productNo: 'Vínbúðin no.',
     score: 'Beer score',
     scoreCount: 'Scores',
     taster: 'Taster',
@@ -61,7 +60,6 @@ const LABELS = {
     abv: 'Áfengi %',
     volume: 'Magn ml',
     country: 'Land',
-    productNo: 'Vörunúmer Vínbúðar',
     score: 'Einkunn bjórs',
     scoreCount: 'Fjöldi einkunna',
     taster: 'Smakkari',
@@ -195,12 +193,11 @@ export function exportSheets(db: Reader, room: RoomRow, locale: Locale): SheetDa
       l.abv,
       l.volume,
       l.country,
-      l.productNo,
       l.score,
       ...criterionCols,
       l.scoreCount,
     ],
-    decimals: [8, ...criteria.map((_, i) => 9 + i)],
+    decimals: [7, ...criteria.map((_, i) => 8 + i)],
     rows: ranking.map((entry) => {
       const beer = beerById.get(entry.beerId);
       return [
@@ -211,7 +208,6 @@ export function exportSheets(db: Reader, room: RoomRow, locale: Locale): SheetDa
         beer?.abv ?? null,
         beer?.volumeMl ?? null,
         beer?.country ?? null,
-        beer?.source === 'VINBUDIN' ? beer.externalId : null,
         entry.score,
         ...criteria.map((c) => entry.criterionAverages[c.id] ?? null),
         entry.sheetCount,

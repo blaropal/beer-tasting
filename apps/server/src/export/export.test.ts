@@ -97,16 +97,15 @@ describe('GET /api/rooms/:code/export.xlsx', () => {
         'ABV %',
         'Volume ml',
         'Country',
-        'Vínbúðin no.',
         'Beer score',
         'Bragð',
         'Ilmur',
         'Scores',
       ],
-      [1, 'Lava', 'Ölvisholt', 'Stout', 9.4, undefined, undefined, undefined, 7.9, 8.5, 7, 2],
-      [2, 'Úlfur', 'Borg', 'IPA', 5.9, 330, undefined, '28304', 6, 6, 6, 1],
+      [1, 'Lava', 'Ölvisholt', 'Stout', 9.4, undefined, undefined, 7.9, 8.5, 7, 2],
+      [2, 'Úlfur', 'Borg', 'IPA', 5.9, 330, undefined, 6, 6, 6, 1],
     ]);
-    expect(ranking.getCell('I2').numFmt).toBe('0.00');
+    expect(ranking.getCell('H2').numFmt).toBe('0.00');
     expect(ranking.views[0]).toMatchObject({ state: 'frozen', ySplit: 1 });
 
     expect(values(workbook.getWorksheet('Scores')!)).toEqual([

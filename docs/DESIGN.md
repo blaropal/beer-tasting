@@ -123,7 +123,7 @@ All host actions above are available both on the dashboard and on any paired hos
 - **Awards** (milestone 13, [§5.4](#54-awards)): below the ranking, the dashboard shows up to 6 light-hearted awards, such as "Most generous: Anna" or "Biggest IPA fan: Siggi". The results page shows them too. **[DECISION]** Awards are for the big screen only. Phones show a few personal facts instead ("Your favourite style: Stout"). **[DECISION]** Teasing awards (Toughest critic, Fence sitter, Polar opposites) are shown on the shared screen too; the tone is friendly.
 - **Excel export** (milestone 12) **[DECISION: host only]**: the host can download the room's score data as an `.xlsx` file from the final dashboard, from the host remote, and from the results page when the device holds a host or remote token. The file is in the requesting device's language. Sheets:
   1. **Summary:** room name, dates, number of tasters and beers, criteria and weights.
-  2. **Ranking:** rank, beer, producer, style, ABV, volume, country, Vínbúðin product number, beer score, per-criterion averages, number of scores.
+  2. **Ranking:** rank, beer, producer, style, ABV, volume, country, beer score, per-criterion averages, number of scores.
   3. **Scores:** one row per beer × taster: each criterion and the weighted total. Header row frozen, with autofilter, so it is ready for pivot tables.
   4. **Matrix:** beers down, tasters across, weighted totals, with the beer score at the end.
   5. **Awards:** the awards and the number behind each one.
