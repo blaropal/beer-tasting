@@ -15,10 +15,7 @@ export function HomePage() {
     <div className="flex flex-1 flex-col">
       <section className="mt-10 flex items-end justify-between gap-8 sm:mt-14">
         <div className="flex min-w-0 flex-col">
-          <span className="font-mono text-sm tracking-wide text-accent uppercase">
-            {t('home.eyebrow')}
-          </span>
-          <h1 className="mt-3 font-display text-6xl leading-[0.9] font-extrabold uppercase sm:text-8xl">
+          <h1 className="font-display text-6xl leading-[0.9] font-extrabold uppercase sm:text-8xl">
             {t('home.title')}
           </h1>
           <p className="mt-5 max-w-md text-lg text-text-2">{t('home.intro')}</p>
