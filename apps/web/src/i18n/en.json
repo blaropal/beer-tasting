@@ -396,11 +396,8 @@
       "MOST_DIVISIVE_BEER": "Scores spread by ±{{value}}",
       "CONSENSUS_BEER": "Scores spread by only ±{{value}}"
     },
-    "plain": {
-      "LONE_CHAMPION": "Stood up for {{beer}}"
-    },
     "and": "{{a}} & {{b}}",
-    "yourStats": "Your stats",
+    "yourStats": "About your taste",
     "vsOthers": "Compared with the others: {{value}} on average",
     "favouriteStyle": "Your favourite style: {{style}}",
     "tasteTwin": "Your taste twin: {{name}}"

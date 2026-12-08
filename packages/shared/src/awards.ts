@@ -61,11 +61,8 @@ export const awardSchema = z.object({
   beer: z.object({ id: z.string(), name: z.string() }).nullable(),
   /** A StyleFamily code or a raw style label (STYLE_FAN only). */
   style: z.string().nullable(),
-  /**
-   * The number behind the award; its meaning depends on `kind` (see
-   * computeAwards). Null on phones, which never see other tasters' scores.
-   */
-  value: z.number().nullable(),
+  /** The number behind the award; its meaning depends on `kind` (see computeAwards). */
+  value: z.number(),
   /** A second number, e.g. the others' average for LONE_CHAMPION. */
   detail: z.number().nullable(),
 });
@@ -374,11 +371,6 @@ export function computeAwards(input: AwardsInput): Award[] {
   }
 
   return awards;
-}
-
-/** Awards as a phone may see them (DESIGN.md §9.4): names only, no numbers. */
-export function withoutNumbers(awards: Award[]): Award[] {
-  return awards.map((award) => ({ ...award, value: null, detail: null }));
 }
 
 /**

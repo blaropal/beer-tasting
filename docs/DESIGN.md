@@ -120,7 +120,7 @@ All host actions above are available both on the dashboard and on any paired hos
 - **Kept indefinitely** [DECISION]: finished rooms are never deleted, and they are read-only.
   - Anyone with **room code + password** can open the read-only results page (`/room/:code/results`), which matches the final dashboard: podium, ranking, per-taster table with comments.
   - Tasters who still hold their token see their personal view, including their own comments or notes.
-- **Awards** (milestone 13, [§5.4](#54-awards)): below the ranking, the dashboard shows up to 6 light-hearted awards, such as "Most generous: Anna" or "Biggest IPA fan: Siggi". The results page shows them too. Phones show the awards plus a few personal stats ("Your favourite style: Stout"). **[DECISION]** Teasing awards (Toughest critic, Fence sitter, Polar opposites) are shown on the shared screen too; the tone is friendly.
+- **Awards** (milestone 13, [§5.4](#54-awards)): below the ranking, the dashboard shows up to 6 light-hearted awards, such as "Most generous: Anna" or "Biggest IPA fan: Siggi". The results page shows them too. **[DECISION]** Awards are for the big screen only. Phones show a few personal facts instead ("Your favourite style: Stout"). **[DECISION]** Teasing awards (Toughest critic, Fence sitter, Polar opposites) are shown on the shared screen too; the tone is friendly.
 - **Excel export** (milestone 12) **[DECISION: host only]**: the host can download the room's score data as an `.xlsx` file from the final dashboard, from the host remote, and from the results page when the device holds a host or remote token. The file is in the requesting device's language. Sheets:
   1. **Summary:** room name, dates, number of tasters and beers, criteria and weights.
   2. **Ranking:** rank, beer, producer, style, ABV, volume, country, Vínbúðin product number, beer score, per-criterion averages, number of scores.
@@ -308,8 +308,8 @@ Milestone 13. Light-hearted superlatives on the final screen, computed from data
 
 **Phones.**
 
-- The same group awards, **without their numbers** (`value` and `detail` are null), because a phone never receives another taster's scores ([§9.4](#94-authorization)). "Lone champion" then reads "Stood up for Lava".
-- Personal stats: "Compared with the others: +0.8 on average", "Your favourite style: Stout" (the family with your highest mean `d`, if at least 2 of its beers were scored and it beats your beers of other styles), and "Your taste twin: Siggi" (needs 3 or more eligible tasters and a single closest one).
+- **No awards** [DECISION]: they belong to the shared moment on the big screen, and a phone never receives another taster's scores ([§9.4](#94-authorization)).
+- Personal facts, under "About your taste" ("Um smekkinn þinn"): "Compared with the others: +0.8 on average", "Your favourite style: Stout" (the family with your highest mean `d`, if at least 2 of its beers were scored and it beats your beers of other styles), and "Your taste twin: Siggi" ("Smakktvíburinn þinn"; needs 3 or more eligible tasters and a single closest one).
 - They are only shown when the eligibility rules above are met.
 
 **Presentation.**
@@ -667,7 +667,7 @@ Namespace `/`. Handshake auth: `{ code, tokens: { host?, remote?, participant? }
 
 **Cancel, export and awards (milestones 11–13):**
 
-- `results.awards` (host and results snapshots) lists every award that qualified, with its numbers; clients pick the 6 to show with `selectAwards`. The taster `final` carries `awards` without numbers plus `personal` stats.
+- `results.awards` (host and results snapshots) lists every award that qualified, with its numbers; clients pick the 6 to show with `selectAwards`. The taster `final` carries only `personal` stats, shown under the heading "About your taste" ("Um smekkinn þinn").
 - Contrarian / In tune and Taste twins / Polar opposites are only given in pairs, so they never name the same thing twice. Fence sitter is skipped if it would go to the Full range winner. Lone champion and the taster awards need 2 or more eligible tasters.
 - The Excel file is built with `exceljs`, loaded on first use. Award names and the meaning of each number are translated on the server (`export/workbook.ts`).
 - Every socket also joins `room:<code>`, which `roomCancelled` is sent to.

@@ -7,7 +7,6 @@ import {
   remainingBeers,
   toNumber,
   weightedTotal,
-  withoutNumbers,
   type BeerView,
   type Fraction,
   type HostSnapshot,
@@ -203,8 +202,6 @@ function tasterFinal(db: Reader, room: RoomRow, me: ParticipantRow, criteria: Cr
           note: s.note,
         })),
     ),
-    // Other tasters' figures stay on the big screen (DESIGN.md §9.4).
-    awards: withoutNumbers(results.awards),
     personal: personalStats(results.awardsInput, me.id),
   };
 }

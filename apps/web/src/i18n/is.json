@@ -370,7 +370,7 @@
       "IN_TUNE": "Í takt við hópinn",
       "FULL_RANGE": "Notar allan skalann",
       "FENCE_SITTER": "Situr á girðingunni",
-      "TASTE_TWINS": "Bragðtvíburar",
+      "TASTE_TWINS": "Smakktvíburar",
       "POLAR_OPPOSITES": "Algjörar andstæður",
       "LONE_CHAMPION": "Eini aðdáandinn",
       "LIKES_IT_STRONG": "Vill hafa hann sterkan",
@@ -396,13 +396,10 @@
       "MOST_DIVISIVE_BEER": "Einkunnir dreifðust um ±{{value}}",
       "CONSENSUS_BEER": "Einkunnir dreifðust aðeins um ±{{value}}"
     },
-    "plain": {
-      "LONE_CHAMPION": "Stóð með {{beer}}"
-    },
     "and": "{{a}} og {{b}}",
-    "yourStats": "Þín tölfræði",
+    "yourStats": "Um smekkinn þinn",
     "vsOthers": "Miðað við hina: {{value}} að meðaltali",
     "favouriteStyle": "Uppáhaldsstíllinn þinn: {{style}}",
-    "tasteTwin": "Bragðtvíburinn þinn: {{name}}"
+    "tasteTwin": "Smakktvíburinn þinn: {{name}}"
   }
 }

@@ -23,12 +23,6 @@ export function awardText(t: TFunction, award: Award, locale: Locale) {
   const style = styleName(t, award.style);
   const title = t(`awards.kind.${award.kind}`, { style });
   const beer = award.beer?.name ?? '';
-  if (award.value === null) {
-    // On phones the numbers are left out; most awards then need no evidence line.
-    const plain = award.kind === 'LONE_CHAMPION' ? t('awards.plain.LONE_CHAMPION', { beer }) : null;
-    return { title, evidence: plain };
-  }
-
   const n = (x: number, digits = 1) => formatNumber(x, locale, digits);
   const signed = (x: number) => `${x > 0 ? '+' : x < 0 ? '−' : ''}${n(Math.abs(x))}`;
   const value =

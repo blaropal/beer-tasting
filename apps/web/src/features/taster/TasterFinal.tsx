@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next';
 import type { TasterSnapshot } from '@beer/shared';
 import { useLocale } from '../../hooks/useLocale.ts';
 import { formatNumber, formatScore, pad2 } from '../../lib/format.ts';
-import { Awards } from '../results/Awards.tsx';
 import { styleName } from '../results/awardText.ts';
 
 /**
@@ -92,9 +91,6 @@ export function TasterFinal({ snapshot }: { snapshot: TasterSnapshot }) {
         </div>
       )}
       <PersonalStats final={final} />
-      <div className="mt-10">
-        <Awards awards={final.awards} size="phone" />
-      </div>
     </div>
   );
 }

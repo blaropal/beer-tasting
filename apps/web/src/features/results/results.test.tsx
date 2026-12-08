@@ -1,12 +1,7 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  withoutNumbers,
-  type FinalResults,
-  type RankingEntry,
-  type ResultsSnapshot,
-} from '@beer/shared';
+import { type FinalResults, type RankingEntry, type ResultsSnapshot } from '@beer/shared';
 import { setLocale } from '../../i18n/index.ts';
 import { setCredential } from '../../lib/storage.ts';
 import { fakeSockets, lastSocket } from '../../test/fakeSocket.ts';
@@ -175,7 +170,6 @@ describe('final results on the phone', () => {
             { beerId: 'a', scores: allScores(9), total: 9, note: 'Smoky' },
             { beerId: 'b', scores: allScores(6), total: 6, note: null },
           ],
-          awards: withoutNumbers(results.awards),
           personal: {
             vsOthers: -0.5,
             favouriteStyle: 'IPA',
@@ -193,16 +187,12 @@ describe('final results on the phone', () => {
     expect(screen.getByText('Smoky')).toBeVisible();
     expect(screen.getAllByText('9.0').length).toBe(criteria.length);
 
-    // Personal stats, and the awards without anyone's numbers.
+    // Personal facts; the awards are for the big screen only.
+    expect(screen.getByRole('heading', { name: 'About your taste' })).toBeInTheDocument();
     expect(screen.getByText('Compared with the others: −0.5 on average')).toBeInTheDocument();
     expect(screen.getByText('Your favourite style: IPA')).toBeInTheDocument();
     expect(screen.getByText('Your taste twin: Sigga')).toBeInTheDocument();
-    const awards = within(screen.getByRole('region', { name: 'Awards' })).getAllByRole('listitem');
-    expect(awards.map((a) => a.textContent)).toEqual([
-      '01Most generousJón',
-      '02Stout & porter: biggest fanSigga',
-      '03Lone championSiggaStood up for Lava',
-    ]);
+    expect(screen.queryByRole('region', { name: 'Awards' })).not.toBeInTheDocument();
   });
 });
 

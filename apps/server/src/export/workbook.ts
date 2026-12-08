@@ -103,7 +103,7 @@ const AWARD_LABELS: Record<Locale, Record<AwardKind, [title: string, figure: str
     IN_TUNE: ['Í takt við hópinn', 'Meðalfjarlægð frá hinum'],
     FULL_RANGE: ['Notar allan skalann', 'Staðalfrávik eigin einkunna'],
     FENCE_SITTER: ['Situr á girðingunni', 'Staðalfrávik eigin einkunna'],
-    TASTE_TWINS: ['Bragðtvíburar', 'Meðalfjarlægð milli þeirra'],
+    TASTE_TWINS: ['Smakktvíburar', 'Meðalfjarlægð milli þeirra'],
     POLAR_OPPOSITES: ['Algjörar andstæður', 'Meðalfjarlægð milli þeirra'],
     LONE_CHAMPION: ['Eini aðdáandinn', 'Einkunn smakkarans; meðaltal hinna við hliðina'],
     LIKES_IT_STRONG: ['Vill hafa hann sterkan', 'Fylgni einkunnar og áfengismagns'],

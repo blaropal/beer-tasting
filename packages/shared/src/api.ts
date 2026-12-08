@@ -213,7 +213,6 @@ export const tasterSnapshotSchema = z.object({
           note: z.string().nullable(),
         }),
       ),
-      awards: z.array(awardSchema),
       personal: personalStatsSchema,
     })
     .nullable(),

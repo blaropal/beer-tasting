@@ -147,11 +147,9 @@ describe('final results', () => {
       [7, 'Jón on 1'],
       [6, 'Jón on 2'],
     ]);
-    // Awards may name other tasters, but carry none of their numbers.
-    const { awards, ...rest } = mine.final!;
-    expect(awards.length).toBeGreaterThan(0);
-    expect(awards.every((a) => a.value === null && a.detail === null)).toBe(true);
-    expect(JSON.stringify({ ...mine, final: rest })).not.toContain('Sigga');
+    // Awards are for the big screen; the phone gets only its own figures.
+    expect(mine.final).not.toHaveProperty('awards');
+    expect(JSON.stringify(mine)).not.toContain('Sigga');
   });
 
   it('has no results before the tasting finishes', async () => {
