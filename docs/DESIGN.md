@@ -147,7 +147,7 @@ All host actions above are available both on the dashboard and on any paired hos
 
 ### 3.6 My tastings
 
-[DECISION] The home page shows a device-local **"My tastings"** list: every room this device hosted, joined, or paired a remote for, with its name, date, status and role. It is stored in `localStorage` alongside the tokens. Clearing the browser loses the list, not the rooms, which code + password can still open.
+[DECISION] The home page shows a device-local **"My tastings"** list: every room this device hosted, joined, or paired a remote for, with its name, date, status and role. It is stored in `localStorage` alongside the tokens. The section is hidden entirely while the device has no tastings. Clearing the browser loses the list, not the rooms, which code + password can still open.
 
 **Keeping the list current** (milestone 11): when the home page opens, it sends the stored codes and tokens to `POST /api/rooms/status`. That returns each room's current status, or `GONE` when the room no longer exists. Statuses are updated, and `GONE` entries are dropped with their tokens. Without this, a tasting the device last saw "In progress" stays that way forever.
 

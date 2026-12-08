@@ -13,7 +13,6 @@
     "create": "Stofna smökkun",
     "join": "Taka þátt",
     "myTastings": "Mínar smakkanir",
-    "noTastings": "Smakkanir sem þú stofnar eða tekur þátt í birtast hér.",
     "status": {
       "LOBBY": "ekki hafin",
       "IN_PROGRESS": "í gangi",

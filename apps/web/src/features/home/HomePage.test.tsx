@@ -21,7 +21,8 @@ describe('home page', () => {
     renderAt('/');
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Bjórsmökkun');
     expect(screen.getByRole('link', { name: /Stofna smökkun/ })).toHaveAttribute('href', '/create');
-    expect(screen.getByText(/Smakkanir sem þú stofnar/)).toBeInTheDocument();
+    // No tastings on this device yet: the list is left out entirely.
+    expect(screen.queryByText('Mínar smakkanir')).not.toBeInTheDocument();
   });
 
   it('switches language, remembers it and updates <html lang>', async () => {

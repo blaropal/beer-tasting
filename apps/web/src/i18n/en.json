@@ -13,7 +13,6 @@
     "create": "Create tasting",
     "join": "Join tasting",
     "myTastings": "My tastings",
-    "noTastings": "Tastings you create or join will appear here.",
     "status": {
       "LOBBY": "not started",
       "IN_PROGRESS": "in progress",
