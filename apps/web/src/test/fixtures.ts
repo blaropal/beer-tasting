@@ -12,6 +12,7 @@ export const room = (overrides: Partial<RoomInfo> = {}): RoomInfo => ({
   name: 'Jólabjórsmökkun 2026',
   status: 'LOBBY',
   orderMode: 'MANUAL',
+  theme: 'STANDARD',
   createdAt: '2026-12-07T18:00:00.000Z',
   ...overrides,
 });

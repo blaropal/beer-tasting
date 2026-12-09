@@ -7,6 +7,7 @@ import { RoomCancelled } from '../../components/RoomCancelled.tsx';
 import { useRoomConnection } from '../../lib/socket.ts';
 import { rememberTasting } from '../../lib/storage.ts';
 import { useCredentials } from '../../lib/useCredentials.ts';
+import { useRoomTheme } from '../../lib/useRoomTheme.ts';
 import { useWakeLock } from '../../lib/useWakeLock.ts';
 import { HostControls } from '../remote/HostControls.tsx';
 import { TasterFinal } from './TasterFinal.tsx';
@@ -24,6 +25,7 @@ export function TasterPage() {
   // Name of the taster this device was re-linked away from, to explain what happened.
   const [relinkedAway, setRelinkedAway] = useState<string | null>(null);
   useWakeLock(snapshot !== null && snapshot.room.status !== 'FINISHED');
+  useRoomTheme(snapshot?.room.theme);
 
   useEffect(() => {
     if (snapshot) {

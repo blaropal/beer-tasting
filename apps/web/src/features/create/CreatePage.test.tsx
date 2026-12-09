@@ -44,6 +44,9 @@ describe('create wizard', () => {
     expect(screen.getAllByText('Required.').length).toBeGreaterThan(0);
     await userEvent.type(screen.getByLabelText('Name of the tasting'), 'Christmas beers');
     await userEvent.type(screen.getByLabelText('Password'), 'skal26');
+    // The Christmas theme previews straight away.
+    await userEvent.click(screen.getByRole('checkbox', { name: /^Christmas theme/ }));
+    expect(document.documentElement.dataset.theme).toBe('christmas');
     await next('Beers');
 
     // Beers.
@@ -86,6 +89,7 @@ describe('create wizard', () => {
       name: 'Christmas beers',
       password: 'skal26',
       orderMode: 'RANDOM',
+      theme: 'CHRISTMAS',
       beers: [
         { name: 'Úlfur IPA', source: 'MANUAL' },
         { name: 'Lava', brewery: 'Ölvisholt', abv: 9.4 },

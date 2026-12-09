@@ -50,6 +50,13 @@
       "when": 1796721790710,
       "tag": "0006_room_last_activity",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1796817970669,
+      "tag": "0007_room_theme",
+      "breakpoints": true
     }
   ]
 }

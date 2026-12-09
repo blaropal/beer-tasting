@@ -2,12 +2,14 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import type { ParticipantView } from '@beer/shared';
+import { ChristmasScene } from '../../components/ChristmasScene.tsx';
 import { DownloadExcel } from '../../components/DownloadExcel.tsx';
 import { LanguageToggle } from '../../components/LanguageToggle.tsx';
 import { RoomCancelled } from '../../components/RoomCancelled.tsx';
 import { useRoomConnection } from '../../lib/socket.ts';
 import { rememberTasting } from '../../lib/storage.ts';
 import { useCredentials } from '../../lib/useCredentials.ts';
+import { useRoomTheme } from '../../lib/useRoomTheme.ts';
 import { FinalResultsView } from '../results/FinalResultsView.tsx';
 import { consumeHostFragment } from './hostAccess.ts';
 import { HostLobby } from './HostLobby.tsx';
@@ -41,6 +43,7 @@ export function HostDashboardPage() {
     remote: credentials.host ? undefined : credentials.remote,
   });
   const snapshot = connection.host;
+  useRoomTheme(snapshot?.room.theme);
   const [pairTarget, setPairTarget] = useState<PairTarget | null>(null);
   const closeDialog = useCallback(() => setPairTarget(null), []);
   const relink = useCallback(
@@ -141,6 +144,7 @@ export function HostDashboardPage() {
           onClose={closeDialog}
         />
       )}
+      {snapshot?.room.theme === 'CHRISTMAS' && <ChristmasScene />}
     </div>
   );
 }

@@ -75,7 +75,9 @@
       "name": "Heiti smökkunar",
       "namePlaceholder": "t.d. Jólabjórsmökkun 2026",
       "password": "Lykilorð",
-      "passwordHint": "Smakkarar nota lykilorðið til að taka þátt. Minnst 4 stafir."
+      "passwordHint": "Smakkarar nota lykilorðið til að taka þátt. Minnst 4 stafir.",
+      "christmas": "Jólaþema",
+      "christmasHint": "Grenigrænt og jólarautt á öllum skjám, og snjókoma á sjónvarpinu."
     },
     "beers": {
       "title": "Bjórar",
@@ -162,6 +164,7 @@
     "criteriaCount_other": "{{count}} viðmið",
     "orderManual": "föst röð",
     "orderRandom": "handahófskennd röð",
+    "christmasTheme": "jólaþema",
     "lineup": "Bjórar",
     "start": "Hefja smökkun",
     "copyHostLink": "Afrita stjórnandahlekk",

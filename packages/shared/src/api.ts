@@ -3,7 +3,7 @@ import type { ErrorCode } from './errors.ts';
 import { awardSchema, personalStatsSchema } from './awards.ts';
 import { roomStatusSchema } from './room.ts';
 import { ROUND_STATUSES } from './stateMachine.ts';
-import { beerSourceSchema, orderModeSchema } from './schemas.ts';
+import { beerSourceSchema, orderModeSchema, roomThemeSchema } from './schemas.ts';
 
 /**
  * REST response shapes (DESIGN.md §10.1). Shared so the client can parse
@@ -58,6 +58,7 @@ export const roomInfoSchema = z.object({
   name: z.string(),
   status: roomStatusSchema,
   orderMode: orderModeSchema,
+  theme: roomThemeSchema,
   createdAt: z.string(),
 });
 export type RoomInfo = z.infer<typeof roomInfoSchema>;

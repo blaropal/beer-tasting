@@ -10,6 +10,7 @@ import { apiJson } from '../../lib/api.ts';
 import { errorMessage } from '../../lib/errors.ts';
 import { formatDate } from '../../lib/format.ts';
 import { getCredentials } from '../../lib/storage.ts';
+import { useRoomTheme } from '../../lib/useRoomTheme.ts';
 import { DownloadExcel } from '../../components/DownloadExcel.tsx';
 import { FinalResultsView } from './FinalResultsView.tsx';
 
@@ -55,6 +56,7 @@ export function ResultsPage() {
   }
 
   const data = load.data;
+  useRoomTheme(data?.room.theme);
   return (
     <div className="mx-auto flex min-h-dvh max-w-6xl flex-col px-5 py-5 lg:px-12 lg:py-10">
       <header className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-rule pb-4">

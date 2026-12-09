@@ -147,6 +147,11 @@ export const ORDER_MODES = ['MANUAL', 'RANDOM'] as const;
 export const orderModeSchema = z.enum(ORDER_MODES);
 export type OrderMode = z.infer<typeof orderModeSchema>;
 
+/** Look of every screen in the room (DESIGN.md §11.7). */
+export const ROOM_THEMES = ['STANDARD', 'CHRISTMAS'] as const;
+export const roomThemeSchema = z.enum(ROOM_THEMES);
+export type RoomTheme = z.infer<typeof roomThemeSchema>;
+
 export const roomPasswordSchema = z.string().min(PASSWORD_MIN).max(PASSWORD_MAX);
 
 /** Body of `POST /rooms` (DESIGN.md §3.1). Beers are in the configured order. */
@@ -156,6 +161,7 @@ export const createRoomInputSchema = z.object({
   beers: beersInputSchema,
   criteria: criteriaInputSchema,
   orderMode: orderModeSchema,
+  theme: roomThemeSchema,
 });
 export type CreateRoomInput = z.infer<typeof createRoomInputSchema>;
 

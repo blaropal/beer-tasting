@@ -8,7 +8,13 @@ import {
   text,
   uniqueIndex,
 } from 'drizzle-orm/sqlite-core';
-import { BEER_SOURCES, ORDER_MODES, ROOM_STATUSES, ROUND_STATUSES } from '@beer/shared';
+import {
+  BEER_SOURCES,
+  ORDER_MODES,
+  ROOM_STATUSES,
+  ROOM_THEMES,
+  ROUND_STATUSES,
+} from '@beer/shared';
 
 /**
  * Database schema (DESIGN.md §8). IDs are ULIDs, timestamps UTC ISO strings.
@@ -33,6 +39,7 @@ export const rooms = sqliteTable('rooms', {
   hostTokenHash: text('host_token_hash').notNull(),
   status: text('status', { enum: ROOM_STATUSES }).notNull().default('LOBBY'),
   orderMode: text('order_mode', { enum: ORDER_MODES }).notNull(),
+  theme: text('theme', { enum: ROOM_THEMES }).notNull().default('STANDARD'),
   currentRoundIndex: integer('current_round_index'),
   createdAt: text('created_at').notNull(),
   startedAt: text('started_at'),

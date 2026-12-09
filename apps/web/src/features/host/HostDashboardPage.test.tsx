@@ -42,6 +42,20 @@ describe('host dashboard', () => {
     expect(screen.getByText('skal26')).toBeInTheDocument();
   });
 
+  it('dresses the room for Christmas when the host chose the theme', async () => {
+    setCredential('K7QF2M', 'host', 'tok');
+    const { unmount } = await openDashboard();
+    const snapshot = hostSnapshot();
+    lastSocket().serverSnapshot({ ...snapshot, room: { ...snapshot.room, theme: 'CHRISTMAS' } });
+    expect(
+      await screen.findByText('2 beers, fixed order, 5 criteria, Christmas theme'),
+    ).toBeInTheDocument();
+    expect(document.documentElement.dataset.theme).toBe('christmas');
+    expect(document.querySelector('.snowfall')).not.toBeNull();
+    unmount();
+    expect(document.documentElement.dataset.theme).toBeUndefined();
+  });
+
   it('lists active tasters live, marking who is offline', async () => {
     setCredential('K7QF2M', 'host', 'tok');
     await openDashboard();

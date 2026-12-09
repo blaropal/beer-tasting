@@ -116,6 +116,7 @@ describe('createRoomInputSchema', () => {
     ],
     criteria: template,
     orderMode: 'RANDOM',
+    theme: 'STANDARD',
   };
 
   it('accepts a complete room', () => {

@@ -23,6 +23,25 @@
   --radius-sm: 3px;
 }
 
+/*
+ * Christmas theme (DESIGN.md §11.7): a room option that swaps the tokens for
+ * pine greens and Christmas red; the background stays the standard one.
+ * Set on <html> by useRoomTheme.
+ */
+:root[data-theme='christmas'] {
+  --color-text: #eef1ec;
+  --color-text-2: #c9d6cd; /* pale sage */
+  --color-muted: #8fa898; /* sage grey */
+  --color-faint: #7a9384;
+  --color-rule: #2a4234; /* pine hairline */
+  --color-border: #2f5a40; /* pine green */
+  --color-surface: #234431; /* dark pine */
+  /* Christmas red (#c8343f), lifted so small red text stays readable on the dark background. */
+  --color-accent: #e35d66;
+  --color-accent-hover: #ef8088;
+  --color-on-accent: #121110;
+}
+
 @layer base {
   html {
     color-scheme: dark;
@@ -139,4 +158,58 @@
 .score-range:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 4px;
+}
+
+/* Festive details that only show in the Christmas theme (BottleMark's hat). */
+.festive-only {
+  display: none;
+}
+:root[data-theme='christmas'] .festive-only {
+  display: revert;
+}
+
+/*
+ * Christmas snowfall on the shared screen: two layers of soft dots drifting
+ * down, each moving by exactly one tile so the loop is seamless.
+ */
+.snowfall {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 10;
+}
+.snowfall::before,
+.snowfall::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--tile)) 0 0;
+  background-image:
+    radial-gradient(circle at 12% 18%, rgb(255 255 255 / 0.55) 0 1.6px, transparent 2.2px),
+    radial-gradient(circle at 38% 62%, rgb(255 255 255 / 0.4) 0 1.2px, transparent 1.8px),
+    radial-gradient(circle at 64% 32%, rgb(255 255 255 / 0.5) 0 1.8px, transparent 2.4px),
+    radial-gradient(circle at 86% 78%, rgb(255 255 255 / 0.35) 0 1.2px, transparent 1.8px),
+    radial-gradient(circle at 52% 92%, rgb(255 255 255 / 0.45) 0 1.4px, transparent 2px);
+  background-size: var(--tile) var(--tile);
+  animation: snowfall var(--speed) linear infinite;
+}
+.snowfall::before {
+  --tile: 320px;
+  --speed: 26s;
+}
+.snowfall::after {
+  --tile: 190px;
+  --speed: 17s;
+  opacity: 0.6;
+}
+@keyframes snowfall {
+  to {
+    transform: translateY(var(--tile));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .snowfall::before,
+  .snowfall::after {
+    animation: none;
+  }
 }

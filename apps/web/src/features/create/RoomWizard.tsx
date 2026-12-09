@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Button, FormError, PageTitle } from '../../components/form.tsx';
 import { ApiRequestError } from '../../lib/api.ts';
 import { errorMessage, validationMessage } from '../../lib/errors.ts';
+import { useRoomTheme } from '../../lib/useRoomTheme.ts';
 import { BeersStep } from './BeersStep.tsx';
 import { DetailsStep } from './DetailsStep.tsx';
 import { STEPS, stepIsValid, type CreateDraft, type Step, type WizardMode } from './draft.ts';
@@ -28,6 +29,8 @@ export function RoomWizard({ mode, initialDraft, onDraftChange, onSubmit, pendin
   const [showErrors, setShowErrors] = useState(false);
 
   useEffect(() => onDraftChange?.(draft), [draft, onDraftChange]);
+  // Preview the room's look while setting it up.
+  useRoomTheme(draft.theme);
 
   const index = STEPS.indexOf(step);
   const isLast = index === STEPS.length - 1;

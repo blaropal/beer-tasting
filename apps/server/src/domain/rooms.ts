@@ -79,6 +79,7 @@ export async function createRoom(
             passwordHash,
             hostTokenHash: sha256(hostToken),
             orderMode: input.orderMode,
+            theme: input.theme,
             createdAt: now.toISOString(),
             lastActivityAt: now.toISOString(),
           })
@@ -120,6 +121,7 @@ export async function updateRoom(
       .set({
         ...(input.name !== undefined && { name: input.name }),
         ...(input.orderMode !== undefined && { orderMode: input.orderMode }),
+        ...(input.theme !== undefined && { theme: input.theme }),
         ...(passwordHash !== undefined && { passwordHash }),
       })
       .where(eq(rooms.id, room.id))

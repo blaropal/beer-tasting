@@ -75,7 +75,9 @@
       "name": "Name of the tasting",
       "namePlaceholder": "e.g. Christmas beers 2026",
       "password": "Password",
-      "passwordHint": "Tasters use the password to join. At least 4 characters."
+      "passwordHint": "Tasters use the password to join. At least 4 characters.",
+      "christmas": "Christmas theme",
+      "christmasHint": "Pine greens and Christmas red on every screen, with snow on the TV."
     },
     "beers": {
       "title": "Beers",
@@ -162,6 +164,7 @@
     "criteriaCount_other": "{{count}} criteria",
     "orderManual": "fixed order",
     "orderRandom": "random order",
+    "christmasTheme": "Christmas theme",
     "lineup": "Beers",
     "start": "Start tasting",
     "copyHostLink": "Copy host link",

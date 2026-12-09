@@ -63,7 +63,7 @@ A web app for running a group beer tasting.
 
 1. Host opens `/` → "Create tasting".
 2. **Creator passcode** (only when room creation is gated; see [§9.1](#91-room-creation-gate)). It is asked once per device and remembered in `localStorage`.
-3. **Details:** room name, password (required, min 4 chars).
+3. **Details:** room name, password (required, min 4 chars), and an optional **Christmas theme** ([§11.7](#117-christmas-theme)).
 4. **Beers:** search the Vínbúðin catalog (shown by default), or open **Add a beer by hand** for the manual form. The form also opens when a beer is edited, and folds away again with Close. When search is unavailable, the message links straight to manual entry. At least 1 beer, max 30. The same catalog beer cannot be added twice. Manual entries are not checked for duplicates.
 5. **Scoring:** add criteria (name + weight %). A live indicator shows the weight sum, and the host cannot proceed unless it equals exactly 100. "Use template" pre-fills the default ([§5.3](#53-default-template)) in the host's current UI language.
 6. **Order:** reorder beers with up/down buttons (keyboard- and touch-friendly), or toggle **"Random order"**.
@@ -529,6 +529,7 @@ rooms
   host_token_hash  sha256
   status           LOBBY | IN_PROGRESS | FINISHED
   order_mode       MANUAL | RANDOM
+  theme            STANDARD | CHRISTMAS   (default STANDARD; §11.7)
   current_round_index   nullable int
   created_at, started_at, finished_at
   last_activity_at  (milestone 11)
@@ -828,6 +829,26 @@ The concept is a **tap-list board / printed score sheet**: dark, flat, typograph
 - **Icons:** almost none. Prefer words; use a text arrow (→) on primary buttons.
 - **Primary buttons:** a full-width amber block with the label left-aligned and an arrow right-aligned.
 - **Tables:** the reveal screen is one score-sheet table (tasters × criteria + total), with a final "Average" row separated by a 2px `text`-coloured rule.
+
+### 11.7 Christmas theme
+
+A room-level option, ticked on the wizard's Details step ("Jólaþema") and editable in the lobby with Edit setup. It is stored as `rooms.theme` and sent in `room` of every snapshot, so the TV, phones, remotes and the results page all follow it. The wizard previews it as soon as it is ticked.
+
+- **Tokens only:** `useRoomTheme` sets `data-theme="christmas"` on `<html>`, and `index.css` redefines the colour tokens under it. The background (`bg`) stays the standard `#121110`. Layout, typography and copy stay the same.
+
+| Token       | Christmas | Note                                                      |
+| ----------- | --------- | --------------------------------------------------------- |
+| `text`      | `#EEF1EC` |                                                           |
+| `text-2`    | `#C9D6CD` | Pale sage                                                 |
+| `muted`     | `#8FA898` | Sage grey                                                 |
+| `faint`     | `#7A9384` |                                                           |
+| `rule`      | `#2A4234` | Pine hairline                                             |
+| `border`    | `#2F5A40` | Pine green                                                |
+| `surface`   | `#234431` | Dark pine                                                 |
+| `accent`    | `#E35D66` | Christmas red (`#C8343F`) lifted to stay readable as text |
+| `on-accent` | `#121110` |                                                           |
+
+- **Decoration:** the bottle mark wears a Santa hat. The shared screen gets slow snowfall (static under `prefers-reduced-motion`) and a row of pines along the bottom edge in pine green, dark pine, light pine (`#3F7352`) and Christmas red. Phones get the colours only.
 
 ---
 

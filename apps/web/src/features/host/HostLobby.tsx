@@ -44,6 +44,7 @@ export function HostLobby({ snapshot, hostToken, command, onRelink }: Props) {
     t('host.beersCount', { count: snapshot.beers.length }),
     snapshot.room.orderMode === 'RANDOM' ? t('host.orderRandom') : t('host.orderManual'),
     t('host.criteriaCount', { count: snapshot.criteria.length }),
+    ...(snapshot.room.theme === 'CHRISTMAS' ? [t('host.christmasTheme')] : []),
   ].join(', ');
 
   return (

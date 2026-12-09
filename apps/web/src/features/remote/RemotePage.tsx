@@ -6,6 +6,7 @@ import { RoomCancelled } from '../../components/RoomCancelled.tsx';
 import { useRoomConnection } from '../../lib/socket.ts';
 import { rememberTasting } from '../../lib/storage.ts';
 import { useCredentials } from '../../lib/useCredentials.ts';
+import { useRoomTheme } from '../../lib/useRoomTheme.ts';
 import { HostControls } from './HostControls.tsx';
 
 /** A phone paired only as a host remote, not tasting (DESIGN.md §11.1 `/room/:code/remote`). */
@@ -15,6 +16,7 @@ export function RemotePage() {
   const { credentials, drop } = useCredentials(code);
   const connection = useRoomConnection(code, { remote: credentials.remote });
   const snapshot = connection.host;
+  useRoomTheme(snapshot?.room.theme);
 
   useEffect(() => {
     if (connection.revoked === 'remote' || connection.error === 'UNAUTHORIZED') drop('remote');

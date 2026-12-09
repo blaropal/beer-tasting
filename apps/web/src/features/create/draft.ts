@@ -9,6 +9,7 @@ import {
   MAX_CRITERIA,
   orderModeSchema,
   roomPasswordSchema,
+  roomThemeSchema,
   type BeerView,
   type CatalogBeer,
   type CreateRoomInput,
@@ -50,6 +51,8 @@ const draftSchema = z.object({
   beers: z.array(draftBeerSchema),
   criteria: z.array(draftCriterionSchema),
   orderMode: orderModeSchema,
+  // Drafts saved before the theme existed load as the standard look.
+  theme: roomThemeSchema.default('STANDARD'),
 });
 export type CreateDraft = z.infer<typeof draftSchema>;
 
@@ -90,6 +93,7 @@ export function emptyDraft(templateName: (key: TemplateCriterionKey) => string):
     beers: [],
     criteria: templateCriteria(templateName),
     orderMode: 'MANUAL',
+    theme: 'STANDARD',
   };
 }
 
@@ -161,6 +165,7 @@ export function toCreateRoomInput(draft: CreateDraft): unknown {
     beers: draft.beers.map(toBeerInput),
     criteria: toCriteriaInput(draft.criteria),
     orderMode: draft.orderMode,
+    theme: draft.theme,
   };
 }
 
@@ -226,6 +231,7 @@ export function snapshotToDraft(snapshot: HostSnapshot): CreateDraft {
     name: snapshot.room.name,
     password: '',
     orderMode: snapshot.room.orderMode,
+    theme: snapshot.room.theme,
     beers: snapshot.beers.map(beerViewToDraft),
     criteria: snapshot.criteria.map((c) => ({ key: c.id, name: c.name, weight: String(c.weight) })),
   };

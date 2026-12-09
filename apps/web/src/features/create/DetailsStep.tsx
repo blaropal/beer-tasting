@@ -36,6 +36,18 @@ export function DetailsStep({ draft, onChange, showErrors, mode }: Props) {
         error={passwordError}
         autoComplete="new-password"
       />
+      <label className="flex min-h-11 cursor-pointer items-start gap-3">
+        <input
+          type="checkbox"
+          checked={draft.theme === 'CHRISTMAS'}
+          onChange={(e) => onChange({ theme: e.target.checked ? 'CHRISTMAS' : 'STANDARD' })}
+          className="mt-1 h-5 w-5 shrink-0 accent-accent"
+        />
+        <span className="flex flex-col gap-1">
+          <span className="text-lg">{t('create.details.christmas')}</span>
+          <span className="text-muted">{t('create.details.christmasHint')}</span>
+        </span>
+      </label>
     </div>
   );
 }

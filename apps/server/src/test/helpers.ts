@@ -31,6 +31,7 @@ export const validRoomInput = (): CreateRoomInput => ({
   name: 'Jólabjórsmökkun 2026',
   password: 'skal26',
   orderMode: 'RANDOM',
+  theme: 'CHRISTMAS',
   criteria: [
     { name: 'Útlit', weight: 10 },
     { name: 'Ilmur', weight: 25 },

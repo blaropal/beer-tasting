@@ -1,0 +1,1 @@
+ALTER TABLE `rooms` ADD `theme` text DEFAULT 'STANDARD' NOT NULL;

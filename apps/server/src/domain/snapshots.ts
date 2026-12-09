@@ -65,6 +65,7 @@ function roomInfo(room: RoomRow): RoomInfo {
     name: room.name,
     status: room.status,
     orderMode: room.orderMode,
+    theme: room.theme,
     createdAt: room.createdAt,
   };
 }

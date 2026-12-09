@@ -33,6 +33,7 @@ describe('POST /api/rooms', () => {
       name: 'Jólabjórsmökkun 2026',
       status: 'LOBBY',
       orderMode: 'RANDOM',
+      theme: 'CHRISTMAS',
     });
     // Only hashes are stored.
     expect(room.hostTokenHash).toBe(sha256(hostToken));

@@ -9,6 +9,7 @@ const input: CreateRoomInput = {
   name: 'Smökkun',
   password: 'skal26',
   orderMode: 'MANUAL',
+  theme: 'STANDARD',
   criteria: [
     { name: 'Bragð', weight: 60 },
     { name: 'Ilmur', weight: 40 },
